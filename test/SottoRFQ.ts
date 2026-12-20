@@ -10,6 +10,7 @@ import { parseEventLogs, zeroAddress } from 'viem';
 // The unit scale is a UI concern; the contract only knows euint64.
 const NO_WINNER = 255;
 const DEADLINE = 3600n;
+const MAX_UINT48 = 2n ** 48n - 1n;
 const HCU_TX_LIMIT = 20_000_000;
 const HCU_DEPTH_LIMIT = 5_000_000;
 
@@ -24,7 +25,8 @@ void describe('SottoRFQ', async function () {
   // ── helpers ──────────────────────────────────────────────────────────────
 
   async function deploy() {
-    return viem.deployContract('SottoRFQ');
+    const token = await viem.deployContract('MockConfidentialUSD');
+    return viem.deployContract('SottoRFQ', [token.address]);
   }
 
   async function encryptFor(wallet: (typeof owner), contractAddress: `0x${string}`, values: ReadonlyArray<{ type: 'euint64'; value: bigint }>) {
@@ -73,6 +75,13 @@ void describe('SottoRFQ', async function () {
     wSpeed: bigint,
   ) {
     const deadline = await nextDeadline();
+
+    // Fund the buyer with test cUSDCMock and approve the escrow as ERC-7984 operator.
+    const token = await viem.getContractAt('MockConfidentialUSD', await contract.read.token());
+    const escrowAddress = await contract.read.escrow();
+    await send(owner, token, 'mint', [signer.account.address, 100_000n]);
+    await send(signer, token, 'setOperator', [escrowAddress, MAX_UINT48]);
+
     const enc = await encryptFor(signer, contract.address, [
       { type: 'euint64', value: budget },
       { type: 'euint64', value: wPrice },
@@ -86,7 +95,19 @@ void describe('SottoRFQ', async function () {
       deadline,
     ]);
     const id = (await contract.read.rfqCount()) - 1n;
-    return { id, deadline, receipt };
+
+    // Open the RFQ: relay the KMS proof for the escrow's funding bit (permissionless).
+    const created = await contract.read.getRfq([id]);
+    const pub = await fhevm.helpers.decryptPublicBoolWithSignatures({ ebool: created.fundingOkHandle });
+    if (!pub.clearValue) throw new Error('expected the buyer to be solvent, so the funding bit should attest true');
+    const fundingReceipt = await send(owner, contract, 'attestFunding', [
+      id,
+      pub.checkSignaturesArgs.handlesList,
+      pub.checkSignaturesArgs.abiEncodedCleartexts,
+      pub.checkSignaturesArgs.decryptionProof,
+    ]);
+
+    return { id, deadline, receipt, fundingReceipt };
   }
 
   async function bid(
@@ -119,7 +140,7 @@ void describe('SottoRFQ', async function () {
 
   // ── creation ─────────────────────────────────────────────────────────────
 
-  void it('creates an RFQ with the buyer as the only reader of the budget and weights', async function () {
+  void it('creates a funded RFQ where only the buyer and the escrow can touch the budget ciphertext', async function () {
     const contract = await deploy();
     const { id } = await createRfq(contract, buyer, 45_000n, 60n, 40n);
 
@@ -128,8 +149,10 @@ void describe('SottoRFQ', async function () {
     assert.equal(view.bidCount, 0);
     assert.equal(view.closed, false);
     assert.equal(view.revealed, false);
+    assert.equal(view.funding, 1, 'the KMS-attested funding bit opened the RFQ');
 
     assert.equal(await contract.read.isBudgetReadable([id, buyer.account.address]), true);
+    assert.equal(await contract.read.isBudgetReadable([id, await contract.read.escrow()]), true);
     assert.equal(await contract.read.isBudgetReadable([id, owner.account.address]), false);
     assert.equal(await contract.read.isBudgetReadable([id, stranger.account.address]), false);
 
