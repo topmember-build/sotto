@@ -37,6 +37,8 @@
     "deploy:sepolia": "hardhat ignition deploy --network sepolia ignition/modules/FHECounter.ts",
     "deploy:bscTestnet": "hardhat ignition deploy --network bscTestnet ignition/modules/FHECounter.ts",
     "spike": "node scripts/spike.mjs",
+    "token-spike": "node scripts/token-spike.mjs",
+    "probe-tokens": "node scripts/probe-tokens.mjs",
     "lint": "npm run lint:ts && npm run prettier:check",
     "lint:ts": "eslint .",
     "prettier:check": "prettier --check \"**/*.{js,json,md,ts,yml}\"",
