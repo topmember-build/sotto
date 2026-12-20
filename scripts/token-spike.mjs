@@ -159,6 +159,7 @@ try {
     process.exit(1);
   }
   console.log('\n✔ cUSDCMock shield → confidentialTransfer → holder-only decryption works on BSC testnet.');
+  process.exit(0); // the SDK keeps a keep-alive handle open; exit explicitly so pipelines flush
 } catch (error) {
   console.error('\n✖ Token spike failed:', error?.shortMessage ?? error?.message ?? error);
   if (error?.cause) console.error('  cause:', error.cause?.shortMessage ?? error.cause?.message ?? error.cause);

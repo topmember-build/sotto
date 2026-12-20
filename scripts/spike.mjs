@@ -88,6 +88,12 @@ if (!address || process.argv.includes('--deploy')) {
 }
 
 try {
+  step('1a', 'Reading the current count (before)…');
+  const beforeHandle = await publicClient.readContract({ address, abi, functionName: 'getCount' });
+  const beforeClear = await sdk.decryption.decryptValues([{ encryptedValue: beforeHandle, contractAddress: address }]);
+  const before = BigInt(beforeClear[beforeHandle]);
+  console.log(`  ✓ before = ${before}`);
+
   step('1', 'Encrypting euint32(1) for the contract (relayer + KMS)…');
   const t0 = Date.now();
   const enc = await sdk.encrypt({
@@ -118,15 +124,18 @@ try {
   step('4', 'Decrypting as the authorized user (user-decrypt)…');
   const t1 = Date.now();
   const clear = await sdk.decryption.decryptValues([{ encryptedValue: handle, contractAddress: address }]);
-  console.log(`  ✓ decrypted value = ${clear[handle]}  (${Date.now() - t1} ms)`);
+  console.log(`  ✓ decrypted value = ${clear[handle]} (${typeof clear[handle]})  (${Date.now() - t1} ms)`);
+  const after = BigInt(clear[handle]);
 
   step('5', 'Gate A');
-  if (clear[handle] !== 1n) {
-    console.error(`  ✖ expected 1, got ${clear[handle]}`);
+  if (after !== before + 1n) {
+    console.error(`  ✖ expected ${before + 1n}, got ${after}`);
     process.exit(1);
   }
+  console.log(`  ✔ count went ${before} → ${after}`);
   console.log('  ✔ End-to-end FHEVM lifecycle works on BSC testnet.');
   console.log(`\nCounter: ${address}\nTx:      https://testnet.bscscan.com/tx/${txHash}\n`);
+  process.exit(0); // the SDK keeps a keep-alive handle open; exit explicitly so pipelines flush
 } catch (error) {
   console.error('\n✖ Spike failed:', error?.shortMessage ?? error?.message ?? error);
   if (error?.cause) console.error('  cause:', error.cause?.shortMessage ?? error.cause?.message ?? error.cause);
