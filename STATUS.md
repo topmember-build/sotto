@@ -14,6 +14,8 @@ _Last updated: 2026-12-20_
 | **Gate B — HCU budget measured** | ✅ | `close()` with 6 bids = **10,704,256 HCU**, depth **2,114,000** (limits 20,000,000 / 5,000,000) — matches the 10.7M analytical estimate |
 | Typecheck clean (`tsc --noEmit`) | ✅ | |
 | `scripts/spike.mjs` — on-chain lifecycle script (`sdk.encrypt` → `increment` → `decryptValues`) | ⏳ blocked on tBNB | script runs, stops at "balance 0 tBNB" |
+| `scripts/token-spike.mjs` — day-2 script: USDCMock → `cUSDCMock` shield → `confidentialTransfer` → holder-only decrypt | ⏳ written, awaits tBNB | syntax-checked; USDCMock mint path is attempted gracefully |
+| `scripts/probe-tokens.mjs` — live metadata check | ✅ | USDCMock 6 dp; cUSDCMock underlying = USDCMock (minimal-proxy wrapper) |
 
 ## Blocked / needs a human
 
