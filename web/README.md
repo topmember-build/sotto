@@ -1,0 +1,57 @@
+# Sotto web app
+
+Sealed-bid procurement on BNB Smart Chain testnet (chain 97). Next.js App Router, no database, no accounts, no
+custodian. Every screen reads `SottoRFQ` directly.
+
+| Route | What it does |
+|---|---|
+| `/` | Landing: the protocol, the "who learns what" matrix, live RFQs |
+| `/buyer` | Buyer console — mint → shield → approve escrow → create funded RFQ (auto funding attestation) |
+| `/seller` | Seller console — funded RFQs grouped by open / deadline reached / settled |
+| `/observer` | Public ledger, no wallet needed |
+| `/rfq/[id]` | Full record: sealed bids, escrow, live ACL truth table, decrypt-your-own, every role-aware action (bid, close, reveal, reclaim, attest) |
+
+## Run it
+
+```bash
+cd web
+npm install
+npm run dev        # http://localhost:3000
+# or
+npm run build && npm run start
+```
+
+Requires Node 22+ and an EIP-1193 wallet (MetaMask etc.) switched to BSC testnet.
+
+## Environment
+
+| Variable | Default | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_RPC_URL` | `https://bsc-testnet-rpc.publicnode.com` | Upstream RPC. Browser reads go through `/api/rpc` (same-origin passthrough with retries); the server route prefers `RPC_URL` if set |
+| `RPC_URL` | — | Optional server-only upstream override (e.g. a keyed RPC) used by `/api/rpc` |
+| `NEXT_PUBLIC_SOTTO_RFQ` | `0x11168c4ba99335c0759b386f334cd4cbf471b48f` | SottoRFQ(cUSDCMock) on BSC testnet |
+| `NEXT_PUBLIC_SOTTO_ESCROW` | `0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730` | Escrow created by that SottoRFQ |
+
+Headless deployments (Vercel etc.): the app is static pages + one dynamic route (`/rfq/[id]`) + one route handler
+(`/api/rpc`). No other server state.
+
+## How it talks to FHEVM
+
+- `@zama-fhe/sdk@3.9.2` with the `bscTestnet` preset and the `web()` relayer.
+- `sdk.encrypt({ values: [{ type: 'euint64', value }], contractAddress, userAddress })` builds the input proof in the
+  browser; `SottoRFQ.createRfq` / `submitBid` consume it.
+- Public decryptions (funding bit via `decryptPublicValues(fundingOkHandle)` → `attestFunding`; winner index via
+  `decryptPublicValues(winnerIdxHandle)` → `finalizeReveal`) are done client-side and verified on-chain by
+  `FHE.checkSignatures`.
+- User decryptions (`sdk.decryption.decryptValues`) only succeed for handles the ACL allows the connected wallet to
+  read. Unauthorised attempts surface the relayer's `NOT_ENTITLED` error verbatim.
+- `COOP: same-origin` + `COEP: require-corp` headers are set in `next.config.ts` for the SDK's WASM crypto.
+
+## ABIs
+
+`src/lib/abi.ts` is generated from the Hardhat artifacts:
+
+```bash
+npm run compile          # in the repo root
+npm run abi:web          # writes web/src/lib/abi.ts
+```

@@ -29,8 +29,8 @@ void describe('SottoRFQ', async function () {
     return viem.deployContract('SottoRFQ', [token.address]);
   }
 
-  async function encryptFor(wallet: (typeof owner), contractAddress: `0x${string}`, values: ReadonlyArray<{ type: 'euint64'; value: bigint }>) {
-    const { encryptedValues, inputProof } = await encryptValues(fhevm.client as never, {
+  async function encryptFor(wallet: typeof owner, contractAddress: `0x${string}`, values: readonly { type: 'euint64'; value: bigint }[]) {
+    const { encryptedValues, inputProof } = await encryptValues(fhevm.client, {
       values: values.map((v) => ({ type: v.type, value: v.value })),
       contractAddress,
       userAddress: wallet.account.address,
@@ -47,8 +47,8 @@ void describe('SottoRFQ', async function () {
     const hash = await wallet.writeContract({
       address: contract.address,
       abi: contract.abi as never,
-      functionName: functionName as never,
-      args: args as never,
+      functionName,
+      args,
       account: wallet.account,
       chain: wallet.chain,
     });
@@ -438,7 +438,7 @@ void describe('SottoRFQ', async function () {
     const { id } = await createRfq(contract, buyer, 50_000n, 60n, 40n);
 
     // 6 bids, distinct scores; the last one is the winner.
-    const bids: Array<[typeof sellerA, bigint, bigint]> = [
+    const bids: [typeof sellerA, bigint, bigint][] = [
       [sellerA, 48_000n, 20n],
       [sellerB, 46_000n, 25n],
       [sellerC, 44_000n, 30n],
@@ -457,11 +457,11 @@ void describe('SottoRFQ', async function () {
     );
 
     const scores = bids.map(([, price, days], i) => ({ i, score: 60n * price + 40n * days }));
-    const expected = scores.reduce((best, cur) => (cur.score < best.score ? cur : best), scores[0]!).i;
+    const expected = scores.reduce((best, cur) => (cur.score < best.score ? cur : best)).i;
     assert.equal(publicWinnerIndex, expected, 'winner matches the cleartext argmin');
     assert.equal(expected, 4, 'sanity: seller E (41,000 × 12 days) is the cheapest weighted bid');
 
-    assert.ok(hcu.globalHCU < HCU_TX_LIMIT, `globalHCU ${hcu.globalHCU} must stay under the ${HCU_TX_LIMIT} per-tx limit`);
-    assert.ok(hcu.maxHCUDepth < HCU_DEPTH_LIMIT, `depth ${hcu.maxHCUDepth} must stay under the ${HCU_DEPTH_LIMIT} limit`);
+    assert.ok(hcu.globalHCU < HCU_TX_LIMIT, `globalHCU ${hcu.globalHCU.toLocaleString()} must stay under the ${HCU_TX_LIMIT.toLocaleString()} per-tx limit`);
+    assert.ok(hcu.maxHCUDepth < HCU_DEPTH_LIMIT, `depth ${hcu.maxHCUDepth.toLocaleString()} must stay under the ${HCU_DEPTH_LIMIT.toLocaleString()} limit`);
   });
 });

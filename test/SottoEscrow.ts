@@ -12,7 +12,6 @@ const MAX_UINT48 = 2n ** 48n - 1n;
 const HCU_TX_LIMIT = 20_000_000;
 
 // SottoEscrow.DepositState
-const DEPOSIT_NONE = 0;
 const DEPOSIT_PENDING = 1;
 const DEPOSIT_FUNDED = 2;
 const DEPOSIT_UNFUNDED = 3;
@@ -46,8 +45,8 @@ void describe('SottoEscrow', async function () {
     const hash = await wallet.writeContract({
       address: contract.address,
       abi: contract.abi as never,
-      functionName: functionName as never,
-      args: args as never,
+      functionName,
+      args,
       account: wallet.account,
       chain: wallet.chain,
     });
@@ -56,8 +55,8 @@ void describe('SottoEscrow', async function () {
     return receipt;
   }
 
-  async function encryptFor(wallet: Wallet, contractAddress: `0x${string}`, values: ReadonlyArray<{ type: 'euint64'; value: bigint }>) {
-    const { encryptedValues, inputProof } = await encryptValues(fhevm.client as never, {
+  async function encryptFor(wallet: Wallet, contractAddress: `0x${string}`, values: readonly { type: 'euint64'; value: bigint }[]) {
+    const { encryptedValues, inputProof } = await encryptValues(fhevm.client, {
       values: values.map((v) => ({ type: v.type, value: v.value })),
       contractAddress,
       userAddress: wallet.account.address,
@@ -72,7 +71,7 @@ void describe('SottoEscrow', async function () {
   /** Decrypt a holder's own confidential balance (the holder is ACL-allowed on their balance handle). */
   async function balanceOf(token: Awaited<ReturnType<typeof viem.deployContract<'MockConfidentialUSD'>>>, holder: Wallet) {
     const handle = await token.read.confidentialBalanceOf([holder.account.address]);
-    if (!handle || handle === zeroHash) return 0n;
+    if (handle === zeroHash) return 0n;
     return fhevm.helpers.decryptUint64({
       euint64: handle,
       contractAddress: token.address,
@@ -87,7 +86,7 @@ void describe('SottoEscrow', async function () {
    */
   async function escrowBalance(token: Awaited<ReturnType<typeof viem.deployContract<'MockConfidentialUSD'>>>, escrowAddress: `0x${string}`) {
     const handle = await token.read.confidentialBalanceOf([escrowAddress]);
-    if (!handle || handle === zeroHash) return 0n;
+    if (handle === zeroHash) return 0n;
     await send(owner, token, 'exposeBalance', [escrowAddress, auditor.account.address]);
     return fhevm.helpers.decryptUint64({
       euint64: handle,
@@ -419,7 +418,7 @@ void describe('SottoEscrow', async function () {
     console.log(
       `  [HCU] finalizeReveal + escrow settlement → globalHCU=${hcu.globalHCU.toLocaleString()}  maxDepth=${hcu.maxHCUDepth.toLocaleString()}  (tx limit ${HCU_TX_LIMIT.toLocaleString()})`,
     );
-    assert.ok(hcu.globalHCU < HCU_TX_LIMIT, `settlement tx HCU ${hcu.globalHCU} must stay under ${HCU_TX_LIMIT}`);
+    assert.ok(hcu.globalHCU < HCU_TX_LIMIT, `settlement tx HCU ${hcu.globalHCU.toLocaleString()} must stay under ${HCU_TX_LIMIT.toLocaleString()}`);
   });
 
   void it('no eligible bid: the full budget is refunded to the buyer under encryption', async function () {

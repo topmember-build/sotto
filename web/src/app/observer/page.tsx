@@ -1,0 +1,185 @@
+'use client';
+
+import Link from 'next/link';
+
+import { Card, Note, Sealed, Spinner } from '@/components/ui';
+import { OWNER, SOTTO_ESCROW, SOTTO_RFQ } from '@/lib/chain';
+import { fmtDate, shortAddr } from '@/lib/format';
+import { useRfqList } from '@/lib/hooks';
+import { FUNDING, NO_WINNER, rfqPhase } from '@/lib/rfq';
+import { useNow } from '@/lib/wallet';
+import { PhasePill } from '@/components/PhasePill';
+
+export default function ObserverPage() {
+  const { data, loading, error } = useRfqList(8000);
+  const now = useNow(2000);
+
+  const totalBids = data.reduce((n, r) => n + r.bidCount, 0);
+  const settled = data.filter((r) => r.revealed).length;
+  const funded = data.filter((r) => r.funding === FUNDING.Funded).length;
+
+  return (
+    <div className="stack" style={{ gap: 22 }}>
+      <div className="hero" style={{ paddingTop: 6, paddingBottom: 0 }}>
+        <div className="eyebrow">Observer · the public ledger</div>
+        <h1>See everything the chain sees. And only that.</h1>
+        <p className="lead">
+          No wallet needed. Every RFQ below is read straight from <span className="mono">SottoRFQ</span> on BSC
+          testnet. Budgets, weights and bids are ciphertext handles; the only plaintext facts ever published are one
+          funding bit and — after the reveal — the winner index.
+        </p>
+      </div>
+
+      {error ? <Note tone="err">{error}</Note> : null}
+
+      <div className="grid">
+        <div className="card flat">
+          <div className="stat">{data.length}</div>
+          <div className="stat-label">RFQs posted</div>
+        </div>
+        <div className="card flat">
+          <div className="stat">{totalBids}</div>
+          <div className="stat-label">sealed bids stored</div>
+        </div>
+        <div className="card flat">
+          <div className="stat">
+            {funded} · {settled}
+          </div>
+          <div className="stat-label">funded · settled</div>
+        </div>
+      </div>
+
+      <Card>
+        <div className="card-head">
+          <div>
+            <div className="card-title">All RFQs</div>
+            <div className="card-sub">
+              Click any row to open the full record, the live ACL truth table and a decryption attempt you can make
+              yourself.
+            </div>
+          </div>
+        </div>
+
+        {loading && !data.length ? (
+          <div className="empty row" style={{ justifyContent: 'center' }}>
+            <Spinner /> Reading SottoRFQ…
+          </div>
+        ) : data.length === 0 ? (
+          <div className="empty">No RFQs yet.</div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table className="matrix">
+              <thead>
+                <tr>
+                  <th>RFQ</th>
+                  <th>Buyer</th>
+                  <th>State</th>
+                  <th>Bids</th>
+                  <th>Sealed budget</th>
+                  <th>Public funding bit</th>
+                  <th>Outcome</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((r) => {
+                  const phase = rfqPhase(r, now);
+                  return (
+                    <tr key={r.id}>
+                      <td>
+                        <Link href={`/rfq/${r.id}`} style={{ color: 'var(--amber)', fontWeight: 650 }}>
+                          #{r.id} →
+                        </Link>
+                        <div className="hint">
+                          {phase.key === 'open'
+                            ? `ends ${fmtDate(r.deadline)}`
+                            : `deadline ${fmtDate(r.deadline)}`}
+                        </div>
+                      </td>
+                      <td className="mono">{shortAddr(r.buyer)}</td>
+                      <td>
+                        <PhasePill rfq={r} />
+                      </td>
+                      <td>
+                        {r.bidCount}/6
+                        {r.revealed && r.winnerIndex !== NO_WINNER ? (
+                          <div className="hint">winner bid #{r.winnerIndex}</div>
+                        ) : null}
+                      </td>
+                      <td>
+                        <Sealed handle={r.budgetHandle} />
+                      </td>
+                      <td>
+                        {r.funding === FUNDING.Pending ? (
+                          <span className="muted tiny">pending</span>
+                        ) : r.funding === FUNDING.Funded ? (
+                          <span className="pill tone-green">true</span>
+                        ) : (
+                          <span className="pill tone-red">false</span>
+                        )}
+                      </td>
+                      <td>
+                        {r.revealed ? (
+                          r.winner && r.winner !== '0x0000000000000000000000000000000000000000' ? (
+                            <span>
+                              <span className="mono">{shortAddr(r.winner)}</span>
+                              <div className="hint">paid from escrow</div>
+                            </span>
+                          ) : (
+                            <span className="muted">no winner · refunded</span>
+                          )
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <div className="grid-2">
+        <Card className="flat">
+          <div className="card-title">The whole public transcript</div>
+          <div className="stack-sm small" style={{ marginTop: 10 }}>
+            <div>
+              <span className="yes">1.</span> <strong>Funding bit</strong> — one <span className="mono">ebool</span>{' '}
+              per RFQ, KMS-attested. True opens bidding; false kills the RFQ without moving funds.
+            </div>
+            <div>
+              <span className="yes">2.</span> <strong>Winner index</strong> — one <span className="mono">euint8</span>{' '}
+              after <span className="mono">close()</span>, KMS-signed and verified on-chain by{' '}
+              <span className="mono">finalizeReveal()</span>.
+            </div>
+            <div>
+              <span className="no">Never public:</span> budget, scoring weights, any bid price or delivery time, the
+              winning amount.
+            </div>
+          </div>
+        </Card>
+        <Card className="flat">
+          <div className="card-title">The operator&apos;s view</div>
+          <div className="stack-sm small" style={{ marginTop: 10 }}>
+            <div>
+              Owner wallet: <span className="mono">{OWNER}</span>
+            </div>
+            <div>
+              It can push <span className="mono">close()</span> and{' '}
+              <span className="mono">finalizeReveal()</span> forward — just like any other address — and that is all.
+              It cannot pause, upgrade, withdraw or decrypt anything.
+            </div>
+            <div className="hint">
+              Open any RFQ to see the owner row in the live ACL matrix: denied on the budget and denied on every bid.
+            </div>
+            <div className="row" style={{ marginTop: 4 }}>
+              <span className="chip">RFQ {shortAddr(SOTTO_RFQ)}</span>
+              <span className="chip">escrow {shortAddr(SOTTO_ESCROW)}</span>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
