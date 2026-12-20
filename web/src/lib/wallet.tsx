@@ -87,7 +87,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       import('@zama-fhe/sdk/viem'),
       import('@zama-fhe/sdk/chains'),
     ]);
-    const chain = { ...bscFhe, network: RPC_URL };
+    // The SDK's WASM worker reads chain state (key verification, nonces) via `chain.network`.
+    // Point it at the same-origin RPC passthrough (absolute URL — the worker may be a blob worker).
+    const chain = { ...bscFhe, network: `${window.location.origin}/api/rpc` };
     const nextSdk = new ZamaSDK(
       createConfig({
         chains: [chain],
