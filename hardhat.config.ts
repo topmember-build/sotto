@@ -1,8 +1,20 @@
+import { existsSync, readFileSync } from 'node:fs';
+
 import fhevmPlugin from '@fhevm/hardhat-plugin-v3';
 import hardhatToolboxViemPlugin from '@nomicfoundation/hardhat-toolbox-viem';
 import { configVariable, defineConfig } from 'hardhat/config';
 
 import templateTasks from './tasks/index.js';
+
+// Hardhat 3 does not auto-load .env — load it here so `npm run deploy:bscTestnet` just works.
+if (existsSync('.env')) {
+  for (const line of readFileSync('.env', 'utf8').split(/\r?\n/)) {
+    const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
+    if (match && process.env[match[1]] === undefined) process.env[match[1]] = match[2];
+  }
+}
+
+const bscTestnetAccounts = process.env.BSC_TESTNET_PRIVATE_KEY ? [process.env.BSC_TESTNET_PRIVATE_KEY] : [];
 
 export default defineConfig({
   plugins: [hardhatToolboxViemPlugin, fhevmPlugin, templateTasks],
@@ -39,6 +51,14 @@ export default defineConfig({
       chainId: 11155111,
       url: configVariable('SEPOLIA_RPC_URL'),
       accounts: [configVariable('SEPOLIA_PRIVATE_KEY')],
+    },
+    // BNB Smart Chain testnet — Zama FHEVM is live here (see @zama-fhe/sdk/chains bscTestnet preset).
+    bscTestnet: {
+      type: 'http',
+      chainType: 'l1',
+      chainId: 97,
+      url: process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet.bnbchain.org',
+      accounts: bscTestnetAccounts,
     },
   },
   verify: {
