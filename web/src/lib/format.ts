@@ -67,5 +67,5 @@ export function errorMessage(error: unknown): string {
   const causeText = cause?.shortMessage ?? cause?.message;
   const first = e.shortMessage ?? e.message ?? e.name ?? String(error);
   const text = first.split('\n')[0].slice(0, 260);
-  return causeText ? `${text} — ${causeText.split('\n')[0].slice(0, 160)}` : text;
+  return causeText ? `${text} (${causeText.split('\n')[0].slice(0, 160)})` : text;
 }

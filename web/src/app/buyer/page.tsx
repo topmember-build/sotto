@@ -8,12 +8,7 @@ import type { Hash } from 'viem';
 import { ConnectGate } from '@/components/ConnectGate';
 import { RfqCard } from '@/components/RfqCard';
 import { Card, Field, Note, Spinner, TxLink } from '@/components/ui';
-import {
-  CUSDCMOCK,
-  SOTTO_ESCROW,
-  SOTTO_RFQ,
-  SOTTO_RFQ_ABI,
-} from '@/lib/chain';
+import { CUSDCMOCK, SOTTO_ESCROW, SOTTO_RFQ, SOTTO_RFQ_ABI } from '@/lib/chain';
 import { errorMessage, fmtUnits, parseUnits6, shortAddr } from '@/lib/format';
 import { useRfqList } from '@/lib/hooks';
 import {
@@ -33,13 +28,15 @@ type Notice = { tone: 'ok' | 'info' | 'warn'; text: string; hash?: Hash };
 export default function BuyerPage() {
   return (
     <div className="stack" style={{ gap: 22 }}>
-      <div className="hero" style={{ paddingTop: 6, paddingBottom: 0 }}>
+      <div className="page-hero">
         <div className="eyebrow">Buyer console</div>
-        <h1>Post a job. Seal your budget.</h1>
+        <h1 className="page-title">
+          Post a job. <em>Seal your budget.</em>
+        </h1>
         <p className="lead">
-          Shield test USDC into cUSDCMock, then post an RFQ with an encrypted budget and encrypted scoring weights.
-          The budget ciphertext moves into escrow and the KMS attests one bit — <em>funded</em> — before any seller
-          can bid. Nobody learns your numbers. Not even the platform.
+          Shield test USDC into cUSDCMock, then post an RFQ with an encrypted budget and encrypted scoring weights. The
+          budget ciphertext moves into escrow and the KMS attests one bit, <em>funded</em>, before any seller can bid.
+          Nobody learns your numbers. Not even the platform.
         </p>
       </div>
 
@@ -136,7 +133,7 @@ function BuyerConsole() {
       if (res.receipt.status !== 'success') throw new Error(`Shield reverted: ${res.txHash}`);
       return {
         tone: 'ok',
-        text: `Shielded ${fmtUnits(units)} USDC → cUSDCMock. Your confidential balance is now encrypted on-chain.`,
+        text: `Shielded ${fmtUnits(units)} USDC into cUSDCMock. Your confidential balance is now encrypted on-chain.`,
         hash: res.txHash as Hash,
       };
     });
@@ -147,7 +144,7 @@ function BuyerConsole() {
       await waitOk(hash);
       return {
         tone: 'ok',
-        text: 'Escrow approved as ERC-7984 operator. It can pull your encrypted budget for RFQs you create — nothing else.',
+        text: 'Escrow approved as ERC-7984 operator. It can pull your encrypted budget for RFQs you create, and nothing else.',
         hash,
       };
     });
@@ -199,7 +196,7 @@ function BuyerConsole() {
       setConfBal(fmtUnits(conf));
       if (conf < budgetUnits) {
         throw new Error(
-          `Your confidential balance is ${fmtUnits(conf)} cUSDC — below the budget of ${fmtUnits(budgetUnits)}. Shield more in step 2 first (public USDC does not count).`,
+          `Your confidential balance is ${fmtUnits(conf)} cUSDC, below the budget of ${fmtUnits(budgetUnits)}. Shield more in step 2 first (public USDC does not count).`,
         );
       }
 
@@ -268,7 +265,9 @@ function BuyerConsole() {
       <Card>
         <div className="card-head">
           <div>
-            <div className="card-title">Step 1–3 · Fund your wallet with confidential cUSDC</div>
+            <div className="card-title">
+              Fund your wallet <span className="tag-live">steps 1 to 3</span>
+            </div>
             <div className="card-sub">
               Connected as <span className="mono">{shortAddr(account)}</span> · settlement asset is cUSDCMock{' '}
               <span className="mono">{shortAddr(CUSDCMOCK)}</span>
@@ -280,8 +279,8 @@ function BuyerConsole() {
         </div>
 
         <div className="grid">
-          <div className="stack-sm">
-            <div className="stat-label">Step 1 · Public test USDC</div>
+          <div className="step-box">
+            <div className="step-label">01 / Public test USDC</div>
             <div className="stat">{publicBal === undefined ? '…' : fmtUnits(publicBal)}</div>
             <div className="row">
               <input
@@ -297,11 +296,11 @@ function BuyerConsole() {
                 Mint
               </button>
             </div>
-            <div className="hint">USDCMock has an open faucet on BSC testnet — anyone can mint.</div>
+            <div className="hint">USDCMock has an open faucet on BSC testnet. Anyone can mint.</div>
           </div>
 
-          <div className="stack-sm">
-            <div className="stat-label">Step 2 · Shield → cUSDCMock</div>
+          <div className="step-box">
+            <div className="step-label">02 / Shield to cUSDCMock</div>
             <div className="stat">{confBal === undefined ? '•••' : confBal}</div>
             <div className="row">
               <input
@@ -331,11 +330,9 @@ function BuyerConsole() {
             </div>
           </div>
 
-          <div className="stack-sm">
-            <div className="stat-label">Step 3 · Approve escrow as operator</div>
-            <div className="stat" style={{ fontSize: 20, paddingTop: 6 }}>
-              {operatorOk ? 'Ready' : 'One tx'}
-            </div>
+          <div className="step-box">
+            <div className="step-label">03 / Approve escrow as operator</div>
+            <div className="stat">{operatorOk ? 'Ready' : 'One tx'}</div>
             <div className="row">
               <button
                 className="btn btn-sm"
@@ -360,10 +357,12 @@ function BuyerConsole() {
       <Card>
         <div className="card-head">
           <div>
-            <div className="card-title">Step 4–5 · Post the RFQ</div>
+            <div className="card-title">
+              Post the RFQ <span className="tag-live">steps 4 and 5</span>
+            </div>
             <div className="card-sub">
               Budget and weights are encrypted in your browser before they leave the device. The budget ciphertext is
-              escrowed; the KMS then attests one bit — funded — and bidding opens.
+              escrowed, the KMS attests one bit (<em>funded</em>), and bidding opens.
             </div>
           </div>
         </div>
@@ -379,7 +378,7 @@ function BuyerConsole() {
                 required
               />
             </Field>
-            <Field label="Weight — price" hint="score = wPrice × price + wSpeed × days">
+            <Field label="Weight: price" hint="score = wPrice × price + wSpeed × days">
               <input
                 className="input"
                 inputMode="numeric"
@@ -388,7 +387,7 @@ function BuyerConsole() {
                 required
               />
             </Field>
-            <Field label="Weight — speed (days)" hint="higher = faster delivery matters more">
+            <Field label="Weight: speed (days)" hint="higher = faster delivery matters more">
               <input
                 className="input"
                 inputMode="numeric"
@@ -400,7 +399,7 @@ function BuyerConsole() {
           </div>
 
           <div className="form-grid two">
-            <Field label="Bidding window" hint="sellers can bid until this elapses; then anyone can close()">
+            <Field label="Bidding window" hint="sellers can bid until this elapses, then anyone can close()">
               <select className="input" value={windowMin} onChange={(e) => setWindowMin(e.target.value)}>
                 <option value="2">2 minutes (live demo)</option>
                 <option value="5">5 minutes</option>
@@ -448,8 +447,11 @@ function BuyerConsole() {
       <div>
         <div className="section-head">
           <div>
+            <div className="kicker">Your lots</div>
             <h2>Your RFQs</h2>
-            <div className="card-sub">Open one to watch bids arrive, reveal the winner or reclaim an empty auction.</div>
+            <p className="section-note">
+              Open one to watch bids arrive, reveal the winner or reclaim an empty auction.
+            </p>
           </div>
         </div>
         {mine.length === 0 ? (
@@ -463,9 +465,9 @@ function BuyerConsole() {
             ))}
           </div>
         )}
-        <div className="hint" style={{ marginTop: 12 }}>
+        <div className="hint" style={{ marginTop: 14 }}>
           Looking for something to bid on?{' '}
-          <Link href="/seller" style={{ color: 'var(--blue)' }}>
+          <Link href="/seller" className="link-seal">
             Open the seller console →
           </Link>
         </div>

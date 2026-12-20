@@ -95,7 +95,7 @@ export function RfqDetail({ id }: { id: number }) {
   if (loading && !data) {
     return (
       <div className="empty row" style={{ justifyContent: 'center' }}>
-        <Spinner /> Loading RFQ #{id} from BSC testnet…
+        <Spinner /> Reading RFQ #{String(id).padStart(2, '0')} from BSC testnet…
       </div>
     );
   }
@@ -212,7 +212,7 @@ export function RfqDetail({ id }: { id: number }) {
       await waitOk(hash);
       setPriceInput('');
       setDaysInput('');
-      return { tone: 'ok', text: 'Bid sealed and submitted. Only you can decrypt it — unless you win.', hash };
+      return { tone: 'ok', text: 'Bid sealed and submitted. Only you can decrypt it, unless you win.', hash };
     });
   };
 
@@ -259,37 +259,41 @@ export function RfqDetail({ id }: { id: number }) {
   return (
     <div className="stack" style={{ gap: 22 }}>
       <div>
-        <Link href="/observer" className="tiny muted">
+        <Link href="/observer" className="crumb">
           ← Public ledger
         </Link>
       </div>
 
-      <div className="between">
+      <div className="detail-head">
         <div>
-          <div className="row" style={{ gap: 12 }}>
-            <h1 style={{ fontSize: 'clamp(30px, 4vw, 42px)' }}>RFQ #{rfq.id}</h1>
-            <PhasePill rfq={rfq} />
+          <div className="kicker" style={{ marginBottom: 10 }}>
+            Lot · RFQ #{rfq.id}
           </div>
-          <div className="row muted small" style={{ marginTop: 10, gap: 16 }}>
+          <h1 className="detail-title">RFQ #{String(rfq.id).padStart(2, '0')}</h1>
+          <div className="detail-meta">
             <span>
               buyer <AddressLink address={rfq.buyer} />
             </span>
             <span>
-              deadline <strong style={{ color: 'var(--text)' }}>{fmtDate(rfq.deadline)}</strong>
-              {rfq.funding === FUNDING.Funded && !rfq.closed
-                ? ended
-                  ? ' · deadline reached'
-                  : ` · closes in ${fmtCountdown(rfq.deadline, now)}`
-                : ''}
+              deadline{' '}
+              <strong>
+                {fmtDate(rfq.deadline)}
+                {rfq.funding === FUNDING.Funded && !rfq.closed
+                  ? ended
+                    ? ' · reached'
+                    : ` · ${fmtCountdown(rfq.deadline, now)} left`
+                  : ''}
+              </strong>
             </span>
             <span>
               sealed bids{' '}
-              <strong style={{ color: 'var(--text)' }}>
+              <strong>
                 {rfq.bidCount}/{MAX_BIDS}
               </strong>
             </span>
           </div>
         </div>
+        <PhasePill rfq={rfq} />
       </div>
 
       {phase.key === 'awaiting-funding' ? (
@@ -300,46 +304,45 @@ export function RfqDetail({ id }: { id: number }) {
       ) : null}
       {phase.key === 'unfunded' ? (
         <Note tone="err">
-          Unfunded. The buyer&apos;s confidential balance was short when this RFQ was created — ERC-7984 moved 0, the
+          Unfunded. The buyer&apos;s confidential balance was short when this RFQ was created. ERC-7984 moved 0, the
           KMS proved it, and this RFQ never opened. No seller could bid and no funds moved.
         </Note>
       ) : null}
       {phase.key === 'open' ? (
         <Note tone="ok">
-          Sealed bidding is open. Sellers submit an encrypted price and delivery time; nobody can read them — not the
+          Sealed bidding is open. Sellers submit an encrypted price and delivery time. Nobody can read them: not the
           buyer, not other sellers, not the platform.
         </Note>
       ) : null}
       {phase.key === 'empty' ? (
         <Note tone="warn">
-          The deadline passed with no bids. The buyer can reclaim the escrowed budget — the full amount goes back to
+          The deadline passed with no bids. The buyer can reclaim the escrowed budget, and the full amount goes back to
           their confidential balance.
         </Note>
       ) : null}
       {phase.key === 'ready-close' ? (
         <Note tone="info">
-          Deadline reached. Anyone can call <span className="mono">close()</span> — FHEVM scores every bid
+          Deadline reached. Anyone can call <span className="mono">close()</span>. FHEVM scores every bid
           homomorphically, enforces the budget gate and selects the winner.
         </Note>
       ) : null}
       {phase.key === 'ready-reveal' ? (
         <Note tone="info">
           <span className="mono">close()</span> scored the bids under FHE. Anyone can fetch the KMS signature for the
-          winner index and finalize the reveal — which pays the winner and refunds the buyer&apos;s encrypted change
-          in the same transaction.
+          winner index and finalize the reveal, which pays the winner and refunds the buyer&apos;s encrypted change in
+          the same transaction.
         </Note>
       ) : null}
       {phase.key === 'settled' ? (
         <Note tone="ok">
-          Settled. Winner{' '}
-          <strong className="mono">{shortAddr(rfq.winner)}</strong> (bid #{rfq.winnerIndex}) was paid from escrow;
-          the buyer&apos;s encrypted change was refunded in the same transaction. Every losing bid stays sealed
-          forever.
+          Settled. Winner <strong className="mono">{shortAddr(rfq.winner)}</strong> (bid #{rfq.winnerIndex}) was paid
+          from escrow, and the buyer&apos;s encrypted change was refunded in the same transaction. Every losing bid
+          stays sealed forever.
         </Note>
       ) : null}
       {phase.key === 'no-winner' ? (
         <Note>
-          Closed with no winner — no bid was within the encrypted budget. The full budget was refunded from escrow to
+          Closed with no winner: no bid was within the encrypted budget. The full budget was refunded from escrow to
           the buyer.
         </Note>
       ) : null}
@@ -373,7 +376,11 @@ export function RfqDetail({ id }: { id: number }) {
                       <span className="bid-index">#{b.index}</span>
                       <span className="bid-seller">
                         {shortAddr(b.seller)}
-                        {mine ? <span className="pill tone-amber" style={{ marginLeft: 8 }}>you</span> : null}
+                        {mine ? (
+                          <span className="pill tone-amber" style={{ marginLeft: 8 }}>
+                            you
+                          </span>
+                        ) : null}
                       </span>
                       <div className="bid-handles">
                         <Sealed handle={b.priceHandle} label="price" />
@@ -392,8 +399,8 @@ export function RfqDetail({ id }: { id: number }) {
               <div>
                 <div className="card-title">Your private view</div>
                 <div className="card-sub">
-                  Values the on-chain ACL allows <em>your wallet</em> to decrypt through the Zama relayer. Decrypted
-                  in your browser; never stored.
+                  Values the on-chain ACL allows <em>your wallet</em> to decrypt through the Zama relayer. Decrypted in
+                  your browser, never stored.
                 </div>
               </div>
             </div>
@@ -436,7 +443,7 @@ export function RfqDetail({ id }: { id: number }) {
                 {myBid ? (
                   <>
                     <SecretRow
-                      label="Your bid — price"
+                      label="Your bid: price"
                       handle={myBid.priceHandle}
                       value={revealed['bid-price']}
                       busy={busy === 'dec-bid-price'}
@@ -445,7 +452,7 @@ export function RfqDetail({ id }: { id: number }) {
                       }
                     />
                     <SecretRow
-                      label="Your bid — delivery time"
+                      label="Your bid: delivery time"
                       handle={myBid.deliveryDaysHandle}
                       value={revealed['bid-days']}
                       busy={busy === 'dec-bid-days'}
@@ -456,7 +463,7 @@ export function RfqDetail({ id }: { id: number }) {
 
                 {rfq.revealed && rfq.winner !== zeroAddress && (isBuyer || isWinner) ? (
                   <SecretRow
-                    label={isWinner ? 'You won — winning amount paid to you' : 'Winning amount paid from escrow'}
+                    label={isWinner ? 'You won: amount paid to you' : 'Winning amount paid from escrow'}
                     handle={data?.bids.find((b) => b.index === rfq.winnerIndex)?.priceHandle}
                     value={revealed.winning}
                     busy={busy === 'dec-winning'}
@@ -468,9 +475,7 @@ export function RfqDetail({ id }: { id: number }) {
                   <div className="stack-sm">
                     <div className="row" style={{ justifyContent: 'space-between' }}>
                       <div>
-                        <div className="small" style={{ fontWeight: 600 }}>
-                          Winning amount
-                        </div>
+                        <div className="secret-label">Winning amount</div>
                         <div className="hint">
                           Your wallet is not the buyer and not the winning seller. The ACL should refuse you.
                         </div>
@@ -487,8 +492,7 @@ export function RfqDetail({ id }: { id: number }) {
                     </div>
                     {revealed.try ? (
                       <Note tone="warn">
-                        Unexpected: decryption returned {revealed.try}. That would mean an ACL leak — please report
-                        it.
+                        Unexpected: decryption returned {revealed.try}. That would mean an ACL leak. Please report it.
                       </Note>
                     ) : null}
                   </div>
@@ -496,8 +500,8 @@ export function RfqDetail({ id }: { id: number }) {
 
                 {!isBuyer && !myBid && !(rfq.revealed && rfq.winner !== zeroAddress) ? (
                   <div className="hint">
-                    Your wallet is an observer on this RFQ. The ACL grants you nothing to decrypt — try any bid
-                    after the reveal to see the refusal.
+                    Your wallet is an observer on this RFQ. The ACL grants you nothing to decrypt. Try the winning
+                    amount after the reveal to see the refusal.
                   </div>
                 ) : null}
 
@@ -522,7 +526,7 @@ export function RfqDetail({ id }: { id: number }) {
               <div>
                 <div className="card-title">Escrow</div>
                 <div className="card-sub">
-                  SottoEscrow holds the budget ciphertext. Only the RFQ contract can move funds — and only after a
+                  SottoEscrow holds the budget ciphertext. Only the RFQ contract can move funds, and only after a
                   KMS-verified reveal.
                 </div>
               </div>
@@ -545,7 +549,7 @@ export function RfqDetail({ id }: { id: number }) {
               <dd>
                 <Sealed handle={deposit?.amountHandle} label="ciphertext" />
                 <div className="hint" style={{ marginTop: 4 }}>
-                  Same handle as the RFQ budget: {deposit && deposit.amountHandle === rfq.budgetHandle ? 'identical ✓' : '—'}
+                  Same handle as the RFQ budget: {deposit && deposit.amountHandle === rfq.budgetHandle ? 'identical ✓' : 'not set'}
                 </div>
               </dd>
               <dt>Funding proof</dt>
@@ -571,7 +575,7 @@ export function RfqDetail({ id }: { id: number }) {
                     {rfq.winner !== zeroAddress ? (
                       <>
                         Winner paid <span className="mono">{shortAddr(rfq.winner)}</span>; buyer refunded{' '}
-                        <span className="mono">budget − price</span> (encrypted) — atomically in the reveal tx.
+                        <span className="mono">budget - price</span> (encrypted), atomically in the reveal tx.
                       </>
                     ) : (
                       <>Full budget refunded to the buyer.</>
@@ -657,9 +661,9 @@ export function RfqDetail({ id }: { id: number }) {
                 {rfq.funding === FUNDING.Funded && !rfq.closed && !ended && !canBid ? (
                   <div className="hint">
                     {isBuyer
-                      ? 'You are the buyer. Share this page — sellers submit sealed bids until the deadline.'
+                      ? 'You are the buyer. Share this page. Sellers submit sealed bids until the deadline.'
                       : myBid
-                        ? 'Your bid is sealed. It cannot be edited or withdrawn; wait for the deadline.'
+                        ? 'Your bid is sealed. It cannot be edited or withdrawn. Wait for the deadline.'
                         : rfq.bidCount >= 6
                           ? 'This auction is full (6 bids is the FHEVM HCU ceiling).'
                           : ''}
@@ -670,10 +674,12 @@ export function RfqDetail({ id }: { id: number }) {
                   <>
                     <button className="btn btn-primary" type="button" disabled={busy === 'close'} onClick={() => void close()}>
                       {busy === 'close' ? <Spinner /> : null}
-                      {busy === 'close' ? 'Scoring under FHE…' : `Close & score ${rfq.bidCount} sealed bid${rfq.bidCount === 1 ? '' : 's'}`}
+                      {busy === 'close'
+                        ? 'Scoring under FHE…'
+                        : `Close & score ${rfq.bidCount} sealed bid${rfq.bidCount === 1 ? '' : 's'}`}
                     </button>
                     <div className="hint">
-                      Runs FHE scoring + budget gate + argmin over every bid in one transaction. Only the winner
+                      Runs FHE scoring, the budget gate and argmin over every bid in one transaction. Only the winner
                       index becomes publicly decryptable.
                     </div>
                   </>
@@ -742,7 +748,7 @@ export function RfqDetail({ id }: { id: number }) {
           </Card>
 
           <Card className="flat">
-            <div className="stat-label" style={{ marginBottom: 8 }}>
+            <div className="stat-label" style={{ marginBottom: 10 }}>
               What the public learns
             </div>
             <div className="stack-sm small">
@@ -763,7 +769,13 @@ export function RfqDetail({ id }: { id: number }) {
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <span className="muted">Winner index</span>
                 <span className="mono tiny">
-                  {rfq.revealed ? (rfq.winnerIndex === NO_WINNER ? 'no winner' : `#${rfq.winnerIndex}`) : rfq.closed ? 'publicly decryptable' : 'sealed'}
+                  {rfq.revealed
+                    ? rfq.winnerIndex === NO_WINNER
+                      ? 'no winner'
+                      : `#${rfq.winnerIndex}`
+                    : rfq.closed
+                      ? 'publicly decryptable'
+                      : 'sealed'}
                 </span>
               </div>
               <div className="divider" style={{ margin: '4px 0' }} />
@@ -798,12 +810,12 @@ function SecretRow({
   onDecrypt: () => void;
 }) {
   return (
-    <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+    <div className="secret-row">
       <div style={{ minWidth: 0 }}>
-        <div className="small" style={{ fontWeight: 600 }}>
-          {label}
+        <div className="secret-label">{label}</div>
+        <div style={{ marginTop: 5 }}>
+          {value ? <span className="secret-val">{value}</span> : <Sealed handle={handle} />}
         </div>
-        <div style={{ marginTop: 4 }}>{value ? <span className="stat" style={{ fontSize: 20 }}>{value}</span> : <Sealed handle={handle} />}</div>
       </div>
       {value ? (
         <span className="pill tone-green">decrypted by you</span>

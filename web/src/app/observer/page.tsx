@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 
+import { PhasePill } from '@/components/PhasePill';
 import { Card, Note, Sealed, Spinner } from '@/components/ui';
 import { OWNER, SOTTO_ESCROW, SOTTO_RFQ } from '@/lib/chain';
 import { fmtDate, shortAddr } from '@/lib/format';
 import { useRfqList } from '@/lib/hooks';
 import { FUNDING, NO_WINNER, rfqPhase } from '@/lib/rfq';
 import { useNow } from '@/lib/wallet';
-import { PhasePill } from '@/components/PhasePill';
 
 export default function ObserverPage() {
   const { data, loading, error } = useRfqList(8000);
@@ -20,32 +20,37 @@ export default function ObserverPage() {
 
   return (
     <div className="stack" style={{ gap: 22 }}>
-      <div className="hero" style={{ paddingTop: 6, paddingBottom: 0 }}>
+      <div className="page-hero">
         <div className="eyebrow">Observer · the public ledger</div>
-        <h1>See everything the chain sees. And only that.</h1>
+        <h1 className="page-title">
+          See everything the chain sees. <em>And only that.</em>
+        </h1>
         <p className="lead">
           No wallet needed. Every RFQ below is read straight from <span className="mono">SottoRFQ</span> on BSC
-          testnet. Budgets, weights and bids are ciphertext handles; the only plaintext facts ever published are one
-          funding bit and — after the reveal — the winner index.
+          testnet. Budgets, weights and bids are ciphertext handles. The only plaintext facts ever published are one
+          funding bit and, after the reveal, the winner index.
         </p>
       </div>
 
       {error ? <Note tone="err">{error}</Note> : null}
 
       <div className="grid">
-        <div className="card flat">
+        <div className="card flat stat-card">
+          <div className="stat-index">01</div>
           <div className="stat">{data.length}</div>
           <div className="stat-label">RFQs posted</div>
         </div>
-        <div className="card flat">
+        <div className="card flat stat-card">
+          <div className="stat-index">02</div>
           <div className="stat">{totalBids}</div>
           <div className="stat-label">sealed bids stored</div>
         </div>
-        <div className="card flat">
+        <div className="card flat stat-card">
+          <div className="stat-index">03</div>
           <div className="stat">
-            {funded} · {settled}
+            {funded} <span className="stat-sep">/</span> {settled}
           </div>
-          <div className="stat-label">funded · settled</div>
+          <div className="stat-label">funded / settled</div>
         </div>
       </div>
 
@@ -67,8 +72,8 @@ export default function ObserverPage() {
         ) : data.length === 0 ? (
           <div className="empty">No RFQs yet.</div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table className="matrix">
+          <div className="matrix-scroll">
+            <table className="matrix matrix-ledger">
               <thead>
                 <tr>
                   <th>RFQ</th>
@@ -76,7 +81,7 @@ export default function ObserverPage() {
                   <th>State</th>
                   <th>Bids</th>
                   <th>Sealed budget</th>
-                  <th>Public funding bit</th>
+                  <th>Funding bit</th>
                   <th>Outcome</th>
                 </tr>
               </thead>
@@ -86,13 +91,11 @@ export default function ObserverPage() {
                   return (
                     <tr key={r.id}>
                       <td>
-                        <Link href={`/rfq/${r.id}`} style={{ color: 'var(--amber)', fontWeight: 650 }}>
-                          #{r.id} →
+                        <Link href={`/rfq/${r.id}`} className="ledger-link">
+                          #{String(r.id).padStart(2, '0')} <span aria-hidden="true">→</span>
                         </Link>
                         <div className="hint">
-                          {phase.key === 'open'
-                            ? `ends ${fmtDate(r.deadline)}`
-                            : `deadline ${fmtDate(r.deadline)}`}
+                          {phase.key === 'open' ? `ends ${fmtDate(r.deadline)}` : `deadline ${fmtDate(r.deadline)}`}
                         </div>
                       </td>
                       <td className="mono">{shortAddr(r.buyer)}</td>
@@ -100,7 +103,9 @@ export default function ObserverPage() {
                         <PhasePill rfq={r} />
                       </td>
                       <td>
-                        {r.bidCount}/6
+                        <span className="mono">
+                          {r.bidCount}/{6}
+                        </span>
                         {r.revealed && r.winnerIndex !== NO_WINNER ? (
                           <div className="hint">winner bid #{r.winnerIndex}</div>
                         ) : null}
@@ -128,7 +133,7 @@ export default function ObserverPage() {
                             <span className="muted">no winner · refunded</span>
                           )
                         ) : (
-                          <span className="muted">—</span>
+                          <span className="muted">·</span>
                         )}
                       </td>
                     </tr>
@@ -143,13 +148,13 @@ export default function ObserverPage() {
       <div className="grid-2">
         <Card className="flat">
           <div className="card-title">The whole public transcript</div>
-          <div className="stack-sm small" style={{ marginTop: 10 }}>
+          <div className="stack-sm small" style={{ marginTop: 12 }}>
             <div>
-              <span className="yes">1.</span> <strong>Funding bit</strong> — one <span className="mono">ebool</span>{' '}
-              per RFQ, KMS-attested. True opens bidding; false kills the RFQ without moving funds.
+              <span className="yes">1.</span> <strong>Funding bit</strong>: one <span className="mono">ebool</span> per
+              RFQ, KMS-attested. True opens bidding; false kills the RFQ without moving funds.
             </div>
             <div>
-              <span className="yes">2.</span> <strong>Winner index</strong> — one <span className="mono">euint8</span>{' '}
+              <span className="yes">2.</span> <strong>Winner index</strong>: one <span className="mono">euint8</span>{' '}
               after <span className="mono">close()</span>, KMS-signed and verified on-chain by{' '}
               <span className="mono">finalizeReveal()</span>.
             </div>
@@ -161,14 +166,13 @@ export default function ObserverPage() {
         </Card>
         <Card className="flat">
           <div className="card-title">The operator&apos;s view</div>
-          <div className="stack-sm small" style={{ marginTop: 10 }}>
+          <div className="stack-sm small" style={{ marginTop: 12 }}>
             <div>
-              Owner wallet: <span className="mono">{OWNER}</span>
+              Owner wallet: <span className="mono break">{OWNER}</span>
             </div>
             <div>
-              It can push <span className="mono">close()</span> and{' '}
-              <span className="mono">finalizeReveal()</span> forward — just like any other address — and that is all.
-              It cannot pause, upgrade, withdraw or decrypt anything.
+              It can push <span className="mono">close()</span> and <span className="mono">finalizeReveal()</span>{' '}
+              forward like any other address, and that is all. It cannot pause, upgrade, withdraw or decrypt anything.
             </div>
             <div className="hint">
               Open any RFQ to see the owner row in the live ACL matrix: denied on the budget and denied on every bid.

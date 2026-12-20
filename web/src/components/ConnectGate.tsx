@@ -10,11 +10,12 @@ export function ConnectGate({ what, children }: { what: string; children: ReactN
 
   if (!account) {
     return (
-      <Card>
+      <Card className="gate-card">
+        <div className="gate-code">wallet required</div>
         <div className="card-head">
           <div>
-            <div className="card-title">Connect a wallet to {what}</div>
-            <div className="card-sub">Any EIP-1193 wallet on BNB Smart Chain testnet. No account, no email.</div>
+            <div className="gate-title">Connect a wallet to {what}</div>
+            <div className="card-sub">Any EIP-1193 wallet on BNB Smart Chain testnet. No account, no email, no server session.</div>
           </div>
         </div>
         <div className="row">
@@ -22,19 +23,26 @@ export function ConnectGate({ what, children }: { what: string; children: ReactN
             {connecting ? <Spinner /> : null}
             {connecting ? 'Connecting…' : 'Connect wallet'}
           </button>
-          {!hasWallet ? <span className="hint">No injected wallet detected — install MetaMask or another BSC wallet.</span> : null}
+          {!hasWallet ? (
+            <span className="hint">No injected wallet detected. Install MetaMask or another BSC wallet and reload.</span>
+          ) : null}
         </div>
-        {error ? <div style={{ marginTop: 14 }}><Note tone="err">{error}</Note></div> : null}
+        {error ? (
+          <div style={{ marginTop: 14 }}>
+            <Note tone="err">{error}</Note>
+          </div>
+        ) : null}
       </Card>
     );
   }
 
   if (!onRightChain) {
     return (
-      <Card>
-        <div className="card-title">Wrong network</div>
-        <div className="card-sub">Sotto runs on BNB Smart Chain testnet (chain 97).</div>
-        <div className="row" style={{ marginTop: 14 }}>
+      <Card className="gate-card">
+        <div className="gate-code">wrong network</div>
+        <div className="gate-title">Switch to BNB Smart Chain testnet</div>
+        <div className="card-sub">Sotto runs on chain 97. One click in your wallet and the console unlocks.</div>
+        <div className="row" style={{ marginTop: 16 }}>
           <button className="btn btn-primary" onClick={() => void switchToBsc()} type="button">
             Switch to BSC testnet
           </button>

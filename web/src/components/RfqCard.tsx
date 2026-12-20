@@ -12,44 +12,53 @@ export function RfqCard({ rfq, you }: { rfq: RfqView; you?: string }) {
   const now = useNow();
   const isOpen = rfq.funding === FUNDING.Funded && !rfq.closed && now < Number(rfq.deadline);
   const isEnded = rfq.funding === FUNDING.Funded && !rfq.closed && now >= Number(rfq.deadline);
+  const hasWinner = Boolean(rfq.revealed && rfq.winner && rfq.winner !== '0x0000000000000000000000000000000000000000');
 
   return (
-    <Link href={`/rfq/${rfq.id}`} className="card flat role-card" style={{ display: 'block' }}>
-      <div className="card-head">
-        <div>
-          <div className="card-title">RFQ #{rfq.id}</div>
-          <div className="card-sub">
-            buyer <span className="mono">{shortAddr(rfq.buyer)}</span> ·{' '}
-            {isOpen ? (
-              <>closes in {fmtCountdown(rfq.deadline, now)}</>
-            ) : isEnded ? (
-              <>deadline passed {fmtDate(rfq.deadline)}</>
-            ) : (
-              <>{fmtDate(rfq.deadline)}</>
-            )}
-          </div>
-        </div>
+    <Link href={`/rfq/${rfq.id}`} className="lot">
+      <div className="lot-top">
+        <span className="lot-kicker">RFQ</span>
         <PhasePill rfq={rfq} />
       </div>
 
-      <div className="row" style={{ gap: 14 }}>
-        <span className="tiny muted">
-          bids <strong style={{ color: 'var(--text)' }}>{rfq.bidCount}</strong>/6
+      <div className="lot-id">#{String(rfq.id).padStart(2, '0')}</div>
+      <div className="lot-buyer">
+        buyer <span className="mono">{shortAddr(rfq.buyer)}</span>
+      </div>
+
+      <div className="lot-rule" />
+
+      <div className="lot-meta">
+        <span>
+          bids <b>{rfq.bidCount}</b>/6
         </span>
+        <span>
+          {isOpen ? (
+            <>closes in {fmtCountdown(rfq.deadline, now)}</>
+          ) : isEnded ? (
+            <>deadline passed {fmtDate(rfq.deadline)}</>
+          ) : (
+            <>{fmtDate(rfq.deadline)}</>
+          )}
+        </span>
+      </div>
+
+      <div className="lot-foot">
         <Sealed handle={rfq.budgetHandle} label="budget" />
-        {rfq.revealed && rfq.winner && rfq.winner !== '0x0000000000000000000000000000000000000000' ? (
-          <span className="tiny">
-            <span className="muted">winner</span>{' '}
-            <span className="mono" style={{ color: 'var(--green)' }}>
-              {shortAddr(rfq.winner)}
-            </span>
+        {hasWinner ? (
+          <span className="lot-winner">
+            <span className="muted">winner</span> <span className="mono">{shortAddr(rfq.winner)}</span>
             {you && rfq.winner.toLowerCase() === you.toLowerCase() ? (
-              <span className="pill tone-green" style={{ marginLeft: 6 }}>
+              <span className="pill tone-mint" style={{ marginLeft: 6 }}>
                 you won
               </span>
             ) : null}
           </span>
-        ) : null}
+        ) : (
+          <span className="lot-open">
+            open lot <span aria-hidden="true">→</span>
+          </span>
+        )}
       </div>
     </Link>
   );

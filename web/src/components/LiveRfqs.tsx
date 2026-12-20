@@ -14,11 +14,15 @@ export function LiveRfqs() {
     <div className="stack-sm">
       <div className="section-head" style={{ marginTop: 0 }}>
         <div>
+          <div className="kicker">04 / On the chain right now</div>
           <h2>Live on BSC testnet</h2>
-          <div className="card-sub">Read straight from SottoRFQ — no indexer, no database, no wallet.</div>
+          <p className="section-note">
+            Straight from SottoRFQ. No indexer, no database, no wallet. Every card is a real lot with real ciphertext
+            handles.
+          </p>
         </div>
         <Link className="btn btn-sm" href="/observer">
-          Open the public ledger →
+          Open the ledger <span className="btn-arrow" aria-hidden="true">→</span>
         </Link>
       </div>
 
@@ -26,7 +30,7 @@ export function LiveRfqs() {
 
       {loading && !data.length ? (
         <div className="empty row" style={{ justifyContent: 'center' }}>
-          <Spinner /> Reading the chain…
+          <Spinner /> Reading SottoRFQ…
         </div>
       ) : data.length === 0 ? (
         <div className="empty">No RFQs yet. Be the first buyer.</div>

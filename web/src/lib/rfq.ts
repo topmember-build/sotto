@@ -305,18 +305,18 @@ export type Phase = {
 };
 
 export function rfqPhase(rfq: RfqView, nowSec: number): Phase {
-  if (rfq.funding === FUNDING.Pending) return { key: 'awaiting-funding', label: 'Awaiting funding proof', tone: 'amber' };
-  if (rfq.funding === FUNDING.Unfunded) return { key: 'unfunded', label: 'Unfunded — never opened', tone: 'red' };
+  if (rfq.funding === FUNDING.Pending) return { key: 'awaiting-funding', label: 'Proving funds', tone: 'amber' };
+  if (rfq.funding === FUNDING.Unfunded) return { key: 'unfunded', label: 'Unfunded, never opened', tone: 'red' };
   if (rfq.revealed) {
     if (!rfq.winner || rfq.winner === zeroAddress) {
-      return { key: 'no-winner', label: 'Closed — no winner, budget refunded', tone: 'muted' };
+      return { key: 'no-winner', label: 'No winner, refunded', tone: 'muted' };
     }
-    return { key: 'settled', label: 'Settled — winner paid', tone: 'green' };
+    return { key: 'settled', label: 'Settled, winner paid', tone: 'green' };
   }
-  if (rfq.closed) return { key: 'ready-reveal', label: 'Scored — ready to reveal', tone: 'blue' };
-  if (nowSec < Number(rfq.deadline)) return { key: 'open', label: 'Open — sealed bids', tone: 'green' };
-  if (rfq.bidCount === 0) return { key: 'empty', label: 'Ended with 0 bids — reclaimable', tone: 'amber' };
-  return { key: 'ready-close', label: 'Deadline reached — ready to close', tone: 'blue' };
+  if (rfq.closed) return { key: 'ready-reveal', label: 'Scored, reveal open', tone: 'blue' };
+  if (nowSec < Number(rfq.deadline)) return { key: 'open', label: 'Open for sealed bids', tone: 'green' };
+  if (rfq.bidCount === 0) return { key: 'empty', label: 'Empty, reclaimable', tone: 'amber' };
+  return { key: 'ready-close', label: 'Deadline reached', tone: 'blue' };
 }
 
 export function depositStateLabel(state: number): string {

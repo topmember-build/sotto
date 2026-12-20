@@ -7,7 +7,7 @@ export const CHAIN_ID_HEX = '0x61';
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com';
 export const EXPLORER = 'https://testnet.bscscan.com';
 
-/** SottoRFQ(cUSDCMock) — deployed 2026-12-20 on BSC testnet (see sotto-spike/STATUS.md). */
+/** SottoRFQ(cUSDCMock), deployed 2026-12-20 on BSC testnet (see sotto-spike/STATUS.md). */
 export const SOTTO_RFQ = (process.env.NEXT_PUBLIC_SOTTO_RFQ ?? '0x11168c4ba99335c0759b386f334cd4cbf471b48f') as `0x${string}`;
 export const SOTTO_ESCROW = (process.env.NEXT_PUBLIC_SOTTO_ESCROW ?? '0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730') as `0x${string}`;
 
@@ -15,7 +15,7 @@ export const SOTTO_ESCROW = (process.env.NEXT_PUBLIC_SOTTO_ESCROW ?? '0xcc71Dc20
 export const USDCMOCK = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC' as const;
 export const CUSDCMOCK = '0xbD875FBC6048461f703691793049Da082CeF9e78' as const;
 
-/** Platform operator wallet (deployer). Has no special decryption or withdrawal rights — by design. */
+/** Platform operator wallet (deployer). Has no special decryption or withdrawal rights, by design. */
 export const OWNER = '0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227' as const;
 
 /** A wallet with no relationship to any RFQ, used in the ACL truth table. */

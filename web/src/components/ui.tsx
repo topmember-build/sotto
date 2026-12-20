@@ -31,10 +31,12 @@ export function Spinner() {
 }
 
 export function Sealed({ handle, label }: { handle?: string; label?: string }) {
-  if (!handle || /^0x0{64}$/i.test(handle)) return <span className="chip">—</span>;
+  if (!handle || /^0x0{64}$/i.test(handle)) return <span className="chip chip-empty">not set</span>;
   return (
     <span className="sealed" title={handle}>
-      <span className="sealed-dots">•••</span>
+      <span className="sealed-dots" aria-hidden="true">
+        •••
+      </span>
       <span className="sealed-hash">
         {label ? `${label} ` : ''}
         {shortHash(handle)}
@@ -44,7 +46,7 @@ export function Sealed({ handle, label }: { handle?: string; label?: string }) {
 }
 
 export function AddressLink({ address, label }: { address?: string; label?: string }) {
-  if (!address) return <span className="muted">—</span>;
+  if (!address) return <span className="muted">not set</span>;
   return (
     <a className="mono small" href={`${EXPLORER}/address/${address}`} target="_blank" rel="noreferrer">
       {label ?? shortAddr(address)} ↗

@@ -12,12 +12,14 @@ import { useNow, useWallet } from '@/lib/wallet';
 export default function SellerPage() {
   return (
     <div className="stack" style={{ gap: 22 }}>
-      <div className="hero" style={{ paddingTop: 6, paddingBottom: 0 }}>
+      <div className="page-hero">
         <div className="eyebrow">Seller console</div>
-        <h1>Bid sealed. Get paid on-chain.</h1>
+        <h1 className="page-title">
+          Bid sealed. <em>Get paid on-chain.</em>
+        </h1>
         <p className="lead">
           Funded RFQs appear here the moment the KMS attests the buyer&apos;s budget. Open one, encrypt your price and
-          delivery time in your browser, and submit. Nobody sees your numbers — not the buyer, not competing sellers,
+          delivery time in your browser, and submit. Nobody sees your numbers: not the buyer, not competing sellers,
           not the platform. If you win, escrow pays you in the same transaction that reveals the result.
         </p>
       </div>
@@ -39,7 +41,9 @@ function SellerConsole() {
   const closing = funded.filter((r) => !r.revealed && (r.closed || (now >= Number(r.deadline) && r.bidCount > 0)));
   const settled = data.filter((r) => r.revealed);
   const dead = data.filter(
-    (r) => r.funding === FUNDING.Unfunded || (r.funding === FUNDING.Funded && !r.closed && now >= Number(r.deadline) && r.bidCount === 0),
+    (r) =>
+      r.funding === FUNDING.Unfunded ||
+      (r.funding === FUNDING.Funded && !r.closed && now >= Number(r.deadline) && r.bidCount === 0),
   );
 
   return (
@@ -48,10 +52,11 @@ function SellerConsole() {
 
       <div className="section-head" style={{ marginTop: 6 }}>
         <div>
+          <div className="kicker">01 / Live lots</div>
           <h2>Open for sealed bids</h2>
-          <div className="card-sub">
+          <p className="section-note">
             Funded, before the deadline. Open one to read the terms and submit your bid.
-          </div>
+          </p>
         </div>
         <span className="pill tone-green">{open.length} open</span>
       </div>
@@ -63,7 +68,7 @@ function SellerConsole() {
       ) : open.length === 0 ? (
         <div className="empty">
           No RFQ is open for bids right now. A buyer can post one in about a minute from the{' '}
-          <Link href="/buyer" style={{ color: 'var(--blue)' }}>
+          <Link href="/buyer" className="link-seal">
             buyer console
           </Link>
           .
@@ -74,7 +79,7 @@ function SellerConsole() {
             <div key={r.id} className="stack-sm">
               <RfqCard rfq={r} you={account} />
               <Link className="btn btn-primary btn-sm" href={`/rfq/${r.id}`} style={{ alignSelf: 'flex-start' }}>
-                Open &amp; bid →
+                Open &amp; bid <span className="btn-arrow" aria-hidden="true">→</span>
               </Link>
             </div>
           ))}
@@ -85,11 +90,12 @@ function SellerConsole() {
         <>
           <div className="section-head">
             <div>
-              <h2>Deadline reached — close &amp; reveal</h2>
-              <div className="card-sub">
-                Anyone can push these forward: <span className="mono">close()</span> scores under FHE, then{' '}
+              <div className="kicker">02 / On the clock</div>
+              <h2>Deadline reached: close and reveal</h2>
+              <p className="section-note">
+                Anyone can push these forward. <span className="mono">close()</span> scores under FHE, then{' '}
                 <span className="mono">finalizeReveal()</span> names the winner and settles escrow.
-              </div>
+              </p>
             </div>
           </div>
           <div className="grid">
@@ -109,11 +115,12 @@ function SellerConsole() {
         <>
           <div className="section-head">
             <div>
+              <div className="kicker">03 / Closed lots</div>
               <h2>Settled</h2>
-              <div className="card-sub">
-                Winner paid from escrow; every losing bid still sealed. Open one to see who won and what your wallet is
+              <p className="section-note">
+                Winner paid from escrow, every losing bid still sealed. Open one to see who won and what your wallet is
                 allowed to decrypt.
-              </div>
+              </p>
             </div>
           </div>
           <div className="grid">
@@ -128,8 +135,9 @@ function SellerConsole() {
         <>
           <div className="section-head">
             <div>
+              <div className="kicker">04 / No sale</div>
               <h2>Closed without a sale</h2>
-              <div className="card-sub">Unfunded RFQs never opened; empty ones refund the buyer in full.</div>
+              <p className="section-note">Unfunded RFQs never opened. Empty ones refund the buyer in full.</p>
             </div>
           </div>
           <div className="grid">
@@ -143,8 +151,8 @@ function SellerConsole() {
       <Note tone="info">
         <strong>How bidding works:</strong> price is in whole cUSDC (e.g. 40,000) and delivery in whole days. Your
         score is <span className="mono">wPrice × price + wSpeed × days</span>, computed under FHE against the
-        buyer&apos;s encrypted weights. A bid above the buyer&apos;s budget is gated out without revealing which
-        limit you crossed. You can&apos;t edit or withdraw a bid, and only one bid per wallet is accepted.
+        buyer&apos;s encrypted weights. A bid above the buyer&apos;s budget is gated out without revealing which limit
+        you crossed. You can&apos;t edit or withdraw a bid, and only one bid per wallet is accepted.
       </Note>
     </div>
   );

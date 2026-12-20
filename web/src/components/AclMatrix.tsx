@@ -81,7 +81,9 @@ export function AclMatrix({ rfq, bids }: { rfq: RfqView; bids: BidView[] }) {
     <div className="stack-sm">
       <div className="card-head" style={{ marginBottom: 0 }}>
         <div>
-          <div className="card-title">Who can decrypt what — live ACL</div>
+          <div className="card-title">
+            Live ACL truth table <span className="tag-live">on-chain</span>
+          </div>
           <div className="card-sub">
             Read from <span className="mono">isBudgetReadable</span> / <span className="mono">isPriceReadable</span>{' '}
             on-chain (<span className="mono">FHE.isAllowed</span>). No wallet can talk its way past this table.
@@ -91,8 +93,8 @@ export function AclMatrix({ rfq, bids }: { rfq: RfqView; bids: BidView[] }) {
 
       {error ? <div className="note note-err">{error}</div> : null}
 
-      <div style={{ overflowX: 'auto' }}>
-        <table className="matrix">
+      <div className="matrix-scroll">
+        <table className="matrix matrix-acl">
           <thead>
             <tr>
               <th>Wallet</th>
@@ -124,10 +126,11 @@ export function AclMatrix({ rfq, bids }: { rfq: RfqView; bids: BidView[] }) {
         </table>
       </div>
 
-      <div className="hint">
-        ✓ allowed to user-decrypt · ✗ denied (<span className="mono">NOT_ENTITLED</span>). A seller is always allowed
-        their own bid; after reveal the winning price is allowed only to the buyer, the winning seller and the escrow.
-        The platform owner is allowed nothing.
+      <div className="matrix-foot">
+        <span className="matrix-foot-code">FHE.isAllowed</span>
+        <span className="yes">✓ allowed to user-decrypt</span> · <span className="no">✗ denied</span> (
+        <span className="mono">NOT_ENTITLED</span>). A seller is always allowed their own bid. After reveal the winning
+        price is readable only by the buyer, the winning seller and the escrow. The platform owner is allowed nothing.
       </div>
     </div>
   );
@@ -136,12 +139,12 @@ export function AclMatrix({ rfq, bids }: { rfq: RfqView; bids: BidView[] }) {
 function flag(v: boolean | null) {
   if (v === null) return <span className="muted">…</span>;
   return v ? (
-    <span className="yes" title="FHE.isAllowed == true">
-      ✓ allowed
+    <span className="acl-flag acl-yes" title="FHE.isAllowed == true">
+      <span aria-hidden="true">✓</span> allowed
     </span>
   ) : (
-    <span className="no" title="FHE.isAllowed == false">
-      ✗ denied
+    <span className="acl-flag acl-no" title="FHE.isAllowed == false">
+      <span aria-hidden="true">✗</span> denied
     </span>
   );
 }

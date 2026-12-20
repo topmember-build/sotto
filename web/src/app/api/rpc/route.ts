@@ -21,7 +21,7 @@ async function forward(body: string): Promise<Response> {
       });
       const text = await res.text();
       if (res.ok || res.status === 400) {
-        // 400 is JSON-RPC's own error envelope (e.g. revert data) — pass it through untouched.
+        // 400 is JSON-RPC's own error envelope (e.g. revert data). Pass it through untouched.
         return new Response(text, {
           status: res.status,
           headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
@@ -48,5 +48,5 @@ export async function POST(request: Request) {
 }
 
 export async function GET() {
-  return new Response('Sotto RPC passthrough — POST JSON-RPC here.', { status: 200 });
+  return new Response('Sotto RPC passthrough. POST JSON-RPC here.', { status: 200 });
 }
