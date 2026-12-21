@@ -10,6 +10,7 @@ decryptable. Not by the buyer. Not by the platform. Not by the contract owner.
 | | |
 |---|---|
 | Live app | https://sotto-eight-iota.vercel.app |
+| Code | https://github.com/topmember-build/sotto |
 | Network | BNB Smart Chain testnet (chain 97) |
 | Routing report | [ROUTING.md](ROUTING.md) |
 | Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |

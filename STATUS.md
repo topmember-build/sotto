@@ -154,7 +154,7 @@ Phase 3 scripts (`scripts/nym/`): `transport.mjs` (fail-closed mixnet fetch + re
 
 ## Next actions
 
-1. **Phase 3, Nym network layer: DONE and committed** (`68cdf40`, working tree clean). Optional cleanup: reclaim RFQ #2 with the buyer (`reclaimEmpty(2)`).
+1. **Phase 3, Nym network layer: DONE and committed** (`68cdf40`, working tree clean). **Public repo pushed:** https://github.com/topmember-build/sotto (`origin` = this repo, `main` tracks `origin/main`; the Zama template is kept as remote `upstream`; repo is public with homepage set to the live app and topics bnb-chain, zama, fhevm, nym, mixnet, privacy, sealed-bid-auction; the repo was a shallow clone, unshallowed from `upstream` before the first push; `.env`, `.sotto-wallets.json` and `.cache` are confirmed absent on GitHub). Optional cleanup: reclaim RFQ #2 with the buyer (`reclaimEmpty(2)`).
 2. **Submission tracks: Zama + Nym.** One project entering two partner tracks was confirmed allowed by the organisers in the BNB Hack Telegram (Dec 21, 2026); the Zama-only fallback is retired.
 3. Submission assets: video (3:00), X thread (6 posts), fill `<repo>/<video>/<x>` in `05-submission-assets.md`; `PROOF.md` and `README.md` are written.
 4. Human actions: Zama office hours Dec 22 10:00 UTC (`luma.com/zama-bnb-workshop`); GATE C walkthrough on https://sotto-eight-iota.vercel.app with MetaMask (BSC testnet + faucet tBNB).
