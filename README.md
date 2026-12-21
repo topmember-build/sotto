@@ -139,3 +139,8 @@ Testnet only. The hosted web app is a browser showcase that reads chain state th
 same-origin `/api/rpc` route; the mixnet guarantee is made and tested by the Node reference client
 in `scripts/nym/`. See [LIMITATIONS.md](LIMITATIONS.md) for what still leaks, and
 [ROUTING.md](ROUTING.md) for the measured cost of the mixnet.
+
+## License
+
+The repository is licensed under the BSD 3-Clause Clear License in [LICENSE](LICENSE), inherited
+from the Zama FHEVM Hardhat template (`zama-ai/fhevm-hardhat-template`).
