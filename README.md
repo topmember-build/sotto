@@ -1,85 +1,141 @@
-# FHEVM Hardhat template
+# Sotto: Name your price. Not your limit.
 
-Hardhat 3 template for building confidential smart contracts with [FHEVM](https://docs.zama.org/protocol). Uses Viem,
-`node:test`, Ignition, and [`@fhevm/hardhat-plugin-v3`](https://www.npmjs.com/package/@fhevm/hardhat-plugin-v3).
+**Confidential RFQ on BNB Chain.** Buyers post a job with an encrypted budget and encrypted
+scoring weights. Sellers bid with encrypted prices and delivery times. FHEVM scores every bid,
+enforces the budget and picks the winner without decrypting anything. Losing bids are never
+decryptable. Not by the buyer. Not by the platform. Not by the contract owner.
 
-Docs: [FHEVM Hardhat guide](https://docs.zama.org/protocol/solidity-guides/hardhat/overview).
+**FHE hides the numbers. Nym hides the messenger.**
 
-## Requirements
+| | |
+|---|---|
+| Live app | https://sotto-eight-iota.vercel.app |
+| Network | BNB Smart Chain testnet (chain 97) |
+| Routing report | [ROUTING.md](ROUTING.md) |
+| Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Privacy design: who can decrypt what | [PRIVACY.md](PRIVACY.md) |
+| Threat model | [THREAT_MODEL.md](THREAT_MODEL.md) |
+| Security and invariants | [SECURITY.md](SECURITY.md) |
+| Proof of every claim | [PROOF.md](PROOF.md) |
+| Limits and what still leaks | [LIMITATIONS.md](LIMITATIONS.md) |
+| Contracts | `contracts/SottoRFQ.sol`, `contracts/SottoEscrow.sol` |
+| Web app | `web/` (Next.js 16, React 19, viem, `@zama-fhe/sdk`) |
+| Mixnet client | `scripts/nym/` (`@nymproject/mix-fetch`) |
 
-- Node.js 22.23.4 or later
+## Who learns what
 
-## Install and test
+| | Buyer | Winning seller | Losing seller | Owner / platform | Public chain |
+|---|---|---|---|---|---|
+| Budget | yes | no | no | no | no |
+| Weights | yes | no | no | no | no |
+| Own bid | n/a | yes | yes | no | no |
+| Competing bids | no | no | no | no | no |
+| Winner identity | yes | yes | yes | yes | yes |
+| Winning amount | yes | yes | no | no | no |
+
+## How a deal runs
+
+1. **Buyer funds.** Mints USDCMock, shields it to cUSDCMock (ERC-7984), and sets the escrow as
+   operator.
+2. **Buyer posts the RFQ.** Encrypted budget and weights go in, and the escrow pulls the budget
+   ciphertext in the same transaction. The buyer never reveals the number.
+3. **KMS attests funding.** The KMS public-decrypts one bit (`funded: true/false`), and anyone
+   relays the proof with `attestFunding()`. Proof of funds without revealing the amount.
+4. **Sellers bid sealed.** Each bid is an encrypted `(price, deliveryDays)` pair. Nobody sees it,
+   including the buyer.
+5. **Deadline passes, `close()` scores in FHE.** The contract computes a weighted score per bid,
+   gates on `price <= budget`, and picks the lowest eligible score using encrypted comparisons.
+6. **KMS public-decrypts only the winner index.** `finalizeReveal()` verifies the proof on-chain
+   and settles atomically in escrow: the winner is paid, and the buyer's encrypted change is
+   refunded. Losing bids stay ciphertexts forever.
+
+## Why FHE is load-bearing
+
+Hash commitments cannot compute a score without revealing the bids. ZK proves statements about
+your own secret, not joint computation over other people's secrets. A TEE reintroduces the trusted
+operator the product exists to remove. A mixer hides the messenger, not the numbers. FHE is the
+only primitive that gives a publicly verifiable computation over mutually secret inputs with no
+trusted party.
+
+## Why BNB Chain
+
+FHE scoring is gas-heavy, and BSC's sub-cent fees make an encrypted auction viable. A live 6-bid
+`close()` (the contract cap) used 1,601,104 gas. Settlement is in cUSDCMock, a confidential
+ERC-7984 token.
+
+## Why Nym
+
+FHE alone is defeated by traffic correlation: if a bid transaction and a wallet's RPC session
+share an IP and a timestamp, the bidder is identified without breaking any cryptography. The
+reference client in `scripts/nym/` routes every application request (RPC reads and writes, relayer
+encryption, FHE key and CRS download, decryption) through the Nym mixnet, and a socket-level
+bypass detector fails the run if anything goes direct. See [ROUTING.md](ROUTING.md).
+
+## Deployed on BSC testnet (97)
+
+| Contract | Address |
+|---|---|
+| `SottoRFQ(cUSDCMock)` | `0x11168c4ba99335c0759b386f334cd4cbf471b48f` |
+| `SottoEscrow` (created in the constructor) | `0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730` |
+| cUSDCMock (confidential settlement asset) | `0xbD875FBC6048461f703691793049Da082CeF9e78` |
+| USDCMock (public faucet token) | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` |
+
+Live RFQs #0 (3 bids) and #1 (6 bids) are funded, settled and readable in the app. RFQ #3 (3
+bids) is the GATE D run: funded, settled and verified end to end over the Nym mixnet. RFQ #2 was
+the first, interrupted GATE D attempt: funded, 0 bids, deadline passed, reclaimable by its buyer.
+
+## Repository layout
+
+```
+contracts/          SottoRFQ.sol (sealed-bid auction + FHE scoring), SottoEscrow.sol (funds)
+test/               Hardhat tests: 23 passing (FHECounter, SottoRFQ, SottoEscrow)
+scripts/            Live testnet runs: sotto-testnet.mjs (full auction), spike.mjs, token-spike.mjs
+scripts/nym/        Nym mixnet client: transport, bypass detector, FHE key fetch, latency, GATE D
+web/                Next.js app: landing, buyer / seller / observer consoles, RFQ detail, /api/rpc
+evidence/nym/       Raw Nym evidence: IP diff, latency, key fetch log, GATE D log
+ROUTING.md          Flow inventory, bypass detector, source-IP diff, latency, limits
+ARCHITECTURE.md     Contracts, clients and lifecycle; where the mixnet boundary sits
+PRIVACY.md          Disclosure matrix and every decryption right in the system
+THREAT_MODEL.md     Adversaries, what each learns, contract attacks and mitigations
+SECURITY.md         Invariants, design controls, scope, reporting
+PROOF.md            Every claim mapped to a test, a live transaction or a saved log
+```
+
+## Run it
 
 ```bash
+# contracts and tests
 npm install
 npm run compile
 npm test
+
+# web app (http://localhost:3000)
+cd web
+npm install
+npm run dev
 ```
 
-## Local node
-
-Start the node:
+Live testnet scripts read `BSC_TESTNET_PRIVATE_KEY` and `BSC_TESTNET_RPC_URL` from `.env`. The
+mixnet scripts bring up a real Nym tunnel and take minutes, not seconds:
 
 ```bash
-npm run chain
+node --test scripts/nym/bypass.test.mjs      # detector unit tests
+node scripts/nym/echo-ip.mjs                 # source IP direct vs mixnet
+node scripts/nym/warm-key.mjs                # fetch FHE key + CRS over the mixnet
+node scripts/nym/latency.mjs --runs 5 --save # direct vs mixnet latency
+node scripts/nym/rfq-e2e.mjs --save          # full RFQ over the mixnet (GATE D)
 ```
 
-In a second terminal, deploy `FHECounter`:
+On the public mixnet a tunnel setup attempt occasionally times out before the tunnel is ready.
+Wrap any live script in the fresh-process supervisor, which retries only that setup failure:
 
 ```bash
-npm run deploy:localhost
+node scripts/nym/supervise.mjs -- node scripts/nym/rfq-e2e.mjs --save
 ```
 
-## Tasks
+## Status and limits
 
-Replace `<ADDRESS>` with the address printed by `deploy:localhost` (`FHECounterModule#FHECounter - 0x…`).
-
-```bash
-npx hardhat --network localhost counter increment <ADDRESS> 2
-npx hardhat --network localhost counter decrement <ADDRESS> 1
-npx hardhat --network localhost counter decrypt-count <ADDRESS>
-npx hardhat --network localhost accounts
-```
-
-## Deploy to a public network
-
-`FHECounter` inherits `ZamaMultiChainConfig`, so it can be deployed to any
-[supported FHEVM network](https://docs.zama.org/protocol/solidity-guides/confidential-smart-contracts/configure) without
-changing the contract.
-
-Sepolia is pre-configured in `hardhat.config.ts`. Store your credentials in the Hardhat keystore:
-
-```bash
-npx hardhat keystore set SEPOLIA_RPC_URL
-npx hardhat keystore set SEPOLIA_PRIVATE_KEY
-npx hardhat keystore set ETHERSCAN_API_KEY
-```
-
-Deploy and verify:
-
-```bash
-npm run deploy:sepolia
-npm run verify:sepolia -- <ADDRESS>
-```
-
-To deploy to another supported network, add a network entry to `hardhat.config.ts` and run
-`npx hardhat ignition deploy --network <NETWORK> ignition/modules/FHECounter.ts`.
-
-> The plugin's encryption and decryption work on development networks only: in-process Hardhat, `hardhat node`, and
-> anvil.
-
-## Scripts
-
-| Script                  | Description                        |
-| ----------------------- | ---------------------------------- |
-| `npm run compile`       | Compile contracts                  |
-| `npm test`              | Run tests                          |
-| `npm run test:coverage` | Run tests with coverage            |
-| `npm run lint`          | Run ESLint and Prettier checks     |
-| `npm run build:ts`      | Type-check TypeScript              |
-| `npm run clean`         | Remove build and deployment output |
-
-## License
-
-[BSD-3-Clause-Clear](LICENSE)
+Testnet only. The hosted web app is a browser showcase that reads chain state through a
+same-origin `/api/rpc` route; the mixnet guarantee is made and tested by the Node reference client
+in `scripts/nym/`. See [LIMITATIONS.md](LIMITATIONS.md) for what still leaks, and
+[ROUTING.md](ROUTING.md) for the measured cost of the mixnet.

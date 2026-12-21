@@ -1,0 +1,26 @@
+[supervise 07:34:46] attempt 1/6: scripts/nym/decrypt-blocked-probe.mjs
+[smolmix] starting tunnel...
+this new storage will not use any encryption
+attempting to load cryptographic keys...
+Websocket to "wss://pulse7.nymgateway.com:9001/" is now open!
+finished registration with gateway Fottgyv51kxDKTcVmqP5VfkaXbuTZtCuPWikksTNBRVQ
+attempting to load cryptographic keys...
+attempting to load cryptographic keys...
+Websocket to "wss://pulse7.nymgateway.com:9001/" is now open!
+[smolmix] no IPR specified, auto-discovering...
+[smolmix] auto-discovered 614 IPR candidate(s); preferred v1.46.0: GaMEfsxi9JcToUxgbNKV2mNNdKEmTy4iwY6y4ue5TEXb.BpCT4vuNXHc6N3HfsL4vwW4ckxFXi3s1g5GmTQNcfjtA@41qyp56rWCZ4qyZvzspdUo15z4kLgMN3SJ5br1iBEa1r
+[smolmix] connecting to IPR GaMEfsxi9JcToUxgbNKV2mNNdKEmTy4iwY6y4ue5TEXb.BpCT4vuNXHc6N3HfsL4vwW4ckxFXi3s1g5GmTQNcfjtA@41qyp56rWCZ4qyZvzspdUo15z4kLgMN3SJ5br1iBEa1r...
+[ipr] sending connect handshake...
+[smolmix] IPR connected: GaMEfsxi9JcToUxgbNKV2mNNdKEmTy4iwY6y4ue5TEXb.BpCT4vuNXHc6N3HfsL4vwW4ckxFXi3s1g5GmTQNcfjtA@41qyp56rWCZ4qyZvzspdUo15z4kLgMN3SJ5br1iBEa1r (in 2.635568s)
+[smolmix] tunnel ready
+[nym] TUNNEL_READY setup=11.4s
+[+11.4s] tunnel ready in 11.4s
+[+11.4s] FHE key loaded from disk cache (33018 B public key, 4571368 B CRS)
+[+28.2s] winnerPriceHandle RFQ #3 = 0x794c06632e388d1d19ff94eda3babdec45b6178bea0000000000000000610500
+[+50.4s] buyer (allowed): ok in 22240ms -> 900000000
+[+50.4s] buyer (allowed): +0 blocked, 11 mixnet calls so far
+[+54.6s] owner (denied): ERROR in 4121ms NOT_ENTITLED Account 0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227 is not entitled to decrypt encrypted value 0x794c06632e388d1d19ff94eda3babdec45b6178bea0000000000000000610500
+[+54.6s] owner (denied): +0 blocked, 14 mixnet calls so far
+[smolmix] tunnel shut down
+[+54.6s] detector: bypasses=0 appSockets=0; blocked total=0; mixnet calls=14
+[supervise 07:35:41] tunnel came up; child exit code 0

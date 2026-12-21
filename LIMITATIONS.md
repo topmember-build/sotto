@@ -1,0 +1,85 @@
+# Sotto: limits and what still leaks
+
+This is the honest edge of the privacy claim. If a statement is not here or in
+[ROUTING.md](ROUTING.md), it is not claimed.
+
+## What stays hidden
+
+- The buyer's budget and scoring weights.
+- Every bid amount and delivery time, including the losing bids after settlement.
+- The winning amount on-chain (only the winning seller and the buyer can decrypt it, plus the
+  escrow contract at settlement time).
+
+## What is public
+
+- **Addresses and timing.** The buyer's address, every bidder's address, the block each bid lands
+  in, the deadline, the number of bids (up to 6), and the winner's address. The mixnet layer
+  removes the IP-to-address link for the reference client; it does not hide the addresses or the
+  timing from the chain itself.
+- **Bid count.** How many sellers bid is visible and can hint at demand.
+- **The funding bit.** Whether the buyer's escrow funded fully is public by design. That is the
+  price of proof of funds without revealing the amount.
+- **The winner index.** The winner is public by design. The contract makes only the encrypted
+  winner index publicly decryptable; nothing else.
+- **Ciphertext handles.** Budget, weights and bid ciphertexts are stored on-chain as handles.
+  Handles are opaque without KMS decryption rights.
+- **Transaction calldata and gas.** Transaction sizes and gas costs are visible.
+
+## Trust assumptions
+
+- **KMS and relayer (Zama FHEVM).** Correct execution relies on the Zama KMS threshold network
+  for public decryptions and user decryptions, and on the FHEVM coprocessor for ciphertext
+  computation. These are the standard FHEVM assumptions on BSC testnet.
+- **Contract owner.** The owner has no decryption rights, cannot move escrow funds, and cannot
+  choose the winner. `close()` and `finalizeReveal()` are permissionless after the deadline, so
+  anyone can complete an auction if the owner disappears. The owner's only role is convenience.
+- **Escrow.** `SottoEscrow` is deployed inside the `SottoRFQ` constructor and only lets the RFQ
+  move funds; direct calls are rejected.
+- **Nym.** The mixnet hides network metadata against an adversary who does not observe both ends
+  of a flow. A global passive adversary that sees the packet enter and leave the mixnet can still
+  attempt timing correlation; cover traffic and delays make that harder, not impossible. Tunnel
+  setup (topology fetch and the entry-gateway WebSocket) is clearnet by necessity; see
+  [ROUTING.md](ROUTING.md).
+- **The hosted web app.** The deployed browser app reads chain state through a same-origin
+  `/api/rpc` route and does not route through the mixnet. The mixnet guarantee is made and tested
+  by the Node reference client in `scripts/nym/`.
+
+## Economic and protocol limits
+
+- **Six bids per RFQ.** The encrypted scoring loop fits the FHEVM HCU limit up to 6 bids
+  (measured 10.7M HCU for 6 bids against a 20M limit). More bids need batched or off-chain
+  scoring.
+- **One bid per address per RFQ.** Sybil resistance (one seller, many wallets) is not solved
+  on-chain. ERC-8004 identities plus stake are the intended direction.
+- **Fixed scoring shape.** Score is `wPrice * price + wSpeed * deliveryDays`, with the budget as
+  a hard gate. Other criteria would need new encrypted inputs.
+- **Budget probing across rounds.** A seller learns one bit per round: whether their price was
+  within budget. Repeated auctions with the same buyer can leak a range over time. Rate limits
+  per buyer or fresh buyer addresses mitigate this; it is not prevented.
+- **ERC-7984 safe-math.** An insufficient confidential transfer moves 0 rather than reverting.
+  The escrow compares the moved amount with the requested amount (`FHE.eq`) and publishes the
+  funding bit, so a short buyer is proven Unfunded instead of silently partial.
+- **Testnet only.** BSC testnet RPC, Zama testnet relayer and KMS, and a faucet USDCMock behind
+  cUSDCMock. Mainnet needs an audit, an operator for the confidential settlement asset, and a
+  relayer SLA.
+- **No external audit.** The contracts have 23 passing tests and live runs, not a third-party
+  audit.
+
+## Mixnet cost
+
+Measured on 2026-12-20 (see [ROUTING.md](ROUTING.md)):
+
+- Tunnel setup takes tens of seconds once per process.
+- Each application call through the mixnet costs seconds.
+- Bulk transfer tops out near 8 KiB/s, so the 4.57 MB FHE CRS is fetched once in ranged chunks
+  and cached on disk (16 minutes cold, 70 chunks).
+- `sdk.encrypt` over the public mixnet needs a responsive Sepolia endpoint. The SDK gives each
+  `KMSGeneration` key-check POST 10 s; through the mixnet, `ethereum-sepolia-rpc.publicnode.com`
+  aborted all four POSTs at 10 s and encrypt failed, while `sepolia.drpc.org` answered in 0.8 to
+  2.1 s and encrypt passed in 57.3 s (and four parallel encrypts took 80.5 s in GATE D). A
+  different mixnet exit can change the picture. See ROUTING.md section 5.
+- A mixnet request can be left unanswered by the public mixnet. `createResilientFetch` bounds
+  each attempt at 40 s and retries up to 3 times through the mixnet only; a stalled request can
+  still cost up to about 2 minutes before the run fails visibly.
+- `mixFetch` abort rejects the promise but does not cancel the tunnel request.
+- The Node tunnel keeps a handle alive after disconnect, so scripts exit explicitly.

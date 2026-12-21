@@ -1,0 +1,36 @@
+[17:44:17] bringing Nym tunnel up...
+[smolmix] starting tunnel...
+this new storage will not use any encryption
+attempting to load cryptographic keys...
+Websocket to "wss://gw-au-05.nym.aethergate.org:9001/" is now open!
+finished registration with gateway FfJShD4GiNbVLgVUGw6VoGqAMHwqwRB78b4qTdKtmGEC
+attempting to load cryptographic keys...
+attempting to load cryptographic keys...
+Websocket to "wss://gw-au-05.nym.aethergate.org:9001/" is now open!
+[smolmix] no IPR specified, auto-discovering...
+[smolmix] auto-discovered 642 IPR candidate(s); preferred v1.46.0: 5PqXZous79Vx7sfSE72WAFLBgExkv7Y3gGbw4Pgt3sdm.3PJH4GHBgDJbs2Fw7rDPfx8yEdi8f4S85Him4Kg3guvS@F71XSwstAbp1iciiyHZDGSuXZ1GFxzYtPzPLJ8DGCSor
+[smolmix] connecting to IPR 5PqXZous79Vx7sfSE72WAFLBgExkv7Y3gGbw4Pgt3sdm.3PJH4GHBgDJbs2Fw7rDPfx8yEdi8f4S85Him4Kg3guvS@F71XSwstAbp1iciiyHZDGSuXZ1GFxzYtPzPLJ8DGCSor...
+[ipr] sending connect handshake...
+[smolmix] IPR connected: 5PqXZous79Vx7sfSE72WAFLBgExkv7Y3gGbw4Pgt3sdm.3PJH4GHBgDJbs2Fw7rDPfx8yEdi8f4S85Him4Kg3guvS@F71XSwstAbp1iciiyHZDGSuXZ1GFxzYtPzPLJ8DGCSor (in 1.498943s)
+[smolmix] tunnel ready
+[17:44:36] tunnel ready in 18.5s
+[17:44:36]   GET keyurl through mixnet...
+[17:44:48]   keyurl ok in 12.5s (key id 180925139433306555..., crs id 226156424291633194...)
+[17:45:02]   public key: 33018 B in 26.8s
+[17:45:11]   CRS: 4571368 B total, 70 chunks of 64 KiB
+[17:46:24]   CRS progress 10% (448/4464 KiB) at 82s
+[17:48:47]   CRS progress 20% (896/4464 KiB) at 224s
+[17:50:04]   CRS progress 30% (1344/4464 KiB) at 301s
+[17:51:43]   CRS progress 40% (1792/4464 KiB) at 400s
+[17:53:15]   CRS progress 50% (2240/4464 KiB) at 493s
+[17:54:34]   CRS progress 60% (2688/4464 KiB) at 572s
+[17:55:51]   CRS progress 70% (3136/4464 KiB) at 648s
+[17:57:28]   CRS progress 80% (3584/4464 KiB) at 745s
+[17:59:08]   CRS progress 90% (4032/4464 KiB) at 846s
+[18:00:14]   CRS progress 100% (4464/4464 KiB) at 912s
+[18:00:14]   CRS: 4571368 B in 911.6s (4.9 KiB/s)
+[18:00:14]   FHE key cached at .cache/nym/fhe-key-97.{json,pub,crs}
+[18:00:14] done in 956.9s total (fromCache=false)
+[18:00:14] public key 33018 B id=1809251394333065553493296640760748560207343510400633813116524750123642650627
+[18:00:14] crs 4571368 B id=2261564242916331941866620800950935700259179388000792266395655937654553313284 capacity=2048
+[smolmix] tunnel shut down

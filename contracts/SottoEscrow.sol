@@ -17,7 +17,7 @@ interface IConfidentialERC20 {
 /// Every RFQ is funded at creation: the buyer's encrypted budget ciphertext is
 /// pulled into this contract and becomes the very same ciphertext the auction
 /// compares bids against. The escrow never learns the amount. It publishes one
-/// encrypted bit — `fundingOk`, 1 iff the full budget moved — which the KMS
+/// encrypted bit (`fundingOk`, 1 iff the full budget moved), which the KMS
 /// attests through SottoRFQ before bidding opens.
 ///
 /// On reveal, SottoRFQ tells the escrow who won and hands it the winning-price
@@ -84,11 +84,11 @@ contract SottoEscrow is ZamaMultiChainConfig {
         Deposit storage d = _deposits[rfqId];
         if (d.state != DepositState.None) revert DepositExists();
 
-        // The token computes on `amount` while moving it — lend it transient ACL.
+        // The token computes on `amount` while moving it. Lend it transient ACL.
         FHE.allowTransient(amount, address(token));
         euint64 transferred = token.confidentialTransferFrom(buyer, address(this), amount);
 
-        // ERC-7984 safe-math moves either the full amount or 0 — never a partial amount.
+        // ERC-7984 safe-math moves either the full amount or 0, never a partial amount.
         ebool ok = FHE.eq(transferred, amount);
         FHE.allowThis(ok);
         FHE.makePubliclyDecryptable(ok);

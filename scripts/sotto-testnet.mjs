@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sotto Phase 1 — live funded sealed-bid procurement auction on BSC testnet (chain 97)
+// Sotto Phase 1: live funded sealed-bid procurement auction on BSC testnet (chain 97)
 // through the real relayer/KMS and the real cUSDCMock (ERC-7984) token.
 //
 //   buyer   : mints USDCMock → shields to cUSDCMock → sets the escrow as ERC-7984 operator
@@ -77,7 +77,7 @@ const DUST = parseEther('0.0005');
 const DEADLINE_SECONDS = 80n;
 const MAX_UINT48 = (1n << 48n) - 1n;
 
-// 6-decimal token units — the contract is unit-agnostic; the UI scales.
+// 6-decimal token units. The contract is unit-agnostic; the UI scales.
 const BUDGET = parseUnits('45000', 6);
 const W_PRICE = 60n;
 const W_SPEED = 40n;
@@ -137,7 +137,7 @@ async function getBlockSafe() {
       return await publicClient.getBlock();
     } catch (e) {
       if (attempt >= 6) throw e;
-      console.log(`  (rpc hiccup: ${e.shortMessage ?? e.message} — retrying ${attempt}/5)`);
+      console.log(`  (rpc hiccup: ${e.shortMessage ?? e.message}, retrying ${attempt}/5)`);
       await sleep(1500);
     }
   }
@@ -171,7 +171,7 @@ try {
     address = process.argv[reuseIdx + 1];
     console.log(`• contract (reused) ${address}`);
   } else {
-    step('0', 'Deploying SottoRFQ(cUSDCMock) — SottoRFQ embeds SottoEscrow in its creation code…');
+    step('0', 'Deploying SottoRFQ(cUSDCMock): SottoRFQ embeds SottoEscrow in its creation code…');
     const hash = await ownerWallet.deployContract({ abi: ABI, bytecode: BYTECODE, args: [CUSDCMOCK], account: ownerAccount, chain: bscTestnet });
     const receipt = await waitOk(hash);
     address = receipt.contractAddress;
@@ -283,7 +283,7 @@ try {
   console.log(`  ✓ encrypted 1 buyer input + ${sellers.length} seller bids in ${Date.now() - tEnc} ms (relayer + KMS)`);
 
   // ── 3. Buyer posts the funded RFQ ────────────────────────────────────────
-  step('3', 'Buyer posts the RFQ — encrypted budget 45,000 cUSDCMock + weights 60/40 are pulled into escrow…');
+  step('3', 'Buyer posts the RFQ: encrypted budget 45,000 cUSDCMock + weights 60/40 are pulled into escrow…');
   const nowBlock = await getBlockSafe();
   deadline = nowBlock.timestamp + DEADLINE_SECONDS;
   createReceipt = await send(buyer.wallet, address, 'createRfq', [...buyerEnc.encryptedValues, buyerEnc.inputProof, deadline]);
@@ -298,7 +298,7 @@ try {
   console.log(`  funding bit handle   = ${created.fundingOkHandle}`);
 
   // ── 4. KMS attests the encrypted funding bit (permissionless relay) ──────
-  step('4', 'Public-decrypting ONLY the funding bit (ebool) — then anyone relays the KMS proof via attestFunding()…');
+  step('4', 'Public-decrypting ONLY the funding bit (ebool), then anyone relays the KMS proof via attestFunding()…');
   const tFund = Date.now();
   const fundPub = await ownerSdk.decryption.decryptPublicValues([created.fundingOkHandle]);
   const rawFund = Object.values(fundPub.clearValues)[0];
@@ -324,7 +324,7 @@ try {
   }
   } else {
     // Resume after bids landed: close → reveal → settle → verify only.
-    step('2-5', `Resuming RFQ #${RESUME_ID} (bids already submitted) — skipping mint/shield/create/attest/bid…`);
+    step('2-5', `Resuming RFQ #${RESUME_ID} (bids already submitted), skipping mint/shield/create/attest/bid…`);
     id = RESUME_ID;
     created = await read(address, ABI, 'getRfq', [id]);
     afterFund = created;
@@ -344,7 +344,7 @@ try {
     console.log(`  pre-auction balances (resume args): buyer ${fmt(buyerBalBefore)} · seller C ${fmt(winnerBalBefore)}`);
   }
 
-  // ── 6. Wait for the deadline (public chain — no time travel) ─────────────
+  // ── 6. Wait for the deadline (public chain, no time travel) ─────────────
   step('6', 'Waiting for the deadline…');
   for (;;) {
     const b = await getBlockSafe();
@@ -356,9 +356,9 @@ try {
   console.log('  ✓ deadline reached');
 
   // ── 7. close(): encrypted scoring + budget gate + argmin ─────────────────
-  step('7', `close() — FHE scores all ${sellers.length} bids, enforces the budget gate, picks the winner…`);
+  step('7', `close(): FHE scores all ${sellers.length} bids, enforces the budget gate, picks the winner…`);
   if (afterFund.closed) {
-    console.log(`  rfq #${id} was already closed on-chain — skipping close()`);
+    console.log(`  rfq #${id} was already closed on-chain, skipping close()`);
   } else {
     closeReceipt = await send(ownerWallet, address, 'close', [id]);
   }
@@ -374,7 +374,7 @@ try {
 
   if (view.revealed) {
     // Already settled in an earlier invocation: read the verdict from state + historical logs.
-    step('8-9', `RFQ #${id} already revealed on-chain (winner=${view.winner}) — skipping public-decrypt + finalizeReveal…`);
+    step('8-9', `RFQ #${id} already revealed on-chain (winner=${view.winner}), skipping public-decrypt + finalizeReveal…`);
     after = view;
     depositAfterSettle = await read(escrowAddress, ESCROW_ABI, 'getDeposit', [id]);
     winnerIndex = Number(view.winnerIndex);
@@ -397,7 +397,7 @@ try {
   winnerIndex = Number(Object.values(pub.clearValues)[0]);
   console.log(`  ✓ winner index = ${winnerIndex}  (${Date.now() - tPub} ms)`);
 
-  step('9', 'finalizeReveal() — KMS checkSignatures on-chain, escrow pays winner + refunds encrypted change to buyer…');
+  step('9', 'finalizeReveal(): KMS checkSignatures on-chain, escrow pays winner + refunds encrypted change to buyer…');
   revealReceipt = await send(ownerWallet, address, 'finalizeReveal', [
     id,
     [view.winnerIdxHandle],
@@ -500,7 +500,7 @@ try {
     console.error('\n✖ live auction checks failed');
     process.exit(1);
   }
-  console.log(`\n✔ Sotto live funded auction (${sellers.length} bids) passed on BSC testnet — SottoRFQ ${address}, escrow ${escrowAddress}, rfq #${id}`);
+  console.log(`\n✔ Sotto live funded auction (${sellers.length} bids) passed on BSC testnet. SottoRFQ ${address}, escrow ${escrowAddress}, rfq #${id}`);
   console.log(`  createRfq tx      ${createReceipt?.transactionHash ?? '(resumed)'}`);
   console.log(`  attestFunding tx  ${attestReceipt?.transactionHash ?? '(resumed)'}`);
   console.log(`  close tx          ${closeReceipt?.transactionHash ?? '(earlier run)'}`);

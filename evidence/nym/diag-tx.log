@@ -1,0 +1,25 @@
+[supervise 19:27:43] attempt 1/8: scripts/nym/diag-tx.mjs
+[smolmix] starting tunnel...
+this new storage will not use any encryption
+attempting to load cryptographic keys...
+Websocket to "wss://pulse5.nymgateway.com:9001/" is now open!
+finished registration with gateway tUiLPjz5nkPn5ZJT5ZXLPGDcZ3caQsfkMAp1epoAuSQ
+attempting to load cryptographic keys...
+attempting to load cryptographic keys...
+Websocket to "wss://pulse5.nymgateway.com:9001/" is now open!
+[smolmix] no IPR specified, auto-discovering...
+[smolmix] auto-discovered 639 IPR candidate(s); preferred v1.46.0: 7LGoj2Nhp29bEEV3DFrDEDaxjSEz7gCfRA47RA3kbn4U.XqSFW53uh6YGKGMzNvTaGz1NiJxYDAyMmgo4pi744EU@B11vC7GmuGeqWJFYJk1AnKoiKjvf4kTLdBFkxD3Dg5Dh
+[smolmix] connecting to IPR 7LGoj2Nhp29bEEV3DFrDEDaxjSEz7gCfRA47RA3kbn4U.XqSFW53uh6YGKGMzNvTaGz1NiJxYDAyMmgo4pi744EU@B11vC7GmuGeqWJFYJk1AnKoiKjvf4kTLdBFkxD3Dg5Dh...
+[ipr] sending connect handshake...
+[smolmix] IPR connected: 7LGoj2Nhp29bEEV3DFrDEDaxjSEz7gCfRA47RA3kbn4U.XqSFW53uh6YGKGMzNvTaGz1NiJxYDAyMmgo4pi744EU@B11vC7GmuGeqWJFYJk1AnKoiKjvf4kTLdBFkxD3Dg5Dh (in 1.228721s)
+[smolmix] tunnel ready
+[nym] TUNNEL_READY setup=18.3s
+  Nym tunnel ready in 18.3s (app phase: direct clearnet now throws)
+TUNNEL READY 18.3
+  FHE key loaded from disk cache (33018 B public key, 4571368 B CRS)
+
+--- walletClient.sendTransaction over mixnet ---
+  send ok in 20335ms: 0x6ae729731feb2ef6edbf0f5931a90ca170de1672c05cfc62a16dc49e3068d142
+  receipt success block 149632785
+
+--- sdk.encrypt over mixnet ---

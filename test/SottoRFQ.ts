@@ -275,7 +275,7 @@ void describe('SottoRFQ', async function () {
 
   // ── blindness: the claim the whole product rests on ──────────────────────
 
-  void it('after reveal, the winning amount is readable by buyer and winner only — never by the owner, a loser, or a stranger', async function () {
+  void it('after reveal, the winning amount is readable by buyer and winner only, never by the owner, a loser, or a stranger', async function () {
     const contract = await deploy();
     const { id } = await createRfq(contract, buyer, 45_000n, 60n, 40n);
     await bid(contract, sellerA, id, 42_000n, 20n);
@@ -302,7 +302,7 @@ void describe('SottoRFQ', async function () {
     assert.equal(await contract.read.isPriceReadable([id, 1, buyer.account.address]), false);
     assert.equal(await contract.read.isPriceReadable([id, 1, sellerC.account.address]), false);
 
-    // And the decryption endpoint agrees with the ACL — this is the money test.
+    // And the decryption endpoint agrees with the ACL. This is the money test.
     const asBuyer = await fhevm.helpers.decryptUint64({
       euint64: winningHandle,
       contractAddress: contract.address,

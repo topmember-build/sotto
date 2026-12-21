@@ -1,0 +1,37 @@
+[supervise 06:58:14] attempt 1/6: scripts/nym/encrypt-probe.mjs --timeout 180
+[+0.0s] cached key: yes; RPC https://data-seed-prebsc-1-s1.bnbchain.org:8545
+[+0.0s] direct control: sdk.encrypt without the mixnet
+[+11.5s] direct encrypt: OK in 11457ms handles=0xe2795c8bd90e42868003efc3a3dc667c1ca7272f8e0000000000000000610500,0xe61ba3ade4f7455f63457c2359f8c7515f6c91a10b0100000000000000610500
+[+11.5s] bringing up the mixnet tunnel
+[smolmix] starting tunnel...
+this new storage will not use any encryption
+attempting to load cryptographic keys...
+Websocket to "wss://exits-nl-03.aurorasky.org:9001/" is now open!
+finished registration with gateway 55LxmFjCghEEBmwyLtJYB2zBsYgniAeFYvHzmTn4ioaa
+attempting to load cryptographic keys...
+attempting to load cryptographic keys...
+Websocket to "wss://exits-nl-03.aurorasky.org:9001/" is now open!
+[smolmix] no IPR specified, auto-discovering...
+[smolmix] auto-discovered 613 IPR candidate(s); preferred v1.46.0: 3cV4tVfM1V52qnh5LQDEcP4mEu2XBeoeLRX5WZVp97bX.8sc52wxJ1ZWg8mKzgnsrBc6dBs1JaZMWTZwgLahS6ydS@BgWTgm2oNaXuqj9WApBsGMJLgAzxpn3iBhnUQmackfwr
+[smolmix] connecting to IPR 3cV4tVfM1V52qnh5LQDEcP4mEu2XBeoeLRX5WZVp97bX.8sc52wxJ1ZWg8mKzgnsrBc6dBs1JaZMWTZwgLahS6ydS@BgWTgm2oNaXuqj9WApBsGMJLgAzxpn3iBhnUQmackfwr...
+[ipr] sending connect handshake...
+[smolmix] IPR connected: 3cV4tVfM1V52qnh5LQDEcP4mEu2XBeoeLRX5WZVp97bX.8sc52wxJ1ZWg8mKzgnsrBc6dBs1JaZMWTZwgLahS6ydS@BgWTgm2oNaXuqj9WApBsGMJLgAzxpn3iBhnUQmackfwr (in 2.205286s)
+[smolmix] tunnel ready
+[nym] TUNNEL_READY setup=9.1s
+[+20.5s] tunnel ready in 9.1s
+[+20.6s]   FHE key loaded from disk cache (33018 B public key, 4571368 B CRS)
+[+20.6s] mixnet encrypt (timeout 180s)
+[nym-fetch] -> POST ethereum-sepolia-rpc.publicnode.com/
+[nym-fetch] !! POST ethereum-sepolia-rpc.publicnode.com/ 10020ms This operation was aborted
+[nym-fetch] -> POST ethereum-sepolia-rpc.publicnode.com/
+[nym-fetch] !! POST ethereum-sepolia-rpc.publicnode.com/ 10012ms This operation was aborted
+[nym-fetch] -> POST ethereum-sepolia-rpc.publicnode.com/
+[nym-fetch] !! POST ethereum-sepolia-rpc.publicnode.com/ 10056ms This operation was aborted
+[nym-fetch] -> POST ethereum-sepolia-rpc.publicnode.com/
+[nym-fetch] !! POST ethereum-sepolia-rpc.publicnode.com/ 10021ms This operation was aborted
+[+61.8s] mixnet encrypt: ERROR in 41215ms Encryption failed <- The request took too long to respond.
+[+61.8s] fetch calls made during mixnet encrypt: 4
+[+61.8s]     4 x POST ethereum-sepolia-rpc.publicnode.com/
+[smolmix] tunnel shut down
+[+61.8s] detector: bypasses=0 appSockets=0
+[supervise 06:59:17] tunnel came up; child exit code 1

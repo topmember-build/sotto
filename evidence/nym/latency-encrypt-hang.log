@@ -1,0 +1,59 @@
+[supervise 06:07:24] attempt 1/10: scripts/nym/latency.mjs --runs 5 --save
+
+== direct (no mixnet) ==
+  rpc-read        direct run 1/5    9773 ms  winner=2 bids=3
+  rpc-read        direct run 2/5     254 ms  winner=2 bids=3
+  rpc-read        direct run 3/5     245 ms  winner=2 bids=3
+  rpc-read        direct run 4/5     249 ms  winner=2 bids=3
+  rpc-read        direct run 5/5     262 ms  winner=2 bids=3
+  relayer-decrypt direct run 1/5    4896 ms  winnerIndex=2
+  relayer-decrypt direct run 2/5    2810 ms  winnerIndex=2
+  relayer-decrypt direct run 3/5    2762 ms  winnerIndex=2
+  relayer-decrypt direct run 4/5    2738 ms  winnerIndex=2
+  relayer-decrypt direct run 5/5    2717 ms  winnerIndex=2
+  owner balance 0.001729721024 tBNB nonce 42 gasPrice 100000000 wei
+  tx-submit       direct run 1/5    5544 ms  accept=509ms receipt=success/149717870 nonce=42
+  tx-submit       direct run 2/5    1266 ms  accept=257ms receipt=success/149717881 nonce=43
+  tx-submit       direct run 3/5    1310 ms  accept=276ms receipt=success/149717884 nonce=44
+  tx-submit       direct run 4/5    1484 ms  accept=250ms receipt=success/149717887 nonce=45
+  tx-submit       direct run 5/5    1675 ms  accept=350ms receipt=success/149717890 nonce=46
+  encrypt         direct run 1/5   10459 ms  handles=2 key=disk
+  encrypt         direct run 2/5    4416 ms  handles=2 key=disk
+  encrypt         direct run 3/5    4281 ms  handles=2 key=disk
+  encrypt         direct run 4/5    4229 ms  handles=2 key=disk
+  encrypt         direct run 5/5    4131 ms  handles=2 key=disk
+
+== mixnet (Nym) ==
+[smolmix] starting tunnel...
+this new storage will not use any encryption
+attempting to load cryptographic keys...
+Websocket to "wss://nym-exit.node4.vinlexnodes.xyz:9001/" is now open!
+finished registration with gateway FWaDpqJDYkCYGsSySniBwUaAwDfQ6CbU14Qy95vPRrti
+attempting to load cryptographic keys...
+attempting to load cryptographic keys...
+Websocket to "wss://nym-exit.node4.vinlexnodes.xyz:9001/" is now open!
+[smolmix] no IPR specified, auto-discovering...
+[smolmix] auto-discovered 613 IPR candidate(s); preferred v1.46.0: FdH8aArNU74NPXhWi5n2eViQSSy6uvWHQ4bnsYVNL6e5.6t42UKtGYwgBdvu1EmPdSgpTzJqYvQ26vvy8hLREwvX4@c1ZnH7kpFFm8mzUNVjKiZHsJFkyxuNVsrKGNdBGVJJh
+[smolmix] connecting to IPR FdH8aArNU74NPXhWi5n2eViQSSy6uvWHQ4bnsYVNL6e5.6t42UKtGYwgBdvu1EmPdSgpTzJqYvQ26vvy8hLREwvX4@c1ZnH7kpFFm8mzUNVjKiZHsJFkyxuNVsrKGNdBGVJJh...
+[ipr] sending connect handshake...
+[smolmix] IPR connected: FdH8aArNU74NPXhWi5n2eViQSSy6uvWHQ4bnsYVNL6e5.6t42UKtGYwgBdvu1EmPdSgpTzJqYvQ26vvy8hLREwvX4@c1ZnH7kpFFm8mzUNVjKiZHsJFkyxuNVsrKGNdBGVJJh (in 1.136724s)
+[smolmix] tunnel ready
+[nym] TUNNEL_READY setup=13.5s
+  Nym tunnel ready in 13.5s (app phase: direct clearnet now throws)
+  FHE key loaded from disk cache (33018 B public key, 4571368 B CRS)
+  FHE key for mixnet encrypt: warm (disk cache, originally fetched over the mixnet)
+  rpc-read        mixnet run 1/5   18877 ms  winner=2 bids=3
+  rpc-read        mixnet run 2/5    1207 ms  winner=2 bids=3
+  rpc-read        mixnet run 3/5    4551 ms  winner=2 bids=3
+  rpc-read        mixnet run 4/5    1949 ms  winner=2 bids=3
+  rpc-read        mixnet run 5/5    1121 ms  winner=2 bids=3
+  relayer-decrypt mixnet run 1/5   14126 ms  winnerIndex=2
+  relayer-decrypt mixnet run 2/5    4881 ms  winnerIndex=2
+  relayer-decrypt mixnet run 3/5    6900 ms  winnerIndex=2
+  relayer-decrypt mixnet run 4/5    7232 ms  winnerIndex=2
+  relayer-decrypt mixnet run 5/5    5535 ms  winnerIndex=2
+  tx-submit       mixnet run 1/5    5639 ms  accept=2621ms receipt=success/149718143 nonce=47
+  tx-submit       mixnet run 2/5    2392 ms  accept=1323ms receipt=success/149718153 nonce=48
+  tx-submit       mixnet run 3/5    1949 ms  accept=969ms receipt=success/149718157 nonce=49
+  tx-submit       mixnet run 4/5    4990 ms  accept=1062ms receipt=success/149718163 nonce=50
+  tx-submit       mixnet run 5/5    4861 ms  accept=1141ms receipt=success/149718173 nonce=51

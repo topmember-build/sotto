@@ -1,0 +1,90 @@
+[smolmix] starting tunnel...
+this new storage will not use any encryption
+attempting to load cryptographic keys...
+Websocket to "wss://silentrelay5.testnet25.capetown:9001/" is now open!
+finished registration with gateway LPCY6R1DuinDYpZwbceagdqnvyEkjDqwp1iyY3hmn4g
+attempting to load cryptographic keys...
+attempting to load cryptographic keys...
+Websocket to "wss://silentrelay5.testnet25.capetown:9001/" is now open!
+[smolmix] no IPR specified, auto-discovering...
+[smolmix] auto-discovered 639 IPR candidate(s); preferred v1.46.0: 5PqXZous79Vx7sfSE72WAFLBgExkv7Y3gGbw4Pgt3sdm.3PJH4GHBgDJbs2Fw7rDPfx8yEdi8f4S85Him4Kg3guvS@F71XSwstAbp1iciiyHZDGSuXZ1GFxzYtPzPLJ8DGCSor
+[smolmix] connecting to IPR 5PqXZous79Vx7sfSE72WAFLBgExkv7Y3gGbw4Pgt3sdm.3PJH4GHBgDJbs2Fw7rDPfx8yEdi8f4S85Him4Kg3guvS@F71XSwstAbp1iciiyHZDGSuXZ1GFxzYtPzPLJ8DGCSor...
+[ipr] sending connect handshake...
+[smolmix] IPR connected: 5PqXZous79Vx7sfSE72WAFLBgExkv7Y3gGbw4Pgt3sdm.3PJH4GHBgDJbs2Fw7rDPfx8yEdi8f4S85Him4Kg3guvS@F71XSwstAbp1iciiyHZDGSuXZ1GFxzYtPzPLJ8DGCSor (in 15.855258s)
+[smolmix] tunnel ready
+  Nym tunnel ready in 27.6s (app phase: direct clearnet now throws)
+  FHE key loaded from disk cache (33018 B public key, 4571368 B CRS)
+chain.fhevm null
+chain.id 97 network https://bsc-testnet-rpc.publicnode.com
+
+### getChainId
+  [0] name=HttpRequestError message=HTTP request failed.
+
+URL: https://bsc-testnet-rpc.publicnode.com/
+Request body: {"method":"eth_chainId"}
+
+Details: operation timed out
+Version: viem@2.55.19
+      shortMessage=HTTP request failed.
+      details=operation timed out
+      meta=["URL: https://bsc-testnet-rpc.publicnode.com/","Request body: {\"method\":\"eth_chainId\"}"]
+      url=https://bsc-testnet-rpc.publicnode.com/ status=undefined
+  [1] name=Error message=operation timed out
+  stack: HttpRequestError: HTTP request failed.
+         
+         URL: https://bsc-testnet-rpc.publicnode.com/
+         Request body: {"method":"eth_chainId"}
+         
+         Details: operation timed out
+
+### encrypt
+  [0] name=EncryptionFailedError message=Encryption failed
+      code=ENCRYPTION_FAILED
+  [1] name=ContractFunctionExecutionError message=The request took too long to respond.
+
+URL: https://bsc-testnet-rpc.publicnode.com/
+Request body: {"method":"eth_call","params":[{"data":"0x0d8e6e2c","to":"0x9Adac873Ae2f737AF011f0778305Cff0B220ac36"},"latest"]}
+ 
+Raw Call Arguments:
+  to:    0x9Adac873Ae2f737AF011f0778305Cff0B220ac36
+  data:  0x0d8e6e2c
+ 
+Contract Call:
+  address:   0x9Adac873Ae2f737AF011f0778305Cff0B220ac36
+  function:  getVersion()
+
+Docs: https://viem.sh/docs/contract/readContract
+Details: The request timed out.
+Version: viem@2.55.19
+      shortMessage=The request took too long to respond.
+      details=The request timed out.
+      meta=["URL: https://bsc-testnet-rpc.publicnode.com/","Request body: {\"method\":\"eth_call\",\"params\":[{\"data\":\"0x0d8e6e2c\",\"to\":\"0x9Adac873Ae2f737AF011f0778305Cff0B220ac36\"},\"latest\"]}"," ","Raw Call Arguments:","  to:    0x9Adac873Ae2f737AF011f0778305Cff0B220ac36\n  data:  0x0d8e6e2c"," ","Contract Call:","  address:   0x9Adac873Ae2f737AF011f0778305Cff0B220ac36\n  function:  getVersion()"]
+  [2] name=CallExecutionError message=The request took too long to respond.
+
+URL: https://bsc-testnet-rpc.publicnode.com/
+Request body: {"method":"eth_call","params":[{"data":"0x0d8e6e2c","to":"0x9Adac873Ae2f737AF011f0778305Cff0B220ac36"},"latest"]}
+ 
+Raw Call Arguments:
+  to:    0x9Adac873Ae2f737AF011f0778305Cff0B220ac36
+  data:  0x0d8e6e2c
+
+Details: The request timed out.
+Version: viem@2.55.19
+      shortMessage=The request took too long to respond.
+      details=The request timed out.
+      meta=["URL: https://bsc-testnet-rpc.publicnode.com/","Request body: {\"method\":\"eth_call\",\"params\":[{\"data\":\"0x0d8e6e2c\",\"to\":\"0x9Adac873Ae2f737AF011f0778305Cff0B220ac36\"},\"latest\"]}"," ","Raw Call Arguments:","  to:    0x9Adac873Ae2f737AF011f0778305Cff0B220ac36\n  data:  0x0d8e6e2c"]
+  [3] name=TimeoutError message=The request took too long to respond.
+
+URL: https://bsc-testnet-rpc.publicnode.com/
+Request body: {"method":"eth_call","params":[{"data":"0x0d8e6e2c","to":"0x9Adac873Ae2f737AF011f0778305Cff0B220ac36"},"latest"]}
+
+Details: The request timed out.
+Version: viem@2.55.19
+      shortMessage=The request took too long to respond.
+      details=The request timed out.
+      meta=["URL: https://bsc-testnet-rpc.publicnode.com/","Request body: {\"method\":\"eth_call\",\"params\":[{\"data\":\"0x0d8e6e2c\",\"to\":\"0x9Adac873Ae2f737AF011f0778305Cff0B220ac36\"},\"latest\"]}"]
+      url=https://bsc-testnet-rpc.publicnode.com/ status=undefined
+  stack: EncryptionFailedError: Encryption failed
+             at sn (file:///C:/Users/user/Documents/Default%20Project/sotto-spike/node_modules/@zama-fhe/sdk/dist/esm/index.js:1:2134)
+             at vr.encryptValues (file:///C:/Users/user/Documents/Default%20Project/sotto-spike/node_modules/@zama-fhe/sdk/dist/esm/index.js:1:40663)
+             at async file:///C:/Users/user/Documents/Default%20Project/sotto-spike/scripts/nym/debug-mixnet.mjs:69:15

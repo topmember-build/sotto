@@ -1,0 +1,75 @@
+[supervise 06:55:39] attempt 1/8: scripts/nym/latency.mjs --runs 5 --flows rpc-read,relayer-decrypt,tx-submit --save
+
+== direct (no mixnet) ==
+  rpc-read        direct run 1/5    1097 ms  winner=2 bids=3
+  rpc-read        direct run 2/5     277 ms  winner=2 bids=3
+  rpc-read        direct run 3/5     244 ms  winner=2 bids=3
+  rpc-read        direct run 4/5     235 ms  winner=2 bids=3
+  rpc-read        direct run 5/5     226 ms  winner=2 bids=3
+  relayer-decrypt direct run 1/5    4481 ms  winnerIndex=2
+  relayer-decrypt direct run 2/5    2774 ms  winnerIndex=2
+  relayer-decrypt direct run 3/5    2801 ms  winnerIndex=2
+  relayer-decrypt direct run 4/5    2781 ms  winnerIndex=2
+  relayer-decrypt direct run 5/5    2777 ms  winnerIndex=2
+  owner balance 0.001677221024 tBNB nonce 67 gasPrice 100000000 wei
+  tx-submit       direct run 1/5    5570 ms  accept=560ms receipt=success/149724264 nonce=67
+  tx-submit       direct run 2/5    1286 ms  accept=275ms receipt=success/149724275 nonce=68
+  tx-submit       direct run 3/5    1282 ms  accept=270ms receipt=success/149724278 nonce=69
+  tx-submit       direct run 4/5    5293 ms  accept=278ms receipt=success/149724281 nonce=70
+  tx-submit       direct run 5/5    1289 ms  accept=278ms receipt=success/149724291 nonce=71
+
+== mixnet (Nym) ==
+[smolmix] starting tunnel...
+this new storage will not use any encryption
+attempting to load cryptographic keys...
+Websocket to "wss://nym-exit.ch-14.spectredao.net:9001/" is now open!
+finished registration with gateway 5efbg5vicoXocEbjBXtqFCFydbMAVSmeXyV73PkuUY2x
+attempting to load cryptographic keys...
+attempting to load cryptographic keys...
+Websocket to "wss://nym-exit.ch-14.spectredao.net:9001/" is now open!
+[smolmix] no IPR specified, auto-discovering...
+[smolmix] auto-discovered 613 IPR candidate(s); preferred v1.46.0: 2HjjyH1m14Ma3CxhUvgmK5C9unFXZqrRwQAKoDWX2RkB.Eu9GabHPmWSH1XTPWbykans9k3X3TLzpXhbXHCSGfTsC@FmbUngD26tUGvJN8QqL78iK96bZYV2bWkjWZU7fDwBN1
+[smolmix] connecting to IPR 2HjjyH1m14Ma3CxhUvgmK5C9unFXZqrRwQAKoDWX2RkB.Eu9GabHPmWSH1XTPWbykans9k3X3TLzpXhbXHCSGfTsC@FmbUngD26tUGvJN8QqL78iK96bZYV2bWkjWZU7fDwBN1...
+[ipr] sending connect handshake...
+[smolmix] IPR connected: 2HjjyH1m14Ma3CxhUvgmK5C9unFXZqrRwQAKoDWX2RkB.Eu9GabHPmWSH1XTPWbykans9k3X3TLzpXhbXHCSGfTsC@FmbUngD26tUGvJN8QqL78iK96bZYV2bWkjWZU7fDwBN1 (in 814.006ms)
+[smolmix] tunnel ready
+[nym] TUNNEL_READY setup=9.6s
+  Nym tunnel ready in 9.6s (app phase: direct clearnet now throws)
+  FHE key loaded from disk cache (33018 B public key, 4571368 B CRS)
+  FHE key for mixnet encrypt: warm (disk cache, originally fetched over the mixnet)
+  rpc-read        mixnet run 1/5   11346 ms  winner=2 bids=3
+  rpc-read        mixnet run 2/5     607 ms  winner=2 bids=3
+  rpc-read        mixnet run 3/5     816 ms  winner=2 bids=3
+  rpc-read        mixnet run 4/5    1241 ms  winner=2 bids=3
+  rpc-read        mixnet run 5/5    1075 ms  winner=2 bids=3
+  relayer-decrypt mixnet run 1/5   10692 ms  winnerIndex=2
+  relayer-decrypt mixnet run 2/5    4255 ms  winnerIndex=2
+  relayer-decrypt mixnet run 3/5    4593 ms  winnerIndex=2
+  relayer-decrypt mixnet run 4/5    4670 ms  winnerIndex=2
+  relayer-decrypt mixnet run 5/5    4514 ms  winnerIndex=2
+  tx-submit       mixnet run 1/5    2613 ms  accept=1764ms receipt=success/149724418 nonce=72
+  tx-submit       mixnet run 2/5    6142 ms  accept=795ms receipt=success/149724422 nonce=73
+  tx-submit       mixnet run 3/5   15778 ms  accept=5542ms receipt=success/149724445 nonce=74
+  tx-submit       mixnet run 4/5   20013 ms  accept=15236ms receipt=success/149724487 nonce=75
+  tx-submit       mixnet run 5/5    3658 ms  accept=781ms receipt=success/149724514 nonce=76
+[smolmix] tunnel shut down
+
+bypass check: CLEAN (0 bypasses) | setup endpoints: 185.191.239.195:9001, 92.39.63.14:443 | mixnet fetch calls: 38
+
+# Latency: direct vs Nym mixnet (2026-12-21, 5 runs per cell)
+
+Tunnel setup: 9.6 s (once per process). Bypass detector: clean.
+Mixnet calls during this run: 38. Setup endpoints: 185.191.239.195:9001, 92.39.63.14:443.
+
+| Flow | Direct median | Direct p95 | Mixnet median | Mixnet p95 | Ratio (median) |
+|---|---:|---:|---:|---:|---:|
+| rpc-read | 244 ms | 1097 ms | 1075 ms | 11346 ms | 4.4x |
+| relayer-decrypt | 2781 ms | 4481 ms | 4593 ms | 10692 ms | 1.7x |
+| tx-submit | 1289 ms | 5570 ms | 6142 ms | 20013 ms | 4.8x |
+
+- **rpc-read** direct ms: [1097, 277, 244, 235, 226] | mixnet ms: [11346, 607, 816, 1241, 1075]
+- **relayer-decrypt** direct ms: [4481, 2774, 2801, 2781, 2777] | mixnet ms: [10692, 4255, 4593, 4670, 4514]
+- **tx-submit** direct ms: [5570, 1286, 1282, 5293, 1289] | mixnet ms: [2613, 6142, 15778, 20013, 3658]
+
+saved evidence/nym/latency.json + evidence/nym/latency.md
+[supervise 06:57:56] tunnel came up; child exit code 0

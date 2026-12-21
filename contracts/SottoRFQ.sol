@@ -11,7 +11,7 @@ import {IConfidentialERC20, SottoEscrow} from "./SottoEscrow.sol";
 ///
 /// A buyer posts a funded job with an encrypted budget and encrypted scoring
 /// weights. The budget ciphertext is pulled into SottoEscrow at creation; the
-/// KMS then attests one bit — whether the full budget is escrowed — before
+/// KMS then attests one bit (whether the full budget is escrowed) before
 /// bidding opens. Sellers submit encrypted price + delivery time. `close()`
 /// scores every bid homomorphically, enforces the budget as an encrypted
 /// comparison, and selects the winner. Only the winner's *index* is ever made
@@ -74,7 +74,7 @@ contract SottoRFQ is ZamaMultiChainConfig {
         bytes32 fundingOkHandle;
     }
 
-    /// @notice The platform operator. Has no special decryption rights — that is the point.
+    /// @notice The platform operator. Has no special decryption rights. That is the point.
     address public immutable owner;
 
     /// @notice The confidential settlement asset (cUSDCMock on BSC testnet).

@@ -479,7 +479,7 @@ void describe('SottoEscrow', async function () {
     await assert.rejects(send(buyer, rfq, 'reclaimEmpty', [id]), 'reclaim is one-shot');
   });
 
-  void it('the buyer cannot reclaim an RFQ that has bids — close() and reveal must run instead', async function () {
+  void it('the buyer cannot reclaim an RFQ that has bids: close() and reveal must run instead', async function () {
     const { token, rfq, escrow, id } = await setupFunded(45_000n, 60n, 40n);
     await bid(rfq, sellerA, id, 40_000n, 10n);
     await travelPastDeadline();

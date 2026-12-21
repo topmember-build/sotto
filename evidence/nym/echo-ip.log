@@ -1,0 +1,30 @@
+# Source-IP diff: 2026-12-20T15:35:26.347Z
+
+direct  api.ipify.org  HTTP 200  753ms  ip=102.91.4.240  raw={"ip":"102.91.4.240"}
+direct  ifconfig.me    HTTP 200  487ms  ip=102.91.4.240  raw=102.91.4.240
+[smolmix] starting tunnel...
+this new storage will not use any encryption
+attempting to load cryptographic keys...
+Websocket to "wss://ae1.oceanus-nym-vpn-exit.ch:9001/" is now open!
+finished registration with gateway 5XjrYTRu5j5npwtMenq5vanVtDBREu3iX5yymS8qxnu9
+attempting to load cryptographic keys...
+attempting to load cryptographic keys...
+Websocket to "wss://ae1.oceanus-nym-vpn-exit.ch:9001/" is now open!
+[smolmix] no IPR specified, auto-discovering...
+[smolmix] auto-discovered 641 IPR candidate(s); preferred v1.46.0: DLgLDYxuNL4Th82xp882rmVsQWcsSUD3T8tqhuN9iUaM.6To9VNxpcbpJRGmGCxG2xMP41afgRKr92xv2eadYTpVp@3xLD3rpA5XWqdzfbTNs2E38tGp9K11QkU9RfQwxJGyC4
+[smolmix] connecting to IPR DLgLDYxuNL4Th82xp882rmVsQWcsSUD3T8tqhuN9iUaM.6To9VNxpcbpJRGmGCxG2xMP41afgRKr92xv2eadYTpVp@3xLD3rpA5XWqdzfbTNs2E38tGp9K11QkU9RfQwxJGyC4...
+[ipr] sending connect handshake...
+[smolmix] IPR connected: DLgLDYxuNL4Th82xp882rmVsQWcsSUD3T8tqhuN9iUaM.6To9VNxpcbpJRGmGCxG2xMP41afgRKr92xv2eadYTpVp@3xLD3rpA5XWqdzfbTNs2E38tGp9K11QkU9RfQwxJGyC4 (in 1.414141s)
+[smolmix] tunnel ready
+
+mixnet tunnel ready in 9.4s
+
+mixnet  api.ipify.org  HTTP 200  7383ms  attempt=1  ip=89.36.161.169  raw={"ip":"89.36.161.169"}
+mixnet  ifconfig.me    HTTP 200  9120ms  attempt=1  ip=89.36.161.169  raw=89.36.161.169
+
+direct source IP(s): 102.91.4.240
+mixnet exit IP(s):   89.36.161.169
+changed: YES
+[smolmix] tunnel shut down
+
+saved evidence/nym/ip-diff.txt

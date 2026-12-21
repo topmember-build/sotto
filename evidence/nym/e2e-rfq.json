@@ -1,0 +1,64 @@
+{
+  "kind": "gate-d-e2e-rfq-over-mixnet",
+  "at": "2026-12-21T07:16:05.639Z",
+  "network": "bsc-testnet",
+  "contract": "0x11168c4ba99335c0759b386f334cd4cbf471b48f",
+  "fheKey": {
+    "fromCache": true,
+    "fetchSeconds": null,
+    "meta": {
+      "relayerUrl": "https://relayer.testnet.zama.org",
+      "chainId": 97,
+      "publicKeyId": "1809251394333065553493296640760748560207343510400633813116524750123642650627",
+      "crsId": "2261564242916331941866620800950935700259179388000792266395655937654553313284",
+      "capacity": 2048,
+      "pubBytes": 33018,
+      "crsBytes": 4571368,
+      "pubSha256": "1e18dd0084362fbe7cf1be0bb8a867ed8d568e66d0915f6d57145998cc15b2ba",
+      "crsSha256": "23ea32659dc8e503e2c4d6381b9012ab1407a1b3f5aa13482c1280eff5434389",
+      "fetchedAt": "2026-12-20T18:00:14.476Z"
+    }
+  },
+  "escrow": "0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730",
+  "deadline": "2026-12-21T07:22:19.000Z",
+  "rfqId": 3,
+  "passed": true,
+  "checks": {
+    "rfq id matches": true,
+    "funding attested + funded": true,
+    "escrow deposit settled (state 4)": true,
+    "winner index is 2 (seller C)": true,
+    "winner address is seller C": true,
+    "RfqRevealed + WinnerPaid emitted": true,
+    "winning price readable by buyer and winner only": true,
+    "buyer paid exactly the winning price": true,
+    "winner received exactly the winning price": true,
+    "losing seller holds no ciphertext balance": true,
+    "ACL matches the claim": true,
+    "all 6 live decryption denials held": true,
+    "bypass detector clean (0 app-phase bypasses)": true
+  },
+  "txs": {
+    "createRfq": "0x860ae0288e8ee3aea8aaa98b2d8d80881613b587c559b97314c2d3c757f84af8",
+    "attestFunding": "0xd6cff46e45af86b55acb798503a22f0036da63740f0b91532c427b2ba7998b29",
+    "submitBid": "0x652231e882638e432fc96a536a112786387cc4aadf9613ab5b5e1fb7db253899",
+    "close": "0xc128d4b89277463fa04a7b596c96c8d39c771e0cfdb7987ac613284a9284f2f3",
+    "finalizeReveal": "0xb8826772febe12c89b3842c18c9f112b6abedda28ba2243869372fb3e8282592"
+  },
+  "timingsMs": {
+    "total": 471839,
+    "encryptAllMs": 80550
+  },
+  "detector": {
+    "phase": "app",
+    "setupEndpoints": [
+      "185.100.84.193:9001",
+      "92.39.63.14:443"
+    ],
+    "bypasses": 0,
+    "socketsObserved": 6,
+    "appSockets": 0
+  },
+  "mixnetCalls": 229,
+  "totalMixnetCalls": 229
+}

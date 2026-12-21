@@ -1,0 +1,73 @@
+[supervise 06:59:34] attempt 1/6: scripts/nym/encrypt-probe.mjs --timeout 180
+[+0.0s] cached key: yes; RPC https://data-seed-prebsc-1-s1.bnbchain.org:8545
+[+0.0s] direct control: sdk.encrypt without the mixnet
+[+14.3s] direct encrypt: OK in 14316ms handles=0xd9fecc3e8329bb9e7715c6852714047982490312bf0000000000000000610500,0xb42a47e5d577b2fc85c2af756d2ef716558d7eb2d70100000000000000610500
+[+14.3s] bringing up the mixnet tunnel
+[smolmix] starting tunnel...
+this new storage will not use any encryption
+attempting to load cryptographic keys...
+Websocket to "wss://gw-de-05.nym.aethergate.org:9001/" is now open!
+finished registration with gateway pnXc67jyZCL6vnUaL2abmeCiXhT9cKzc1ScFBp3oAXz
+attempting to load cryptographic keys...
+attempting to load cryptographic keys...
+Websocket to "wss://gw-de-05.nym.aethergate.org:9001/" is now open!
+[smolmix] no IPR specified, auto-discovering...
+[smolmix] auto-discovered 614 IPR candidate(s); preferred v1.46.0: GgMBwhvHDfyBMniHHB7fRxmErQ4PhETqTCQX9w69ya98.ETkGBLpqEswxqWdugvCKuoujW9gsijnCoNieP1AHzHQK@8kS6zHURVn3Fno4Ex7AiRh9jec4dyGDp6f1AX6zubkxe
+[smolmix] connecting to IPR GgMBwhvHDfyBMniHHB7fRxmErQ4PhETqTCQX9w69ya98.ETkGBLpqEswxqWdugvCKuoujW9gsijnCoNieP1AHzHQK@8kS6zHURVn3Fno4Ex7AiRh9jec4dyGDp6f1AX6zubkxe...
+[ipr] sending connect handshake...
+[smolmix] IPR GgMBwhvHDfyBMniHHB7fRxmErQ4PhETqTCQX9w69ya98.ETkGBLpqEswxqWdugvCKuoujW9gsijnCoNieP1AHzHQK@8kS6zHURVn3Fno4Ex7AiRh9jec4dyGDp6f1AX6zubkxe failed after 12.048143s: operation timed out; rotating
+[smolmix] connecting to IPR MeZ3kP4gv2vwe4Hygg8Yiji71rroHQLQLqpk77kDcq4.7WuGoUe2PwZR1A5jJdR6fT1JyiRXnusMRzQJUpwcAKmf@4WgKhJdmUffz4e1o1ftVAGS3HnG56LiNAxA9dmaekrVd...
+[ipr] sending connect handshake...
+[smolmix] IPR MeZ3kP4gv2vwe4Hygg8Yiji71rroHQLQLqpk77kDcq4.7WuGoUe2PwZR1A5jJdR6fT1JyiRXnusMRzQJUpwcAKmf@4WgKhJdmUffz4e1o1ftVAGS3HnG56LiNAxA9dmaekrVd failed after 12.102458s: operation timed out; rotating
+[smolmix] connecting to IPR 3EgpxmhXvDk8n4z3oCSrzhg1HccoBQSg4gbXJQBWoBQw.C6J6AMUhgYTGzVuhEpi1X8bQtCi3MfDyvS1icyVat82Y@9bzMzVX8bfAzE1roQPTbX2jzXjnt7TScpepzdhf2J7KT...
+[ipr] sending connect handshake...
+[smolmix] IPR 3EgpxmhXvDk8n4z3oCSrzhg1HccoBQSg4gbXJQBWoBQw.C6J6AMUhgYTGzVuhEpi1X8bQtCi3MfDyvS1icyVat82Y@9bzMzVX8bfAzE1roQPTbX2jzXjnt7TScpepzdhf2J7KT failed after 12.080045s: operation timed out; rotating
+[smolmix] connecting to IPR 7VVu9N8Q1GqhrWRab1ZCDN6z1NC9Yqgy4PXPGB5om6gu.2iRFRkFk54XgaaL6j2SVeMnzeWW5J2yTYd9XhWg7xgqG@6mMs1GQkDRa7rPPtzG9vkFscmEBmAvQX4zjLSoaDg9Wa...
+[ipr] sending connect handshake...
+[smolmix] IPR 7VVu9N8Q1GqhrWRab1ZCDN6z1NC9Yqgy4PXPGB5om6gu.2iRFRkFk54XgaaL6j2SVeMnzeWW5J2yTYd9XhWg7xgqG@6mMs1GQkDRa7rPPtzG9vkFscmEBmAvQX4zjLSoaDg9Wa failed after 12.037334s: operation timed out; rotating
+[smolmix] connecting to IPR 8mpgSxLCdgiLy1R7txdC9xPzmFcZBUiYxN2vEVS2N7A.FY4ULD8qjb4UzwX3MkbttJUFyfXP8EUvWeq3gaeALD52@Dxud8ZX9ZA836QZEiyC56KQhFt5GwmiWVGRjPCgESLM7...
+[ipr] sending connect handshake...
+[smolmix] IPR connected: 8mpgSxLCdgiLy1R7txdC9xPzmFcZBUiYxN2vEVS2N7A.FY4ULD8qjb4UzwX3MkbttJUFyfXP8EUvWeq3gaeALD52@Dxud8ZX9ZA836QZEiyC56KQhFt5GwmiWVGRjPCgESLM7 (in 1.714392s)
+[smolmix] tunnel ready
+[nym] TUNNEL_READY setup=61.6s
+[+76.0s] tunnel ready in 61.6s
+[+76.0s]   FHE key loaded from disk cache (33018 B public key, 4571368 B CRS)
+[+76.0s] mixnet encrypt (timeout 180s)
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] !! POST sepolia.drpc.org/ 10006ms This operation was aborted
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 6424ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 1142ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 935ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 2754ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 3419ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 1119ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 771ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 963ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 1282ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 1139ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 1236ms
+[nym-fetch] -> POST sepolia.drpc.org/
+[nym-fetch] <- 200 POST sepolia.drpc.org/ 2114ms
+[nym-fetch] -> POST relayer.testnet.zama.org/v2/input-proof
+[nym-fetch] <- 202 POST relayer.testnet.zama.org/v2/input-proof 19009ms
+[nym-fetch] -> GET relayer.testnet.zama.org/v2/input-proof/53daff8a-8567-418c-9d61-7441fd21e32e
+[nym-fetch] <- 200 GET relayer.testnet.zama.org/v2/input-proof/53daff8a-8567-418c-9d61-7441fd21e32e 1318ms
+[+133.3s] mixnet encrypt: OK in 57344ms handles=0xe280a23bba224e384e133e98d7e8ffc5bc27681def0000000000000000610500,0x2d9447289c8a7fb943b2ec869db2bfdfdb02858fec0100000000000000610500
+[+133.3s] fetch calls made during mixnet encrypt: 15
+[+133.3s]    13 x POST sepolia.drpc.org/
+[+133.3s]     1 x POST relayer.testnet.zama.org/v2/input-proof
+[+133.3s]     1 x GET relayer.testnet.zama.org/v2/input-proof
+[smolmix] tunnel shut down
+[+133.3s] detector: bypasses=0 appSockets=0
+[supervise 07:01:49] tunnel came up; child exit code 0

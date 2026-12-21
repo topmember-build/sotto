@@ -1,0 +1,28 @@
+[+0.0s] setting up tunnel...
+[smolmix] starting tunnel...
+this new storage will not use any encryption
+attempting to load cryptographic keys...
+Websocket to "wss://norway1.nymgateway.com:9001/" is now open!
+finished registration with gateway 71MEMpLaVFDcS4d2qCxmDQ2hH8eDbYL9FHUm1ezcms44
+attempting to load cryptographic keys...
+attempting to load cryptographic keys...
+Websocket to "wss://norway1.nymgateway.com:9001/" is now open!
+[smolmix] no IPR specified, auto-discovering...
+[smolmix] auto-discovered 641 IPR candidate(s); preferred v1.46.0: 4V1wbszURPDthKNiBewtFLcKCSc2YXVHBH4ePYChYHoy.AbJAf72ekKBzzPki17hMUmpjWVg9DKotS8HoYiuD8Ryt@ZXSDhRTKU5HgMpH8ma78FftvLiKyZ6jWL1e2U7GD7gQ
+[smolmix] connecting to IPR 4V1wbszURPDthKNiBewtFLcKCSc2YXVHBH4ePYChYHoy.AbJAf72ekKBzzPki17hMUmpjWVg9DKotS8HoYiuD8Ryt@ZXSDhRTKU5HgMpH8ma78FftvLiKyZ6jWL1e2U7GD7gQ...
+[ipr] sending connect handshake...
+[smolmix] IPR connected: 4V1wbszURPDthKNiBewtFLcKCSc2YXVHBH4ePYChYHoy.AbJAf72ekKBzzPki17hMUmpjWVg9DKotS8HoYiuD8Ryt@ZXSDhRTKU5HgMpH8ma78FftvLiKyZ6jWL1e2U7GD7gQ (in 2.409299s)
+[smolmix] tunnel ready
+[+12.2s] tunnel ready
+[+19.2s] pubUrl https://zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com/PUB-p1/PublicKey/040000000000000
+[+19.2s] crsUrl https://zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com/PUB-p1/CRS/050000000000000000000
+[+26.6s] HEAD 200 len 4571368 accept-ranges bytes etag "15a5109573aa2e91257d7db10e2a973a"
+[+29.3s] range 0-65535 status=206 got=65536 content-range=bytes 0-65535/4571368 in 2683ms
+[+32.3s] range 65536-131071 status=206 got=65536 content-range=bytes 65536-131071/4571368 in 2957ms
+[+36.1s] range 2000000-2065535 status=206 got=65536 content-range=bytes 2000000-2065535/4571368 in 3819ms
+[+39.4s] range 4000000-4063999 status=206 got=64000 content-range=bytes 4000000-4063999/4571368 in 3240ms
+[+45.6s] range 4500000-4571367 status=206 got=71368 content-range=bytes 4500000-4571367/4571368 in 6261ms
+[+108.8s] range 0-524287 status=206 got=524288 in 63153ms (8.1 KiB/s)
+[+237.0s] range 0-1048575 status=206 got=1048576 in 128225ms (8.0 KiB/s)
+[smolmix] tunnel shut down
+[+237.0s] done

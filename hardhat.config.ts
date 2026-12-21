@@ -6,7 +6,7 @@ import { configVariable, defineConfig } from 'hardhat/config';
 
 import templateTasks from './tasks/index.js';
 
-// Hardhat 3 does not auto-load .env — load it here so `npm run deploy:bscTestnet` just works.
+// Hardhat 3 does not auto-load .env. Load it here so `npm run deploy:bscTestnet` just works.
 if (existsSync('.env')) {
   for (const line of readFileSync('.env', 'utf8').split(/\r?\n/)) {
     const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
@@ -52,7 +52,7 @@ export default defineConfig({
       url: configVariable('SEPOLIA_RPC_URL'),
       accounts: [configVariable('SEPOLIA_PRIVATE_KEY')],
     },
-    // BNB Smart Chain testnet — Zama FHEVM is live here (see @zama-fhe/sdk/chains bscTestnet preset).
+    // BNB Smart Chain testnet: Zama FHEVM is live here (see @zama-fhe/sdk/chains bscTestnet preset).
     bscTestnet: {
       type: 'http',
       chainType: 'l1',

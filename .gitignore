@@ -28,3 +28,7 @@ yarn.lock
 .spike-address
 .sotto-wallets.json
 .sotto-address
+.cache
+
+# recorded Nym evidence logs are part of the submission record
+!evidence/nym/*.log

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Phase 0 day 2 — prove the settlement asset works on BSC testnet:
+// Phase 0 day 2: prove the settlement asset works on BSC testnet:
 //   USDCMock (ERC-20) --shield--> cUSDCMock (ERC-7984) --confidentialTransfer--> second wallet
 //   recipient decrypts its own balance; a third-party decrypt of that handle is denied.
 //
@@ -34,11 +34,11 @@ if (existsSync('.env')) {
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet.bnbchain.org';
 const PK = process.env.BSC_TESTNET_PRIVATE_KEY;
 if (!PK) {
-  console.error('✖ BSC_TESTNET_PRIVATE_KEY missing — copy .env.example to .env first.');
+  console.error('✖ BSC_TESTNET_PRIVATE_KEY missing. Copy .env.example to .env first.');
   process.exit(1);
 }
 
-// Verified on chain 97 by scripts/probe-tokens.mjs — there is NO cUSDT on BSC testnet.
+// Verified on chain 97 by scripts/probe-tokens.mjs: there is NO cUSDT on BSC testnet.
 const USDCMOCK = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC';
 const CUSDCMOCK = '0xbD875FBC6048461f703691793049Da082CeF9e78';
 
@@ -93,7 +93,7 @@ try {
   console.log(`  balance ${formatUnits(usdc, 6)} USDCMock`);
   if (usdc < SHIELD_UNITS) {
     const need = SHIELD_UNITS - usdc;
-    console.log(`  short by ${formatUnits(need, 6)} — trying USDCMock.mint(address,uint256)…`);
+    console.log(`  short by ${formatUnits(need, 6)}; trying USDCMock.mint(address,uint256)…`);
     try {
       const hash = await walletClient.writeContract({
         address: USDCMOCK,

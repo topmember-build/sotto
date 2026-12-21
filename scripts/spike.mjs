@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Phase 0 gate — prove the full FHEVM lifecycle on BNB Smart Chain testnet (chain 97):
+// Phase 0 gate: prove the full FHEVM lifecycle on BNB Smart Chain testnet (chain 97):
 //   sdk.encrypt -> writeContract(increment) -> read handle -> sdk.decryption.decryptValues
 //
 // Usage:
@@ -28,7 +28,7 @@ if (existsSync('.env')) {
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet.bnbchain.org';
 const PK = process.env.BSC_TESTNET_PRIVATE_KEY;
 if (!PK) {
-  console.error('✖ BSC_TESTNET_PRIVATE_KEY missing — copy .env.example to .env first.');
+  console.error('✖ BSC_TESTNET_PRIVATE_KEY missing. Copy .env.example to .env first.');
   process.exit(1);
 }
 
