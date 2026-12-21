@@ -154,8 +154,9 @@ Phase 3 scripts (`scripts/nym/`): `transport.mjs` (fail-closed mixnet fetch + re
 
 ## Next actions
 
-1. **Phase 3, Nym network layer: DONE** (this section). Remaining: commit `scripts/nym/`, `evidence/nym/`, `ROUTING.md`, `PROOF.md`, `STATUS.md`, `ARCHITECTURE.md`, `THREAT_MODEL.md`, `PRIVACY.md`, `SECURITY.md`, `LIMITATIONS.md`, `README.md`, `.gitignore`, `package.json`/lock; optionally reclaim RFQ #2 with the buyer.
-2. Submission assets: video (3:00), X thread (6 posts), fill `<repo>/<video>/<x>` in `05-submission-assets.md`; `PROOF.md` and `README.md` are written.
-3. Human actions: multi-track question in BNB Hack Telegram; Zama office hours Dec 22 10:00 UTC (`luma.com/zama-bnb-workshop`); GATE C walkthrough on https://sotto-eight-iota.vercel.app with MetaMask (BSC testnet + faucet tBNB).
-4. Top up owner tBNB before any further live deployment or live run.
-5. Optional after Phase 3: Phase 5 `sotto-agent` + ERC-8004 adapter; Privacy Pools mainnet stretch (cut if it fails).
+1. **Phase 3, Nym network layer: DONE and committed** (`68cdf40`, working tree clean). Optional cleanup: reclaim RFQ #2 with the buyer (`reclaimEmpty(2)`).
+2. **Submission tracks: Zama + Nym.** One project entering two partner tracks was confirmed allowed by the organisers in the BNB Hack Telegram (Dec 21, 2026); the Zama-only fallback is retired.
+3. Submission assets: video (3:00), X thread (6 posts), fill `<repo>/<video>/<x>` in `05-submission-assets.md`; `PROOF.md` and `README.md` are written.
+4. Human actions: Zama office hours Dec 22 10:00 UTC (`luma.com/zama-bnb-workshop`); GATE C walkthrough on https://sotto-eight-iota.vercel.app with MetaMask (BSC testnet + faucet tBNB).
+5. Top up owner tBNB before any further live deployment or live run.
+6. Optional after Phase 3: Phase 5 `sotto-agent` + ERC-8004 adapter; Privacy Pools mainnet stretch (cut if it fails).
