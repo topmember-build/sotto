@@ -49,7 +49,8 @@ export function AclMatrix({ rfq, bids }: { rfq: RfqView; bids: BidView[] }) {
     const loser = bids.find(
       (b) => b.seller.toLowerCase() !== winner?.toLowerCase() && b.seller.toLowerCase() !== rfq.buyer.toLowerCase(),
     );
-    add('Losing seller', loser?.seller);
+    // Before the reveal nobody is a "losing" seller yet.
+    add(rfq.revealed ? 'Losing seller' : 'Seller', loser?.seller);
     add('Stranger', STRANGER);
 
     void (async () => {
@@ -75,7 +76,7 @@ export function AclMatrix({ rfq, bids }: { rfq: RfqView; bids: BidView[] }) {
     return () => {
       cancelled = true;
     };
-  }, [publicClient, rfq.id, rfq.buyer, rfq.revealed, winner, bids, bidKey]);
+  }, [publicClient, rfq.id, rfq.buyer, rfq.revealed, winner, bidKey]);
 
   return (
     <div className="stack-sm">
@@ -100,11 +101,8 @@ export function AclMatrix({ rfq, bids }: { rfq: RfqView; bids: BidView[] }) {
               <th>Wallet</th>
               <th>Budget</th>
               {bids.map((b) => (
-                <th key={b.index}>
-                  Bid #{b.index}
-                  <div className="mono" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}>
-                    {shortAddr(b.seller)}
-                  </div>
+                <th key={b.index} title={`Bid #${b.index} · ${b.seller}`}>
+                  #{b.index}
                 </th>
               ))}
             </tr>

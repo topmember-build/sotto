@@ -133,10 +133,20 @@ export async function getFheKeyOverMixnet({
 
   const t0 = Date.now();
   log('  GET keyurl through mixnet...');
-  const keyRes = await mixFetch(`${relayerUrl}/v2/keyurl`, { signal: AbortSignal.timeout(120_000) });
-  if (keyRes.status !== 200) throw new Error(`keyurl returned HTTP ${keyRes.status}`);
-  const keyJson = await keyRes.json();
-  if (keyJson.status !== 'succeeded' || !keyJson.response) throw new Error(`keyurl status ${keyJson.status}`);
+  let keyJson;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const keyRes = await mixFetch(`${relayerUrl}/v2/keyurl`, { signal: AbortSignal.timeout(120_000) });
+      if (keyRes.status !== 200) throw new Error(`keyurl returned HTTP ${keyRes.status}`);
+      keyJson = await keyRes.json();
+      if (keyJson.status !== 'succeeded' || !keyJson.response) throw new Error(`keyurl status ${keyJson.status}`);
+      break;
+    } catch (e) {
+      if (attempt >= retries) throw new Error(`keyurl fetch failed: ${e?.message ?? e}`);
+      log(`  keyurl attempt ${attempt} failed (${e?.message ?? e}); retrying`);
+      await sleep(1000 * attempt);
+    }
+  }
   const pubSource = keyJson.response.fheKeyInfo[0].fhePublicKey;
   const crsSource = keyJson.response.crs['2048'];
   const pubUrl = pubSource.urls[0];

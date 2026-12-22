@@ -22,7 +22,6 @@ import { ZamaSDK } from '@zama-fhe/sdk';
 import { bscTestnet as bscFhe } from '@zama-fhe/sdk/chains';
 import { node } from '@zama-fhe/sdk/node';
 import { createConfig } from '@zama-fhe/sdk/viem';
-import { mixFetch } from '@nymproject/mix-fetch';
 import { createPublicClient, createWalletClient, formatEther, formatUnits, http } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet } from 'viem/chains';
@@ -46,7 +45,7 @@ const KEY_CACHE = arg('key-cache', DEFAULT_KEY_CACHE);
 const SAVE = process.argv.includes('--save');
 
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com';
-const SOTTO_RFQ = '0x11168c4ba99335c0759b386f334cd4cbf471b48f';
+const SOTTO_RFQ = '0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3';
 const ABI = JSON.parse(readFileSync('artifacts/contracts/SottoRFQ.sol/SottoRFQ.json', 'utf8')).abi;
 const PK = process.env.BSC_TESTNET_PRIVATE_KEY;
 if (!PK) throw new Error('BSC_TESTNET_PRIVATE_KEY missing');
@@ -83,6 +82,7 @@ async function selfTransfer(walletClient, publicClient, account, state) {
   for (let attempt = 1; ; attempt++) {
     const nonce = state.nonce;
     const tSend = Date.now();
+    let broadcast = false;
     try {
       const hash = await walletClient.sendTransaction({
         to: account.address,
@@ -93,14 +93,17 @@ async function selfTransfer(walletClient, publicClient, account, state) {
         gas: 21_000n,
         gasPrice: state.gasPrice,
       });
+      broadcast = true;
       state.nonce = nonce + 1;
       const acceptMs = Date.now() - tSend;
       const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 120_000 });
       return `accept=${acceptMs}ms receipt=${receipt.status}/${receipt.blockNumber} nonce=${nonce}${attempt > 1 ? ` attempts=${attempt}` : ''}`;
     } catch (e) {
       const text = [e?.shortMessage, e?.details, e?.message].filter(Boolean).join(' <- ');
+      // Retry only a pre-broadcast rejection (txpool full / rate limit). Once a hash exists the
+      // nonce is already consumed; retrying would send a second transaction.
       // Match words, not a bare "429": a signed transaction hex or request id can contain 429.
-      if (attempt < 6 && /txpool is full|rate limit|too many requests|429 too many/i.test(text)) {
+      if (!broadcast && attempt < 6 && /txpool is full|rate limit|too many requests|429 too many/i.test(text)) {
         console.log(`      txpool busy (${text.slice(0, 120)}), retry ${attempt}/5 in ${3 * attempt}s`);
         await sleep(3000 * attempt);
         try {
@@ -194,12 +197,16 @@ const cachedKey = loadCachedFheKey(KEY_CACHE);
 // ---- MIXNET ----------------------------------------------------------------
 console.log('\n== mixnet (Nym) ==');
 const app = await enterMixnetApp({ allowHosts: [...new Set([...ALLOWED_HOSTS, new URL(RPC).hostname])] });
-const mixKey = await getFheKeyOverMixnet({
-  mixFetch,
-  cachePrefix: KEY_CACHE,
-  log: (s) => console.log(s),
-});
-console.log(`  FHE key for mixnet encrypt: ${mixKey.fromCache ? 'warm (disk cache, originally fetched over the mixnet)' : 'cold (fetched over the mixnet in this run)'}`);
+// Only the encrypt flow needs the FHE key + CRS; do not trigger a cold download for other flows.
+let mixKey = null;
+if (FLOWS.includes('encrypt')) {
+  mixKey = await getFheKeyOverMixnet({
+    mixFetch: app.fetch,
+    cachePrefix: KEY_CACHE,
+    log: (s) => console.log(s),
+  });
+  console.log(`  FHE key for mixnet encrypt: ${mixKey.fromCache ? 'warm (disk cache, originally fetched over the mixnet)' : 'cold (fetched over the mixnet in this run)'}`);
+}
 {
   const nymTransport = app.transport(RPC);
   const { sdk, publicClient } = makeSdk(nymTransport, mixKey);
@@ -250,7 +257,7 @@ const say = (s = '') => {
   console.log(s);
   lines.push(s);
 };
-const coldSeconds = mixKey.meta?.fetchSeconds ?? null;
+const coldSeconds = mixKey?.meta?.fetchSeconds ?? null;
 say('');
 say(`# Latency: direct vs Nym mixnet (${new Date().toISOString().slice(0, 10)}, ${RUNS} runs per cell)`);
 say('');
@@ -285,8 +292,9 @@ if (SAVE) {
     at: new Date().toISOString(),
     runs: RUNS,
     tunnelSetupSeconds: app.setupSeconds,
-    fheKeyOverMixnet: { fromCache: Boolean(mixKey.fromCache), meta: mixKey.meta ?? null },
+    fheKeyOverMixnet: mixKey ? { fromCache: Boolean(mixKey.fromCache), meta: mixKey.meta ?? null } : null,
     detector: summary,
+    blockedNonAllowlisted: app.blocked.length,
     results,
   };
   writeFileSync('evidence/nym/latency.json', JSON.stringify(json, null, 2) + '\n');
@@ -297,4 +305,11 @@ if (SAVE) {
 }
 void formatUnits;
 void sleep;
-process.exit(0);
+const incomplete = FLOWS.filter((f) => !results[f]?.direct?.ms?.length || !results[f]?.mixnet?.ms?.length);
+const errored = FLOWS.filter((f) => (results[f]?.direct?.errors ?? 0) + (results[f]?.mixnet?.errors ?? 0) > 0);
+const failed = incomplete.length > 0 || errored.length > 0 || summary.bypasses > 0;
+if (failed) {
+  console.error?.(`latency run incomplete: missing samples=[${incomplete.join(', ')}] errors=[${errored.join(', ')}] bypasses=${summary.bypasses}`);
+  console.log(`latency run FAILED: missing samples=[${incomplete.join(', ')}] errors=[${errored.join(', ')}] bypasses=${summary.bypasses}`);
+}
+process.exit(failed ? 1 : 0);

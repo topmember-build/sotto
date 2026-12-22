@@ -57,7 +57,7 @@ export default defineConfig({
       type: 'http',
       chainType: 'l1',
       chainId: 97,
-      url: process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet.bnbchain.org',
+      url: process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com',
       accounts: bscTestnetAccounts,
     },
   },

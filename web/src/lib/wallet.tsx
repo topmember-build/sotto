@@ -87,9 +87,23 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       import('@zama-fhe/sdk/viem'),
       import('@zama-fhe/sdk/chains'),
     ]);
-    // The SDK's WASM worker reads chain state (key verification, nonces) via `chain.network`.
-    // Point it at the same-origin RPC passthrough (absolute URL, because the worker may be a blob worker).
-    const chain = { ...bscFhe, network: `${window.location.origin}/api/rpc` };
+    // The SDK's WASM worker reads chain state via `chain.network`, and verifies the FHE key
+    // against KMSGeneration on Sepolia via `chain.keyVerification.chain.network`. Point both at
+    // same-origin read-only passthroughs (absolute URLs, because the worker may be a blob worker).
+    const origin = window.location.origin;
+    const inner = bscFhe.keyVerification?.chain;
+    const chain = {
+      ...bscFhe,
+      network: `${origin}/api/rpc`,
+      ...(inner
+        ? {
+            keyVerification: {
+              ...bscFhe.keyVerification,
+              chain: { ...inner, network: `${origin}/api/sepolia` },
+            },
+          }
+        : {}),
+    };
     const nextSdk = new ZamaSDK(
       createConfig({
         chains: [chain],
@@ -139,8 +153,17 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     const eth = providerRef.current ?? getEth();
     if (!eth) return;
     setError(undefined);
+    const syncChain = async () => {
+      try {
+        const hex = (await eth.request({ method: 'eth_chainId' })) as string;
+        setChainId(Number(hex));
+      } catch {
+        // the chainChanged event will update it if the wallet supports it
+      }
+    };
     try {
       await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_ID_HEX }] });
+      await syncChain();
     } catch (e) {
       const code = (e as { code?: number }).code;
       if (code === 4902) {
@@ -157,6 +180,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
               },
             ],
           });
+          await syncChain();
         } catch (addError) {
           setError(errorMessage(addError));
         }
@@ -192,22 +216,29 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     };
   }, [build]);
 
-  // Follow account and chain changes from the wallet.
+  // Follow account and chain changes only while a wallet is connected. When `account` clears
+  // (disconnect), this effect cleans up and no listener stays attached.
   useEffect(() => {
     const eth = getEth();
-    if (!eth?.on) return;
+    if (!eth?.on || !account) return;
     const onAccounts = (next: unknown) => {
       const accounts = next as Address[];
       if (!accounts?.length) {
         disconnect();
         return;
       }
-      void build(eth, accounts, '0x' + (chainId ?? CHAIN_ID).toString(16));
+      void (async () => {
+        try {
+          const chainIdHex = (await eth.request({ method: 'eth_chainId' })) as string;
+          await build(eth, accounts, chainIdHex);
+        } catch {
+          // keep the current state; the user can reconnect manually
+        }
+      })();
     };
     const onChain = (hex: unknown) => {
-      const nextId = Number(hex);
-      setChainId(nextId);
-      if (account) void build(eth, [account], String(hex));
+      setChainId(Number(hex));
+      void build(eth, [account], String(hex));
     };
     eth.on('accountsChanged', onAccounts);
     eth.on('chainChanged', onChain);
@@ -215,7 +246,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       eth.removeListener?.('accountsChanged', onAccounts);
       eth.removeListener?.('chainChanged', onChain);
     };
-  }, [account, chainId, build, disconnect]);
+  }, [account, build, disconnect]);
 
   const value = useMemo<WalletContextValue>(
     () => ({

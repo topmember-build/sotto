@@ -3,12 +3,20 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import type { Hash } from 'viem';
+import { parseEventLogs, type Hash } from 'viem';
 
 import { ConnectGate } from '@/components/ConnectGate';
 import { RfqCard } from '@/components/RfqCard';
 import { Card, Field, Note, Spinner, TxLink } from '@/components/ui';
-import { CUSDCMOCK, SOTTO_ESCROW, SOTTO_RFQ, SOTTO_RFQ_ABI } from '@/lib/chain';
+import {
+  CUSDCMOCK,
+  MAX_DAYS,
+  MAX_PRICE,
+  MAX_WEIGHT,
+  SOTTO_ESCROW,
+  SOTTO_RFQ,
+  SOTTO_RFQ_ABI,
+} from '@/lib/chain';
 import { errorMessage, fmtUnits, parseUnits6, shortAddr } from '@/lib/format';
 import { useRfqList } from '@/lib/hooks';
 import {
@@ -155,8 +163,9 @@ function BuyerConsole() {
       try {
         const bal = await wrapped.balanceOf(account!);
         setConfBal(fmtUnits(BigInt(bal)));
-      } catch {
-        setConfBal('0');
+      } catch (e) {
+        // Never report a failed decryption as a zero balance.
+        throw new Error(`Could not decrypt your confidential balance: ${errorMessage(e)}`);
       }
     });
 
@@ -172,12 +181,16 @@ function BuyerConsole() {
         throw new Error(err instanceof Error ? err.message : 'Bad budget');
       }
       if (budgetUnits <= 0n) throw new Error('Budget must be greater than 0.');
+      if (budgetUnits > MAX_PRICE) throw new Error('Budget must be at most 1,000,000,000 cUSDC (contract bound).');
       if (!/^\d+$/.test(wPrice.trim()) || !/^\d+$/.test(wSpeed.trim())) {
         throw new Error('Weights must be whole numbers, e.g. 60 and 40.');
       }
       const wp = BigInt(wPrice.trim());
       const ws = BigInt(wSpeed.trim());
       if (wp <= 0n || ws <= 0n) throw new Error('Both weights must be at least 1.');
+      if (wp > MAX_WEIGHT || ws > MAX_WEIGHT) {
+        throw new Error(`Each weight must be at most ${MAX_WEIGHT.toLocaleString()} (contract bound).`);
+      }
       const mins = Number(windowMin);
       if (!Number.isFinite(mins) || mins < 1 || mins > 43_200) {
         throw new Error('Bidding window must be between 1 minute and 30 days.');
@@ -185,22 +198,24 @@ function BuyerConsole() {
       if (!operatorOk) throw new Error('Approve the escrow as operator first (step 3).');
 
       // Client-side courtesy check: the escrow pulls cUSDCMock, not public USDC.
-      // The authoritative check is still the on-chain KMS funding bit.
+      // The authoritative check is still the on-chain KMS funding bit, so if the
+      // decryption itself fails we let createRfq decide instead of blocking the user.
       setBusy('create-check');
-      let conf = 0n;
       try {
-        conf = BigInt(await sdk!.createWrappedToken(CUSDCMOCK).balanceOf(account!));
-      } catch {
-        conf = 0n; // no confidential balance ciphertext yet
-      }
-      setConfBal(fmtUnits(conf));
-      if (conf < budgetUnits) {
-        throw new Error(
-          `Your confidential balance is ${fmtUnits(conf)} cUSDC, below the budget of ${fmtUnits(budgetUnits)}. Shield more in step 2 first (public USDC does not count).`,
-        );
+        const conf = BigInt(await sdk!.createWrappedToken(CUSDCMOCK).balanceOf(account!));
+        setConfBal(fmtUnits(conf));
+        if (conf < budgetUnits) {
+          throw new Error(
+            `Your confidential balance is ${fmtUnits(conf)} cUSDC, below the budget of ${fmtUnits(budgetUnits)}. Shield more in step 2 first (public USDC does not count).`,
+          );
+        }
+      } catch (e) {
+        if (e instanceof Error && e.message.includes('below the budget')) throw e;
+        // Decryption unavailable (no ciphertext yet or relayer hiccup): do not treat it as zero.
       }
 
-      const deadline = BigInt(Math.floor(Date.now() / 1000) + Math.round(mins * 60));
+      const block = await publicClient.getBlock();
+      const deadline = block.timestamp + BigInt(Math.round(mins * 60));
       setBusy('create-encrypt');
       const enc = await encryptUint64(sdk!, SOTTO_RFQ, account!, [budgetUnits, wp, ws]);
 
@@ -212,13 +227,20 @@ function BuyerConsole() {
         enc.inputProof,
         deadline,
       ]);
-      await waitOk(hash);
+      let receipt;
+      try {
+        receipt = await waitOk(hash);
+      } catch (e) {
+        throw new Error(
+          `createRfq was sent (${hash}) but confirmation failed: ${errorMessage(e)}. Check the explorer before retrying so you do not post a duplicate RFQ.`,
+        );
+      }
 
-      // The new RFQ is always the last one created.
-      const count = Number(
-        await publicClient.readContract({ address: SOTTO_RFQ, abi: SOTTO_RFQ_ABI, functionName: 'rfqCount' }),
-      );
-      const id = count - 1;
+      // Read the new id from the RfqCreated event in this receipt, not from rfqCount (another
+      // buyer could create an RFQ in the same block).
+      const created = parseEventLogs({ abi: SOTTO_RFQ_ABI, logs: receipt.logs, eventName: 'RfqCreated' })[0];
+      if (!created) throw new Error(`createRfq succeeded (${hash}) but no RfqCreated event was found.`);
+      const id = Number((created.args as { id: bigint }).id);
 
       // Step 5 (automatic): prove the funding bit with the KMS, then open bidding.
       setBusy('create-attest');
@@ -234,10 +256,13 @@ function BuyerConsole() {
         await waitOk(attestHash);
         refresh();
         router.push(`/rfq/${id}`);
-      } catch {
-        // The detail page shows a "Verify proof of funds" button as a fallback.
+      } catch (attestErr) {
+        // Surface the reason; the RFQ page still offers "Verify proof of funds" as a retry.
         refresh();
-        router.push(`/rfq/${id}`);
+        return {
+          tone: 'warn',
+          text: `RFQ #${id} is created and its budget is escrowed, but the automatic proof-of-funds relay failed (${errorMessage(attestErr)}). Open RFQ #${id} and press "Verify proof of funds" to retry.`,
+        };
       }
     });
   };
@@ -296,7 +321,13 @@ function BuyerConsole() {
                 Mint
               </button>
             </div>
-            <div className="hint">USDCMock has an open faucet on BSC testnet. Anyone can mint.</div>
+            <div className="hint">
+              USDCMock has an open faucet on BSC testnet. Anyone can mint. Need tBNB for gas? Use the{' '}
+              <a className="link-seal" href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noreferrer">
+                BNB testnet faucet
+              </a>
+              .
+            </div>
           </div>
 
           <div className="step-box">

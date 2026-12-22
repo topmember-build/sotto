@@ -44,34 +44,40 @@ export function startBypassDetector(opts = {}) {
   const events = [];
   let phase = opts.phase ?? 'setup';
 
+  const markBypass = (event) => {
+    event.bypass = true;
+    try {
+      opts.onBypass?.(event);
+    } catch {
+      // observer callback must never break the detector
+    }
+  };
+
   const resolve = (event, socket) => {
     const endpoint = endpointOf(socket);
     event.endpoint = endpoint;
-    event.host = socket?.servername ?? socket?._host ?? null;
-    if (endpoint) {
-      if (event.phase === 'setup') {
+    event.host = socket?.servername ?? socket?._host ?? socket?.remoteAddress ?? null;
+    if (event.phase === 'setup') {
+      if (endpoint) {
         setupEndpoints.add(endpoint);
         event.allowed = 'tunnel-setup';
-      } else if (event.phase === 'app') {
-        if (setupEndpoints.has(endpoint)) {
-          event.allowed = 'tunnel-infrastructure';
-          event.bypass = false;
-        } else {
-          event.bypass = true;
-          event.bypasses = null; // recomputed below
-          try {
-            opts.onBypass?.(event);
-          } catch {
-            // observer callback must never break the detector
-          }
-        }
       }
+      return;
     }
+    if (event.phase !== 'app') return;
+    if (endpoint && setupEndpoints.has(endpoint)) {
+      event.allowed = 'tunnel-infrastructure';
+      event.bypass = false;
+      return;
+    }
+    // Fail closed: an app-phase socket to anything outside the setup set is a bypass, and so is
+    // one that never resolved (stalled DNS/TCP) within the resolve window.
+    markBypass(event);
   };
 
   const subscriber = (msg) => {
     const socket = msg?.socket ?? msg;
-    const event = { phase, at: Date.now() - startedAt, endpoint: null, host: null, bypass: false, resolved: false };
+    const event = { phase, at: Date.now() - startedAt, endpoint: null, host: null, bypass: false, resolved: false, timedOut: false };
     events.push(event);
 
     const finish = () => {
@@ -80,11 +86,17 @@ export function startBypassDetector(opts = {}) {
       resolve(event, socket);
     };
 
-    if (socket?.connecting && typeof socket.once === 'function') {
+    // Node publishes `net.client.socket` while the socket is still pending: `connecting` is
+    // false on recent Node versions, `pending` is true until the connection is established.
+    if ((socket?.connecting || socket?.pending) && typeof socket.once === 'function') {
       socket.once('connect', finish);
       socket.once('error', finish);
-      // If neither fires within a few seconds the connection is stuck; flag it unanswered in app.
-      const timer = setTimeout(finish, 4000);
+      // If neither fires within a few seconds the connection is stuck. In the app phase an
+      // unresolved direct connection is treated as a bypass (fail closed), not discarded.
+      const timer = setTimeout(() => {
+        event.timedOut = true;
+        finish();
+      }, 4000);
       if (typeof timer.unref === 'function') timer.unref();
     } else {
       finish();

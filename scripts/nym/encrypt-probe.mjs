@@ -30,7 +30,7 @@ const arg = (name, fallback) => {
 const TIMEOUT_MS = Number(arg('timeout', '240')) * 1000;
 const SKIP_DIRECT = process.argv.includes('--skip-direct');
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com';
-const SOTTO_RFQ = '0x11168c4ba99335c0759b386f334cd4cbf471b48f';
+const SOTTO_RFQ = '0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3';
 const wallets = JSON.parse(readFileSync('.sotto-wallets.json', 'utf8'));
 const seller = privateKeyToAccount(wallets.sellers[0]);
 const VALUES = [
@@ -108,4 +108,4 @@ try {
   log(`close error: ${e?.message ?? e}`);
 }
 log(summary ? `detector: bypasses=${summary.bypasses} appSockets=${summary.appSockets}` : 'detector: close did not finish in 15s');
-process.exit(r.ok ? 0 : 1);
+process.exit(r.ok && summary && summary.bypasses === 0 ? 0 : 1);

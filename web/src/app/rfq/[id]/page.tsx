@@ -6,9 +6,14 @@ import { RfqDetail } from '@/components/RfqDetail';
 
 export default function RfqPage() {
   const params = useParams<{ id: string }>();
-  const id = Number(params?.id);
-  if (!Number.isInteger(id) || id < 0) {
+  const raw = typeof params?.id === 'string' ? params.id : '';
+  if (!/^\d+$/.test(raw)) {
     return <div className="empty">Invalid RFQ id.</div>;
   }
-  return <RfqDetail id={id} />;
+  const id = Number(raw);
+  if (!Number.isSafeInteger(id)) {
+    return <div className="empty">Invalid RFQ id.</div>;
+  }
+  // key={id}: remount on navigation so per-RFQ state (decrypted values, notices, inputs) never leaks across lots.
+  return <RfqDetail key={id} id={id} />;
 }

@@ -6,91 +6,138 @@ unless a full hash is given; the contracts and every RFQ are readable on chain a
 below.
 
 - Network: BNB Smart Chain testnet (chain 97), RPC `https://bsc-testnet-rpc.publicnode.com`.
-- `SottoRFQ(cUSDCMock)`: `0x11168c4ba99335c0759b386f334cd4cbf471b48f` (deployment tx
-  `0xd342e717...56c2`, gas 5,431,085; runtime 16,793 B against the 24,576 B EIP-170 limit).
-- `SottoEscrow` (created in the constructor): `0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730`
+- `SottoRFQ(cUSDCMock)`: `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` (deployment tx
+  `0x126762481ec1557eeaef10b904b834039d4e292d27618de8152aa2ddb03a85f1`, gas 5,629,582; runtime
+  17,714 B against the 24,576 B EIP-170 limit).
+- `SottoEscrow` (created in the constructor): `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE`
   (runtime 7,062 B).
 - cUSDCMock (confidential settlement asset, ERC-7984): `0xbD875FBC6048461f703691793049Da082CeF9e78`.
 - USDCMock (public faucet token behind it): `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`.
 - Live app: https://sotto-eight-iota.vercel.app
 
+This is the hardened deployment of 2026-12-22. It replaces the earlier 2026-12-20 deployment after
+an internal audit found and fixed a score-overflow edge case (section 1).
+
 ## 1. Contract tests
 
-`npm test` in `sotto-spike/`: **23 passing**.
+`npm test` in `sotto-spike/`: **27 passing**.
 
 | Suite | Tests | What it proves |
 |---|---:|---|
 | `test/FHECounter.ts` | 3 | The FHEVM toolchain and mocks work. |
-| `test/SottoRFQ.ts` | 11 | Encrypted scoring, budget gate, argmin, ACL: owner, losing sellers and strangers are denied; only the winner index is made public; buyer and winning seller (and only they) can read the winning amount. |
+| `test/SottoRFQ.ts` | 15 | Encrypted scoring, budget gate, argmin, ACL: owner, losing sellers and strangers are denied; only the winner index is made public; buyer and winning seller (and only they) can read the winning amount. Also: zero handles and empty input proofs revert; a zero-price bid and a delivery-time overflow bid (`60*45000 + 40*(2^61 - 67500) == 0 mod 2^64`) can never win; a zero-only auction resolves to `NO_WINNER`; weights above `MAX_WEIGHT` resolve to `NO_WINNER`; `finalizeReveal` reverts before `close`. |
 | `test/SottoEscrow.ts` | 9 | Budget ciphertext identity between RFQ and escrow; operator approval required; permissionless attestation that cannot be replayed; underfunded buyer proven `Unfunded` with no bids, no close and no touch on other buyers' funds; forged cleartext and wrong handle rejected; atomic settlement (winner paid, buyer refunded encrypted change, escrow 0); NO_WINNER full refund; zero-bid `reclaimEmpty` rules; direct escrow calls rejected. |
 
 HCU measurements (mock, `FHEVM` gas estimator in the test plugin):
 
-- `close()` with 6 bids (the cap): **10,704,256 HCU**, depth **2,114,000** (limits 20,000,000 /
+- `close()` with 6 bids (the cap): **11,004,256 HCU**, depth **2,114,000** (limits 20,000,000 /
   5,000,000).
 - `finalizeReveal()` plus escrow settlement: **1,334,096 HCU**, depth **586,000**.
 
-Type check: `npm run build:ts` clean. Lint: `npm run lint:ts` clean.
+Type check: `npm run build:ts` clean. Lint: `npm run lint:ts` clean. Web: `npm run web:typecheck`
+and `npm run web:build` clean.
+
+### What the audit fixed
+
+- **Score overflow (high).** `deliveryDays` and the weights were unbounded `euint64` inputs, so a
+  seller could choose `deliveryDays` such that `wPrice * price + wSpeed * days` wrapped modulo
+  `2^64` to 0 and won at any price up to the budget. Fix: encrypted range checks (`MAX_WEIGHT =
+  10,000`, `MAX_PRICE = 1e15`, `MAX_DAYS = 36,500`, worst-case score `1.0000000365e19 < 2^64 - 1`)
+  evaluated under FHE at creation and bid time; out-of-range inputs are stored but never
+  eligible. Tests cover the exact overflow construction.
+- **Free zero bid / empty proof (medium).** `FHE.fromExternal(0, "")` returns a plaintext zero, so
+  a bid of `(0, 0)` could win for free. Fix: reject zero handles and empty proofs (`BadHandles`),
+  and require `price >= 1` and `days >= 1` under encryption.
+- **Escrow deposit ordering (low).** Deposit state is now written before the external token call
+  (checks-effects-interactions), so a re-entrant deposit for the same RFQ sees `Pending`.
+- **Range-check gas.** `createRfq` costs about 1.26M to 1.31M gas, a sealed `submitBid` about 690k
+  to 705k, and a 6-bid `close()` 1,850,347 gas (all live below).
 
 ## 2. Live funded auctions on BSC testnet
 
-Both RFQs used the real testnet relayer and KMS, the real cUSDCMock token, and the same deployed
-`SottoRFQ` and `SottoEscrow`.
+All three RFQs used the real testnet relayer and KMS, the real cUSDCMock token, and the same
+deployed `SottoRFQ` and `SottoEscrow`. Raw logs: `evidence/live/rfq0-deploy.log`,
+`evidence/live/rfq0-resume.log`, `evidence/live/rfq1-6bids.log`, and `evidence/nym/e2e-rfq.log`.
 
 ### RFQ #0: 3 bids
 
 | Step | Tx | Gas / result |
 |---|---|---|
-| Buyer mints 45,000 USDCMock | `0xaf3ea6a2...098e` | 52,587 |
-| Buyer shields to 45,000 cUSDCMock | `0x66224d92...725a` | 10.2 s |
-| Buyer `setOperator(escrow, uint48.max)` | `0x932b3080...44c3` | 51,234, `isOperator == true` |
-| Buyer `createRfq` (encrypted budget 45,000, weights 60/40) | `0x370a0a80...b0d7` | 1,188,499; budget pulled into escrow; RFQ budget handle == escrow amount handle |
-| KMS public-decrypts the **funding bit** only | n/a | 3.3 s, `true` |
-| Owner (permissionless) `attestFunding()` | `0x40309dca...6826` | 398,415, `RfqFunded`, funding 1, deposit Funded |
-| Seller A `submitBid` (42,000, 20 d) | `0x05206fb2...fbed` | 479,304 |
-| Seller B `submitBid` (44,000, 5 d) | `0x3bdd3a18...c8c3` | 464,726 |
-| Seller C `submitBid` (40,000, 30 d) | `0xf102db98...bc01` | 467,248 |
-| Owner (permissionless) `close()` | `0x07f43d5d...3c5a` | 919,855 |
-| KMS public-decrypts the **winner index** only | n/a | 13.4 s, index 2 |
-| Owner (permissionless) `finalizeReveal()` | `0x88565372...5ced` | 1,242,089; `RfqRevealed(C, 2)` + escrow `WinnerPaid(C)`; deposit Settled |
+| Deploy `SottoRFQ(cUSDCMock)` (embeds `SottoEscrow`) | `0x126762481ec1557eeaef10b904b834039d4e292d27618de8152aa2ddb03a85f1` | 5,629,582 |
+| Buyer mints 41,900 USDCMock and shields to 45,000 cUSDCMock | `0xc06cae48...7b37`, `0x283cc61f...3e08` | 52,587; 6.2 s |
+| Buyer `setOperator(escrow, uint48.max)` | `0x32f7e53c...ac37` | 51,234 |
+| Buyer `createRfq` (encrypted budget 45,000, weights 60/40) | `0xe4322a632a06c51b441a196920c2e0d87fa6d7e6539120f172f8e15204708512` | 1,306,385; budget handle == escrow amount handle |
+| KMS public-decrypts the **funding bit** only | n/a | 5.9 s, `true` |
+| Owner (permissionless) `attestFunding()` | `0x552ead48210b015825041ee6e09df2058126d0aa525c91a395b881c526b8e89e` | 398,437, `RfqFunded` |
+| Seller A `submitBid` (42,000, 20 d) | `0xced99a4af67ec2a5dab248f6b995f64ebc31abd667d6213c7bddbb60712188f0` | 705,161 |
+| Seller B `submitBid` (44,000, 5 d) | `0xe1f13a26aa23e2c1381e35e54a6dd153e3985ee4b601a44b0ae9e5e9d37eb3e1` | 690,559 |
+| Seller C `submitBid` (40,000, 30 d) | `0xed22cbeba96356a8856003c132cc9e8d2c8c3bbeb3901a3b64dccd1d8b05ef6c` | 693,093 |
+| Owner (permissionless) `close()` | `0x8390235893b33b60e3584cd540a88b0620fca07c3c898dd1873e4c4b3766f144` | 1,046,546 |
+| KMS public-decrypts the **winner index** only | n/a | 11.2 s, index 2 |
+| Owner (permissionless) `finalizeReveal()` | `0x7adf1c08f4a7af52f95c403d20c2fa217665622861ccd356e450163cf24ec749` | 1,216,722; `RfqRevealed(C, 2)` + `WinnerPaid(C)`; deposit Settled |
 
-Settlement: buyer 45,000 to 5,000 (45,000 escrowed, 5,000 change refunded); seller C 0 to 40,000;
-losing seller A balance handle `0x0`.
+Settlement: buyer 45,000 to 5,000 (45,000 escrowed, 5,000 change refunded); seller C 80,900 to
+120,900; losing seller A balance handle `0x0`.
+
+The RFQ #0 run was split across two invocations: the BNB seed RPC's DNS dropped while
+`finalizeReveal` was being prepared, and `--resume 0` completed the reveal and all checks. Both
+logs are saved.
 
 ### RFQ #1: 6 bids, the contract maximum
 
 | Step | Tx | Gas / result |
 |---|---|---|
-| Buyer mints 40,000 USDCMock and shields (5,000 to 45,000 cUSDCMock) | `0x4f631728...ce78`, `0x9f07dfa2...6408` | 52,587, 11.5 s |
-| Buyer `createRfq` | `0xcf35bd47...65a5` | 1,145,998; budget handle == escrow amount handle |
-| KMS public-decrypts funding bit | n/a | 4.9 s, `true` |
-| Owner `attestFunding()` | `0x6b3a6f9c...170f` | 398,427 |
-| Six sealed bids A to F | `0x48ece4e0...68d2`, `0x064b90f8...504d`, `0xed83cf67...813f`, `0xfb744d1f...a810`, `0x1493f97b...b0e6`, `0x99578d8d...863f` | 464,738 to 479,304 each |
-| Owner `close()`, first live 6-bid close | `0x82dc3f85...f4a` | **1,601,104** |
-| KMS public-decrypts winner index | n/a | 14.1 s, index 2 |
-| Owner `finalizeReveal()` and settlement | `0x934d1557...c449` | 1,216,676; `RfqRevealed(C, 2)` + `WinnerPaid(C)`; deposit Settled |
+| Buyer mints 40,000 USDCMock and shields (5,000 to 45,000 cUSDCMock) | `0x01489cba...6342`, `0xe5f05ebe...b052` | 52,587; 8.6 s |
+| Buyer `setOperator(escrow, uint48.max)` | `0x4f53f4df...f403` | 31,334 |
+| Buyer `createRfq` | `0x5c04fd781db9d33e7eca1bdb019162af164e2a971a0751676d430478d29d53fc` | 1,263,888; budget handle == escrow amount handle |
+| KMS public-decrypts funding bit | n/a | 3.4 s, `true` |
+| Owner `attestFunding()` | `0xd40d791fe88344909665fd333b57e3ac3d920c57510d233ae11db6d0b176ef33` | 398,473 |
+| Six sealed bids A to F | `0xfa231307...2717`, `0xe1f97c69...3825`, `0x2bc8ca82...1949`, `0x24e6fc50...8579`, `0x20e7046e...4c6a`, `0x742cb9e2...a810` | 690,547 to 705,173 each |
+| Owner `close()` | `0x4c941b3e75401eaf7eb3f27ebb9ab8c24ee0ea286e7fa55082276147f5222ad2` | **1,850,347** |
+| KMS public-decrypts winner index | n/a | 18.8 s, index 2 |
+| Owner `finalizeReveal()` and settlement | `0xd7ff1ac71bbc23e1ae9707affae4fe5981a8bf0038732a1fb541aef990b4b876` | 1,216,722; `RfqRevealed(C, 2)` + `WinnerPaid(C)`; deposit Settled |
 
 Bid scores (encrypted in the contract, plain here for the reader):
-C 2,401,200; E 2,461,400; A 2,520,800; F 2,580,400; B 2,640,200; D 46,000 is over the 45,000 budget
-and excluded by the encrypted gate. C wins at 40,000.
+C 2,401,200; E 2,461,400; A 2,520,800; F 2,580,400; B 2,640,200; D 46,000 is over the 45,000
+budget and excluded by the encrypted gate. C wins at 40,000.
 
-Settlement: buyer 45,000 to 5,000; seller C 40,000 to 80,000 (received 40,000); losing seller A
+Settlement: buyer 45,000 to 5,000; seller C 120,900 to 160,900 (received 40,000); losing seller A
 balance handle `0x0`.
+
+### RFQ #2: 3 bids, complete RFQ over the Nym mixnet (GATE D)
+
+| Step | Tx | Gas / result |
+|---|---|---|
+| Buyer `createRfq` (encrypted budget 1,000 cUSDCMock, weights 60/40) | `0x2a1ab014ef74c60e4d1097938a794b1fb4386a667b1def900ef0c6a659f93836` | 1,263,900 |
+| KMS public-decrypts funding bit | n/a | `true` |
+| Owner `attestFunding()` | `0x6da47b80a17e621bb523babad864763af78f3adc7e4e29117b9bb5e51a7c925b` | 398,497 |
+| Seller A `submitBid` (950, 20 d) | `0x9bed486dbdd596e448f3305748e02c84b5c61cb7230d741b6a3e0069181dcdf5` | 705,161 |
+| Seller B `submitBid` (980, 5 d) | `0xd6720f6a016cd7a40935229320820918a287c96588f3038e2370ebc2106d2e2e` | 690,567 |
+| Seller C `submitBid` (900, 30 d) | `0x1d6994efa47f4335b592534658165913e3f65a0579f20dfc6c72fddf6e8f80f2` | 693,105 |
+| Owner `close()` | `0xcb32bc6010d005a856ca28a6bdeba819ed4687848129070578acb304d75c9946` | 1,046,558 |
+| KMS public-decrypts winner index | n/a | index 2 (seller C) |
+| Owner `finalizeReveal()` | `0x6428f6ca717566e3150b0b4a54d75ee6e28063198ceb483728b1cddd6b06f90f` | 1,216,722; `RfqRevealed` + `WinnerPaid`; deposit Settled |
+
+Settlement: buyer 5,000 to 4,100 (paid 900); winner 160,900 to 161,800; losing seller A balance
+handle `0x0`. 223 mixnet fetch calls, 0 bypasses, 13 of 13 checks `[ok]`, seven live
+`NOT_ENTITLED` denials. Full evidence: `evidence/nym/e2e-rfq.json`, `e2e-rfq.log`,
+`e2e-rfq-run.log`, ROUTING.md section 7.
 
 ### Live blindness: ACL view plus real relayer denials
 
-| Check | RFQ #0 | RFQ #1 |
-|---|---|---|
-| Winning amount readable by buyer | ALLOW, 40,000 | ALLOW, 40,000 |
-| Winning amount readable by winning seller | ALLOW, 40,000 | ALLOW, 40,000 |
-| Winning amount readable by owner | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
-| Winning amount readable by losing seller A | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
-| Losing bid (index 0) readable by buyer | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
-| Losing bid (index 0) readable by owner | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
-| Losing bid (index 0) readable by winner C | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
-| Budget readable by owner | n/a | DENY `NOT_ENTITLED` (ACL `false`) |
+| Check | RFQ #0 | RFQ #1 | RFQ #2 (over mixnet) |
+|---|---|---|---|
+| Winning amount readable by buyer | ALLOW, 40,000 | ALLOW, 40,000 | ALLOW, 900 |
+| Winning amount readable by winning seller | ALLOW, 40,000 | ALLOW, 40,000 | ALLOW, 900 |
+| Winning amount readable by owner | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
+| Winning amount readable by losing seller A | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
+| Winning amount readable by losing seller B | n/a | n/a | DENY `NOT_ENTITLED` |
+| Losing bid (index 0) readable by buyer | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
+| Losing bid (index 0) readable by owner | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
+| Losing bid (index 0) readable by winner C | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
+| Budget readable by owner | n/a | DENY `NOT_ENTITLED` | DENY `NOT_ENTITLED` |
 
-Across both live auctions, the only values ever public-decrypted were one funding bit per RFQ and
+Across the live auctions, the only values ever public-decrypted were one funding bit per RFQ and
 one winner index per RFQ.
 
 ## 3. Web app
@@ -98,14 +145,24 @@ one winner index per RFQ.
 - Deployed at https://sotto-eight-iota.vercel.app (Vercel, Next.js 16.5.3, React 19.3.1, viem
   2.55.19, `@zama-fhe/sdk` 3.9.2).
 - Build: `next build` clean, routes `/`, `/buyer`, `/seller`, `/observer`, `/rfq/[id]`,
-  `/api/rpc`, `/icon.svg`.
+  `/api/rpc`, `/api/sepolia`.
 - Headers: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy:
   require-corp` verified on the deployment.
+- Read-only RPC proxies: `/api/rpc` (BSC) and `/api/sepolia` (FHE key check) accept a read-method
+  allowlist, reject batches, cap the body at 32 KiB and rate-limit best-effort.
 - Browser verification (in-app Chromium against the deployed URL): `/`, `/observer` and `/rfq/1`
-  render live chain data with zero console errors.
+  render live chain data with zero console errors; the ACL truth table fits the column without
+  horizontal scrolling.
+- Audit fixes: per-RFQ remount so decrypted values never leak across RFQs; no-winner copy
+  distinguishes zero-bid reclaims from over-budget auctions; the hero response panel is labelled
+  as an illustration; buyer flow reads the new id from the `RfqCreated` event, surfaces attestation
+  errors, uses the block timestamp for the deadline, and never reports a failed balance decrypt as
+  zero; separate busy states for transactions and decryptions; wallet listeners detach on
+  disconnect; input bounds match the contract; ACL table compacted; header made opaque.
 - Not verified by an agent: wallet-connected click paths and the under-90-second stranger
   walkthrough (GATE C). The agent harness has no EIP-1193 wallet. The same SDK calls those
-  buttons wrap are the ones exercised live by `scripts/sotto-testnet.mjs`.
+  buttons wrap are the ones exercised live by `scripts/sotto-testnet.mjs` and
+  `scripts/nym/rfq-e2e.mjs`.
 
 ## 4. Nym mixnet
 
@@ -114,14 +171,16 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
 | Claim | Evidence |
 |---|---|
 | Every app-phase request rides the tunnel | Flow inventory in ROUTING.md section 2; detector summary in the latency and GATE D runs. Hosts: BSC testnet RPC, Sepolia RPC (the SDK's `KMSGeneration` key check), the Zama relayer and the Zama key bucket. |
-| The bypass detector catches a deliberate clearnet leak | `node --test scripts/nym/bypass.test.mjs`: 5 of 5 pass, including a planted direct RPC connection during the app phase that throws `BypassDetectedError`. |
-| A live mixnet smoke test stays clean | `node --test scripts/nym/mixnet.test.mjs` (viem read, raw global fetch to an allowlisted host, refused non-allowlisted host, zero bypasses). |
+| The bypass detector catches a deliberate clearnet leak | `node --test scripts/nym/bypass.test.mjs`: 5 of 5 pass offline, including a direct loopback TCP connection during the app phase that throws `BypassDetectedError`. |
+| The app-phase global fetch guard fails closed | `bypass.test.mjs` exercises `createGuardFetch` directly: a non-allowlisted host throws `ClearnetBlockedError`, is recorded in `blocked`, and never reaches the tunnel fetch; a `data:` probe goes to the real fetch. |
+| A live mixnet smoke test stays clean | `evidence/nym/mixnet-test.log`: 1 of 1 pass, tunnel setup 11.8 s, 3 mixnet calls, 0 bypasses. |
 | Ranged FHE key and CRS fetch is byte-exact and cached | `node --test scripts/nym/fhe-key.test.mjs`: 2 of 2 pass. |
 | Source IP changes through the mixnet | `evidence/nym/ip-diff.txt`: direct `102.91.4.240`, mixnet exit `89.36.161.169`. |
-| Latency of real flows, direct vs mixnet, 5 runs each | `evidence/nym/latency.json` and the table in ROUTING.md section 5. |
-| Cold FHE key and CRS fetch over the mixnet | `evidence/nym/fhe-key-cold.log` and ROUTING.md section 6. |
-| A complete funded RFQ runs over the mixnet (GATE D) | PASS on RFQ #3 (`evidence/nym/e2e-rfq.log`, `evidence/nym/e2e-rfq.json`, ROUTING.md section 7): 229 mixnet calls, 0 bypasses, 13 of 13 checks `[ok]`, 471.8 s including the 210 s deadline wait. Buyer and winner read 900; six live denials `NOT_ENTITLED`. |
-| The mixnet client survives a stalled request without falling back to clearnet | `createResilientFetch` in `scripts/nym/transport.mjs`: 40 s bounded attempts, 3 tries through `mixFetch` only, duplicate raw-tx broadcasts mapped to their own hash. Added after the first GATE D attempt died on one unanswered viem request (RFQ #2 on chain is the artifact). |
+| Latency of real flows, direct vs mixnet, 5 runs each | `evidence/nym/latency.json` + `latency.md`, ROUTING.md section 5: medians `rpc-read` 245 to 1,029 ms, `relayer-decrypt` 3,461 to 5,131 ms, `tx-submit` 1,227 to 1,883 ms; 0 bypasses. |
+| Cold FHE key and CRS fetch over the mixnet | `evidence/nym/fhe-key-cold.log` and ROUTING.md section 6: 956.9 s total, cached afterwards. |
+| A complete funded RFQ runs over the mixnet (GATE D) | PASS on RFQ #2 (`evidence/nym/e2e-rfq.log`, `e2e-rfq.json`, ROUTING.md section 7): 223 mixnet calls, 0 bypasses, 13 of 13 checks `[ok]`, 508.4 s including the 210 s bid window, 7 live `NOT_ENTITLED` denials. |
+| The mixnet client survives a stalled request without falling back to clearnet | `createResilientFetch` in `scripts/nym/transport.mjs`: 40 s bounded attempts, 3 tries through `mixFetch` only, duplicate raw-tx broadcasts mapped to their own hash; a bare "nonce too low" is not treated as success. Added after the first GATE D attempt died on one unanswered viem request. |
+| Refused non-allowlisted calls are recorded | GATE D logged 3 refusals from the Nym client's background node-set refresh to `validator.nymtech.net`; the guard threw before any I/O, 0 bypasses, and the run passed. |
 
 ## 5. Not yet proven
 

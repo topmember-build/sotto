@@ -1,85 +1,83 @@
-[+15.2s] [0] Nym tunnel ready in 15.2s; key cache .cache/nym/fhe-key-97
-[+15.2s] FHE key loaded from disk cache (33018 B public key, 4571368 B CRS)
-[+15.2s]     FHE key: disk cache (originally fetched over the mixnet)
-[+32.8s]     escrow 0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730; rfqCount before 3
-[+35.3s] [1] gas check: owner 0.001214275924 tBNB
-[+36.5s]     buyer has 0.000492509 tBNB
-[+37.1s]     seller A has 0.0004562345 tBNB
-[+38.1s]     seller B has 0.0004606079 tBNB
-[+38.8s]     seller C has 0.0004598477 tBNB
-[+39.4s]     owner after dust: 0.001214275924 tBNB
-[+39.4s] [2] buyer confidential balance + operator check
-[+65.2s]     buyer cUSDCMock balance 4000
-[+66.1s]     escrow already an operator for the buyer
-[+82.7s]     seller C cUSDCMock balance before 80000
-[+82.7s] [3] encrypting 1 buyer input + 3 seller bids via the Zama relayer over the mixnet
-[+163.3s]     encrypted 4 inputs in 80.5s
-[+163.3s] [4] buyer.createRfq (escrow pulls the encrypted budget)
-[+177.4s]     tx createRfq: 0x860ae0288e8ee3aea8aaa98b2d8d80881613b587c559b97314c2d3c757f84af8 (gas 1145962, block 149727318, nonce 12)
-[+178.4s]     rfq #3, deadline 2026-12-21T07:22:19.000Z (210s from block 149727299)
-[+180.2s]     funding=0 depositState=1 budgetHandle=0xca60443df3487488d61c1eadcb382b7bbde4c885610000000000000000610500
-[+180.2s] [5] KMS public-decrypts the funding bit; owner relays attestFunding
-[+184.6s]     funding bit = true -> FUNDED
-[+191.6s]     tx attestFunding: 0xd6cff46e45af86b55acb798503a22f0036da63740f0b91532c427b2ba7998b29 (gas 398463, block 149727361, nonce 79)
-[+191.6s] [6] sellers submit 3 sealed bids
-[+191.6s]     seller A (price 950, 20 days)
-[+205.1s]     tx submitBid: 0x8e97ede2bb1cdb5780173f766bb0a3da0f6bc5a2276a8926407c44704322c522 (gas 479268, block 149727384, nonce 3)
-[+205.1s]     seller B (price 980, 5 days)
-[+212.8s]     tx submitBid: 0x4b357b2151438a8c3a429eb08233ba8cb1201b9715ed18b3b1cdb56b6f236948 (gas 464738, block 149727408, nonce 3)
-[+212.8s]     seller C (price 900, 30 days)
-[+222.1s]     tx submitBid: 0x652231e882638e432fc96a536a112786387cc4aadf9613ab5b5e1fb7db253899 (gas 467260, block 149727425, nonce 3)
-[+222.1s] [7] waiting for the deadline
-[+222.9s]     153s remaining
-[+232.1s]     144s remaining
-[+242.0s]     135s remaining
-[+252.0s]     123s remaining
-[+261.5s]     114s remaining
-[+271.2s]     105s remaining
-[+280.3s]     96s remaining
-[+289.8s]     87s remaining
-[+299.1s]     78s remaining
-[+308.5s]     66s remaining
-[+317.5s]     57s remaining
-[+326.4s]     48s remaining
-[+336.6s]     39s remaining
-[+346.3s]     30s remaining
-[+356.5s]     21s remaining
-[+365.5s]     9s remaining
-[+374.4s] [8] owner.close() : encrypted scoring + budget gate + argmin
-[+380.9s]     tx close: 0xc128d4b89277463fa04a7b596c96c8d39c771e0cfdb7987ac613284a9284f2f3 (gas 919867, block 149727774, nonce 80)
-[+381.9s]     winnerIdxHandle=0x722d0853bd4de626bc659f3f4f4e0f494d0450797eff00000000000000610200
-[+381.9s] [9] KMS public-decrypts the winner index; owner relays finalizeReveal
-[+389.4s]     winner index = 2
-[+403.4s]     tx finalizeReveal: 0xb8826772febe12c89b3842c18c9f112b6abedda28ba2243869372fb3e8282592 (gas 1216724, block 149727816, nonce 81)
-[+403.4s] [10] verifying settlement, ACL and decryption denials
-[+417.2s]     ACL ALLOW priceReadableByBuyer
-[+417.2s]     ACL ALLOW priceReadableByWinner
-[+417.2s]     ACL DENY  priceReadableByOwner
-[+417.2s]     ACL DENY  priceReadableByLoser
-[+417.2s]     ACL DENY  losingReadableByBuyer
-[+417.2s]     ACL DENY  losingReadableByOwner
-[+417.2s]     ACL DENY  budgetReadableByOwner
-[+433.8s]     buyer decrypted winning amount = 900; winner decrypted = 900
-[+436.6s]     [ok] denied: owner decrypting the winning amount (NOT_ENTITLED)
-[+439.1s]     [ok] denied: losing seller A decrypting the winning amount (NOT_ENTITLED)
-[+441.5s]     [ok] denied: buyer decrypting losing bid idx 0 (NOT_ENTITLED)
-[+445.0s]     [ok] denied: owner decrypting losing bid idx 0 (NOT_ENTITLED)
-[+447.5s]     [ok] denied: winner decrypting losing bid idx 0 (NOT_ENTITLED)
-[+450.4s]     [ok] denied: owner decrypting the budget (NOT_ENTITLED)
-[+471.8s]     buyer balance 4000 -> 3100; winner balance 80000 -> 80900
-[+471.8s] [11] bypass detector: CLEAN (bypasses=0, appSockets=0, setup endpoints: 185.100.84.193:9001, 92.39.63.14:443)
-[+471.8s]      mixnet fetch calls: 229, blocked non-allowlisted requests: 3
-[+471.8s]   [ok] rfq id matches
-[+471.8s]   [ok] funding attested + funded
-[+471.8s]   [ok] escrow deposit settled (state 4)
-[+471.8s]   [ok] winner index is 2 (seller C)
-[+471.8s]   [ok] winner address is seller C
-[+471.8s]   [ok] RfqRevealed + WinnerPaid emitted
-[+471.8s]   [ok] winning price readable by buyer and winner only
-[+471.8s]   [ok] buyer paid exactly the winning price
-[+471.8s]   [ok] winner received exactly the winning price
-[+471.8s]   [ok] losing seller holds no ciphertext balance
-[+471.8s]   [ok] ACL matches the claim
-[+471.8s]   [ok] all 6 live decryption denials held
-[+471.8s]   [ok] bypass detector clean (0 app-phase bypasses)
-[+471.8s] PASS: GATE D complete RFQ #3 over the Nym mixnet, 0 bypasses, 229 mixnet requests, 472s total
+[+8.5s] [0] Nym tunnel ready in 8.5s; key cache .cache/nym/fhe-key-97
+[+8.5s] FHE key loaded from disk cache (33018 B public key, 4571368 B CRS)
+[+8.5s]     FHE key: disk cache (originally fetched over the mixnet)
+[+25.7s]     escrow 0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE; rfqCount before 2
+[+30.3s] [1] gas check: owner 0.007376687624 tBNB
+[+34.4s]     buyer has 0.0006196827 tBNB
+[+46.0s]     seller A has 0.0008672743 tBNB
+[+49.8s]     seller B has 0.0008760235 tBNB
+[+50.4s]     seller C has 0.0008745007 tBNB
+[+51.2s]     owner after dust: 0.007376687624 tBNB
+[+51.2s] [2] buyer confidential balance + operator check
+[+68.8s]     buyer cUSDCMock balance 5000
+[+69.5s]     escrow already an operator for the buyer
+[+77.5s]     seller C cUSDCMock balance before 160900
+[+77.5s] [3] encrypting 1 buyer input + 3 seller bids via the Zama relayer over the mixnet
+[+149.0s]     encrypted 4 inputs in 71.5s
+[+149.0s] [4] buyer.createRfq (escrow pulls the encrypted budget)
+[+162.6s]     tx createRfq: 0x2a1ab014ef74c60e4d1097938a794b1fb4386a667b1def900ef0c6a659f93836 (gas 1263900, block 149913228, nonce 24)
+[+164.0s]     rfq #2, deadline 2026-12-22T06:39:04.000Z (210s from block 149913206)
+[+166.1s]     funding=0 depositState=1 budgetHandle=0xb3ca6bf254c056cf47083afee446aa0e382638870e0000000000000000610500
+[+166.1s] [5] KMS public-decrypts the funding bit; owner relays attestFunding
+[+170.7s]     funding bit = true -> FUNDED
+[+176.9s]     tx attestFunding: 0x6da47b80a17e621bb523babad864763af78f3adc7e4e29117b9bb5e51a7c925b (gas 398497, block 149913272, nonce 93)
+[+176.9s] [6] sellers submit 3 sealed bids
+[+176.9s]     seller A (price 950, 20 days)
+[+187.3s]     tx submitBid: 0x9bed486dbdd596e448f3305748e02c84b5c61cb7230d741b6a3e0069181dcdf5 (gas 705161, block 149913287, nonce 6)
+[+187.3s]     seller B (price 980, 5 days)
+[+209.1s]     tx submitBid: 0xd6720f6a016cd7a40935229320820918a287c96588f3038e2370ebc2106d2e2e (gas 690567, block 149913310, nonce 6)
+[+209.1s]     seller C (price 900, 30 days)
+[+238.8s]     tx submitBid: 0x1d6994efa47f4335b592534658165913e3f65a0579f20dfc6c72fddf6e8f80f2 (gas 693105, block 149913405, nonce 6)
+[+238.8s] [7] waiting for the deadline
+[+239.7s]     120s remaining
+[+249.0s]     111s remaining
+[+258.4s]     102s remaining
+[+267.7s]     93s remaining
+[+277.2s]     84s remaining
+[+296.9s]     63s remaining
+[+320.7s]     39s remaining
+[+345.3s]     18s remaining
+[+354.1s]     5s remaining
+[+360.6s] [8] owner.close() : encrypted scoring + budget gate + argmin
+[+367.8s]     tx close: 0xcb32bc6010d005a856ca28a6bdeba819ed4687848129070578acb304d75c9946 (gas 1046558, block 149913685, nonce 94)
+[+368.6s]     winnerIdxHandle=0x644fdae4fe19f30589d2ef8c45a310360512c9b8cfff00000000000000610200
+[+368.6s] [9] KMS public-decrypts the winner index; owner relays finalizeReveal
+[+389.0s]     winner index = 2
+[+445.9s]     tx finalizeReveal: 0x6428f6ca717566e3150b0b4a54d75ee6e28063198ceb483728b1cddd6b06f90f (gas 1216722, block 149913841, nonce 95)
+[+445.9s] [10] verifying settlement, ACL and decryption denials
+[+456.8s]     ACL ALLOW priceReadableByBuyer
+[+456.8s]     ACL ALLOW priceReadableByWinner
+[+456.8s]     ACL DENY  priceReadableByOwner
+[+456.8s]     ACL DENY  priceReadableByLoser
+[+456.8s]     ACL DENY  priceReadableByLoserB
+[+456.8s]     ACL DENY  losingReadableByBuyer
+[+456.8s]     ACL DENY  losingReadableByOwner
+[+456.8s]     ACL DENY  budgetReadableByOwner
+[+474.8s]     buyer decrypted winning amount = 900; winner decrypted = 900
+[+476.9s]     [ok] denied: owner decrypting the winning amount (NOT_ENTITLED)
+[+479.2s]     [ok] denied: losing seller A decrypting the winning amount (NOT_ENTITLED)
+[+481.5s]     [ok] denied: losing seller B decrypting the winning amount (NOT_ENTITLED)
+[+484.1s]     [ok] denied: buyer decrypting losing bid idx 0 (NOT_ENTITLED)
+[+486.3s]     [ok] denied: owner decrypting losing bid idx 0 (NOT_ENTITLED)
+[+488.7s]     [ok] denied: winner decrypting losing bid idx 0 (NOT_ENTITLED)
+[+490.7s]     [ok] denied: owner decrypting the budget (NOT_ENTITLED)
+[+508.4s]     buyer balance 5000 -> 4100; winner balance 160900 -> 161800
+[+508.4s] [11] bypass detector: CLEAN (bypasses=0, appSockets=0, setup endpoints: 87.106.222.6:9001, 92.39.63.14:443)
+[+508.4s]      mixnet fetch calls: 223, blocked non-allowlisted requests: 3
+[+508.4s]        refused: https://validator.nymtech.net/api/v1/nym-nodes/rewarded-set (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+508.4s]        refused: https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/mixnodes/active?page=0 (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+508.4s]        refused: https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/entry-gateways?page=0 (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+508.4s]   [ok] rfq id matches
+[+508.4s]   [ok] funding attested + funded
+[+508.4s]   [ok] escrow deposit settled (state 4)
+[+508.4s]   [ok] winner index is 2 (seller C)
+[+508.4s]   [ok] winner address is seller C
+[+508.4s]   [ok] RfqRevealed + WinnerPaid emitted
+[+508.4s]   [ok] winning price readable by buyer and winner only
+[+508.4s]   [ok] buyer paid exactly the winning price
+[+508.4s]   [ok] winner received exactly the winning price
+[+508.4s]   [ok] losing seller holds no ciphertext balance
+[+508.4s]   [ok] ACL matches the claim
+[+508.4s]   [ok] all 7 live decryption denials held
+[+508.4s]   [ok] bypass detector clean (0 app-phase bypasses)
+[+508.4s] PASS: GATE D complete RFQ #2 over the Nym mixnet, 0 bypasses, 223 mixnet requests, 508s total

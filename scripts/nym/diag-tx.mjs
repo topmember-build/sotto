@@ -18,7 +18,7 @@ for (const line of readFileSync('.env', 'utf8').split(/\r?\n/)) {
   if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
 }
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com';
-const SOTTO_RFQ = '0x11168c4ba99335c0759b386f334cd4cbf471b48f';
+const SOTTO_RFQ = '0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3';
 const PK = process.env.BSC_TESTNET_PRIVATE_KEY;
 const wallets = JSON.parse(readFileSync('.sotto-wallets.json', 'utf8'));
 const owner = privateKeyToAccount(PK);
@@ -87,5 +87,6 @@ console.log('\n--- sdk.encrypt over mixnet ---');
 console.log('\n--- calls through mixnet wrapper ---');
 for (const c of app.calls) console.log(`  ${new Date(c.at).toISOString().slice(11, 23)} ${c.method} ${c.host}${c.path}`);
 console.log('blocked:', JSON.stringify(app.blocked));
-console.log('detector:', JSON.stringify(await app.close({ assert: false })));
-process.exit(0);
+const summary = await app.close({ assert: false });
+console.log('detector:', JSON.stringify(summary));
+process.exit(summary.bypasses === 0 ? 0 : 1);

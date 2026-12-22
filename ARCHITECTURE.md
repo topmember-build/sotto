@@ -42,8 +42,10 @@ that drives the same SDK and contracts. See [ROUTING.md](ROUTING.md) for that bo
 
 ### 1.1 SottoRFQ
 
-- `MAX_BIDS = 6`, `NO_WINNER = 255` (uint8 max). The cap comes from the FHEVM HCU budget: one bid
-  costs about 1.78M HCU in `close()`, and the limit is 20M HCU per transaction.
+- `MAX_BIDS = 6`, `NO_WINNER = 255` (uint8 max). Six is the chosen, live-tested cap: a 6-bid
+  `close()` measures 11.0M HCU against the 20M HCU per-transaction limit.
+- Input bounds keep the encrypted score inside `euint64`: `MAX_WEIGHT = 10_000`, `MAX_PRICE = 1e15`
+  (6-decimal units), `MAX_DAYS = 36_500`. Worst-case score is `1.0000000365e19 < 2^64 - 1`.
 - State per RFQ: `buyer`, encrypted `budget`, `wPrice`, `wSpeed`, `bestScore`, `winnerIdx`, plus
   public `deadline`, `bidCount`, `funding` (`Pending`, `Funded`, `Unfunded`), `closed`, `revealed`,
   `winnerIndex`, `winner`.
@@ -51,28 +53,34 @@ that drives the same SDK and contracts. See [ROUTING.md](ROUTING.md) for that bo
   outcomes. Its only role in the UI is convenience: it pays gas for permissionless relays.
 - `token` and `escrow` are immutable. `escrow` is created in the constructor so it cannot be
   swapped.
-- `createRfq`: deadline must be in the future. Converts encrypted inputs with `FHE.fromExternal`,
-  allows `this` and the buyer on budget and weights, allows the escrow on the budget, calls
-  `escrow.deposit(id, msg.sender, budget)`. The RFQ and the escrow therefore hold the same
-  ciphertext handle, not two copies.
+- `createRfq`: deadline must be in the future. Rejects zero handles and empty input proofs
+  (`BadHandles`), converts encrypted inputs with `FHE.fromExternal`, computes an encrypted
+  `paramsOk` (both weights `<= MAX_WEIGHT`), allows `this` and the buyer on budget and weights,
+  allows the escrow on the budget, calls `escrow.deposit(id, msg.sender, budget)`. The RFQ and the
+  escrow therefore hold the same ciphertext handle, not two copies. An RFQ with out-of-range
+  weights can never have an eligible bid and resolves to `NO_WINNER`.
 - `attestFunding`: permissionless. Checks that the single handle equals `escrow.fundingHandle(id)`,
   verifies the KMS proof with `FHE.checkSignatures`, decodes a `bool`. `true` sets `Funded`, `false`
   sets `Unfunded`. One-shot. An `Unfunded` RFQ has no bids, no close and no claim on any funds.
 - `submitBid`: requires `Funded`, before deadline, `bidCount < 6`, sender is not the buyer and has
-  not bid before. Grants the seller ACL on their own price and delivery days only.
+  not bid before. Rejects zero handles and empty proofs. Computes an encrypted `eligible` bit
+  (`1 <= price <= MAX_PRICE` and `1 <= deliveryDays <= MAX_DAYS`). Grants the seller ACL on their
+  own price and delivery days only.
 - `close`: permissionless after the deadline, requires `Funded` and at least one bid. Fixed loop
   over `bidCount`, no data-dependent branching:
-  - `score = wPrice * price + wSpeed * days` (all `euint64`);
+  - `score = wPrice * price + wSpeed * days` (all `euint64`, bounded so it cannot wrap);
   - `withinBudget = FHE.le(price, budget)`;
-  - `better = withinBudget AND (score < bestScore)`;
+  - `eligible = paramsOk AND bid.eligible AND withinBudget`;
+  - `better = eligible AND (score < bestScore)`;
   - `bestScore = select(better, score, bestScore)`, `winnerIdx = select(better, i, winnerIdx)`.
   - Starts from `bestScore = type(uint64).max` and `winnerIdx = NO_WINNER`. Strict `<` means an
-    exact score tie goes to the earlier bid. If no bid is within budget, `NO_WINNER` survives.
+    exact score tie goes to the earlier bid. If no bid is eligible, `NO_WINNER` survives.
   - `FHE.makePubliclyDecryptable(winnerIdx)` is the only public decryption right the contract ever
     grants.
 - `finalizeReveal`: permissionless. Requires `closed`, not yet revealed, and the handle equals the
   `winnerIdx` handle. Verifies the KMS proof, decodes the index:
-  - `NO_WINNER` or index out of range (`NO_WINNER`) refunds the buyer through `escrow.refund`;
+  - `NO_WINNER` refunds the buyer through `escrow.refund`;
+  - an index `>= bidCount` reverts with `UnknownWinnerIndex`;
   - otherwise stores `winner`, grants `winning.price` ACL to buyer, winning seller and escrow
     (never to the owner, never to the public), then calls `escrow.settle`. Settlement is atomic in
     the same transaction as the verified reveal.
@@ -87,10 +95,12 @@ that drives the same SDK and contracts. See [ROUTING.md](ROUTING.md) for that bo
 - `token` and `rfq` immutable; every mutating function is `onlyRfq`.
 - `Deposit`: `buyer`, encrypted `amount` (the budget handle), encrypted `fundingOk`, and
   `state` (`None=0`, `Pending=1`, `Funded=2`, `Unfunded=3`, `Settled=4`).
-- `deposit`: lends the token transient ACL on the amount, calls
-  `confidentialTransferFrom(buyer, escrow, amount)`, computes `ok = FHE.eq(transferred, amount)`,
-  makes `ok` publicly decryptable and stores `Pending`. ERC-7984 safe-math moves either the full
-  amount or zero, so `ok` is exact: 1 means the budget is fully escrowed, 0 means nothing moved.
+- `deposit`: checks-effects-interactions: writes `buyer`, `amount` and `Pending` before the
+  external call, so a re-entrant deposit for the same RFQ sees `Pending` and reverts. Lends the
+  token transient ACL on the amount, calls `confidentialTransferFrom(buyer, escrow, amount)`,
+  computes `ok = FHE.eq(transferred, amount)`, makes `ok` publicly decryptable (with `allowThis`
+  for the escrow) and stores it. ERC-7984 safe-math moves either the full amount or zero, so `ok`
+  is exact: 1 means the budget is fully escrowed, 0 means nothing moved.
 - `markFunding`: called by the RFQ only after the KMS proof checked out. `Pending -> Funded` or
   `Unfunded`.
 - `settle`: requires `Funded`, marks `Settled` before transfers, pays the winner the winning price,
@@ -106,9 +116,10 @@ that drives the same SDK and contracts. See [ROUTING.md](ROUTING.md) for that bo
 | Budget | yes | yes | no | n/a | yes | **no** | no |
 | Weights | yes | yes | no | n/a | no | **no** | no |
 | Bid price, delivery days | yes | no | winner only, after reveal | own bid only | no | **no** | no |
-| `fundingOk` bit | yes | no | no | no | no | no | **yes (KMS public decrypt)** |
+| `eligible` / `paramsOk` | yes | no | no | no | no | **no** | no |
+| `fundingOk` bit | no (escrow holds it) | no | no | no | yes (escrow computes it) | no | **yes (KMS public decrypt)** |
 | `winnerIdx` | yes | no | no | no | no | no | **yes (KMS public decrypt)** |
-| `change` | escrow | no (paid as a transfer) | no | no | transient | no | no |
+| `change` | escrow | no (paid as a transfer) | no | no | yes (persistent) + transient token access | no | no |
 
 ## 2. Lifecycle
 
@@ -176,5 +187,5 @@ createRfq ──► Pending funding ──attestFunding(true)──► Funded / 
   `bscTestnet` (chain 97, gateway chain 10901, Sepolia key verification).
 - Settlement asset: cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78`; faucet USDCMock
   `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`.
-- Deployed: `SottoRFQ` `0x11168c4ba99335c0759b386f334cd4cbf471b48f`, `SottoEscrow`
-  `0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730`.
+- Deployed: `SottoRFQ` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3`, `SottoEscrow`
+  `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` (runtime 17,714 B and 7,062 B).

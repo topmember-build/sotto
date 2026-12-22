@@ -1,41 +1,28 @@
 {
-  "at": "2026-12-21T06:57:56.825Z",
+  "at": "2026-12-22T06:44:18.608Z",
   "runs": 5,
-  "tunnelSetupSeconds": 9.628,
-  "fheKeyOverMixnet": {
-    "fromCache": true,
-    "meta": {
-      "relayerUrl": "https://relayer.testnet.zama.org",
-      "chainId": 97,
-      "publicKeyId": "1809251394333065553493296640760748560207343510400633813116524750123642650627",
-      "crsId": "2261564242916331941866620800950935700259179388000792266395655937654553313284",
-      "capacity": 2048,
-      "pubBytes": 33018,
-      "crsBytes": 4571368,
-      "pubSha256": "1e18dd0084362fbe7cf1be0bb8a867ed8d568e66d0915f6d57145998cc15b2ba",
-      "crsSha256": "23ea32659dc8e503e2c4d6381b9012ab1407a1b3f5aa13482c1280eff5434389",
-      "fetchedAt": "2026-12-20T18:00:14.476Z"
-    }
-  },
+  "tunnelSetupSeconds": 11.106,
+  "fheKeyOverMixnet": null,
   "detector": {
     "phase": "app",
     "setupEndpoints": [
-      "185.191.239.195:9001",
+      "185.246.188.218:9001",
       "92.39.63.14:443"
     ],
     "bypasses": 0,
     "socketsObserved": 5,
     "appSockets": 0
   },
+  "blockedNonAllowlisted": 0,
   "results": {
     "rpc-read": {
       "direct": {
         "ms": [
-          1097,
-          277,
-          244,
-          235,
-          226
+          1388,
+          270,
+          239,
+          245,
+          233
         ],
         "notes": [
           "winner=2 bids=3",
@@ -47,11 +34,11 @@
       },
       "mixnet": {
         "ms": [
-          11346,
-          607,
-          816,
-          1241,
-          1075
+          14569,
+          893,
+          1052,
+          901,
+          1029
         ],
         "notes": [
           "winner=2 bids=3",
@@ -65,11 +52,11 @@
     "relayer-decrypt": {
       "direct": {
         "ms": [
-          4481,
-          2774,
-          2801,
-          2781,
-          2777
+          4680,
+          2883,
+          4298,
+          3461,
+          2762
         ],
         "notes": [
           "winnerIndex=2",
@@ -81,11 +68,11 @@
       },
       "mixnet": {
         "ms": [
-          10692,
-          4255,
-          4593,
-          4670,
-          4514
+          14961,
+          4707,
+          4856,
+          5131,
+          11105
         ],
         "notes": [
           "winnerIndex=2",
@@ -99,34 +86,34 @@
     "tx-submit": {
       "direct": {
         "ms": [
-          5570,
-          1286,
-          1282,
-          5293,
-          1289
+          1471,
+          1227,
+          1166,
+          1198,
+          4816
         ],
         "notes": [
-          "accept=560ms receipt=success/149724264 nonce=67",
-          "accept=275ms receipt=success/149724275 nonce=68",
-          "accept=270ms receipt=success/149724278 nonce=69",
-          "accept=278ms receipt=success/149724281 nonce=70",
-          "accept=278ms receipt=success/149724291 nonce=71"
+          "accept=488ms receipt=success/149914156 nonce=96",
+          "accept=236ms receipt=success/149914158 nonce=97",
+          "accept=236ms receipt=success/149914161 nonce=98",
+          "accept=248ms receipt=success/149914164 nonce=99",
+          "accept=235ms receipt=success/149914166 nonce=100"
         ]
       },
       "mixnet": {
         "ms": [
-          2613,
-          6142,
-          15778,
-          20013,
-          3658
+          8449,
+          1844,
+          1883,
+          1996,
+          1861
         ],
         "notes": [
-          "accept=1764ms receipt=success/149724418 nonce=72",
-          "accept=795ms receipt=success/149724422 nonce=73",
-          "accept=5542ms receipt=success/149724445 nonce=74",
-          "accept=15236ms receipt=success/149724487 nonce=75",
-          "accept=781ms receipt=success/149724514 nonce=76"
+          "accept=7444ms receipt=success/149914351 nonce=101",
+          "accept=792ms receipt=success/149914355 nonce=102",
+          "accept=958ms receipt=success/149914359 nonce=103",
+          "accept=1144ms receipt=success/149914363 nonce=104",
+          "accept=945ms receipt=success/149914367 nonce=105"
         ]
       }
     }

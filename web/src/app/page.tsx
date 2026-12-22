@@ -72,7 +72,7 @@ const DOORS = [
     num: '03',
     icon: 'observer' as const,
     title: 'Observer',
-    copy: 'See exactly what the public sees: ciphertext handles, a funding bit and, after the reveal, a winner. Try to decrypt what you are not entitled to and watch the ACL say no.',
+    copy: 'See exactly what the public sees: ciphertext handles, a funding bit and, after the reveal, a winner. Open any RFQ and try to decrypt what you are not entitled to: the relayer answers NOT_ENTITLED.',
     cta: 'Open the ledger',
   },
 ];
@@ -137,8 +137,8 @@ export default function HomePage() {
             <h2>One protocol. Three seats.</h2>
           </div>
           <p className="section-note">
-            No accounts, no database, no custodian. Every screen reads the chain directly. There is no backend to
-            trust.
+            No accounts, no database, no custodian. Every number on screen is read from SottoRFQ through a stateless,
+            read-only RPC passthrough. There is no backend to trust.
           </p>
         </div>
         <div className="grid doors-grid">
@@ -339,7 +339,7 @@ export default function HomePage() {
               <div className="kicker">03 / The mechanics</div>
               <h2>How a sealed deal runs</h2>
             </div>
-            <p className="section-note">Four steps. Two public bits. Zero plaintext numbers.</p>
+            <p className="section-note">Four steps. Two public values. Zero plaintext numbers.</p>
           </div>
           <div className="steps">
             <div className="step">
@@ -417,7 +417,7 @@ export default function HomePage() {
           </Card>
           <Card className="g-card">
             <div className="g-label">03 / Public transcript</div>
-            <h3>Two public bits, nothing more</h3>
+            <h3>Two public values, nothing more</h3>
             <p>
               A funding bit before bidding. A winner index after reveal. Everything else stays a ciphertext handle.
               Six bids fit in one transaction under the FHEVM HCU ceiling, so a full auction still closes on-chain.

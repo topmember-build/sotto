@@ -18,7 +18,7 @@ import { ALLOWED_HOSTS, enterMixnetApp } from './transport.mjs';
 const RPC = 'https://bsc-testnet-rpc.publicnode.com';
 const RELAYER = 'https://relayer.testnet.zama.org';
 const S3 = 'https://zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com';
-const SOTTO_RFQ = '0x11168c4ba99335c0759b386f334cd4cbf471b48f';
+const SOTTO_RFQ = '0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3';
 
 test('viem reads and global fetch stay inside the Nym tunnel; anything else throws', { timeout: 300_000 }, async () => {
   const app = await enterMixnetApp({ allowHosts: ALLOWED_HOSTS });

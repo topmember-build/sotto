@@ -11,10 +11,20 @@
 // relayer client for encrypt/decrypt) are routed through the mixnet without patching them. The
 // diagnostics-channel detector is the independent second check: it watches actual sockets.
 
+import { existsSync, readFileSync } from 'node:fs';
+
 import { mixFetch, setupMixTunnel, disconnectMixTunnel, getTunnelState } from '@nymproject/mix-fetch';
 import { http, keccak256 } from 'viem';
 
 import { startBypassDetector } from './bypass-detector.mjs';
+
+// Load .env before reading SEPOLIA_RPC_URL below (static imports run before a script's own loader).
+if (existsSync('.env')) {
+  for (const line of readFileSync('.env', 'utf8').split(/\r?\n/)) {
+    const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
+    if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
+  }
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const RETRYABLE_HTTP = new Set([408, 425, 429, 500, 502, 503, 504]);
@@ -89,6 +99,7 @@ export function createNymFetch({ allowHosts, trace = false }) {
   const allowed = new Set(allowHosts.map((h) => h.toLowerCase()));
   const calls = [];
   const nymFetch = async (input, init) => {
+    const isRequest = typeof Request !== 'undefined' && input instanceof Request;
     const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input?.url;
     let url;
     try {
@@ -104,12 +115,30 @@ export function createNymFetch({ allowHosts, trace = false }) {
         `refusing clearnet request to ${url.hostname}: not an allowlisted host (${[...allowed].join(', ')})`,
       );
     }
-    const method = init?.method ?? 'GET';
+    // Preserve Request semantics (method, headers, body) when a caller passes a Request object.
+    let requestInit = init;
+    if (isRequest) {
+      const body = ['GET', 'HEAD'].includes(input.method) ? undefined : await input.clone().arrayBuffer();
+      requestInit = { method: input.method, headers: input.headers, body, ...init };
+    }
+    const method = requestInit?.method ?? 'GET';
     const at = Date.now();
     calls.push({ host: url.hostname, method, path: url.pathname, at });
     if (trace) console.log(`[nym-fetch] -> ${method} ${url.hostname}${url.pathname}`);
     try {
-      const res = await mixFetch(raw, init);
+      const res = await mixFetch(raw, requestInit);
+      // A redirect inside the tunnel must not land on a host outside the allowlist.
+      if (res.url) {
+        let finalHost = null;
+        try {
+          finalHost = new URL(res.url).hostname.toLowerCase();
+        } catch {
+          finalHost = null;
+        }
+        if (finalHost && !allowed.has(finalHost)) {
+          throw new ClearnetBlockedError(`refusing response redirected to non-allowlisted host: ${finalHost}`);
+        }
+      }
       if (trace) console.log(`[nym-fetch] <- ${res.status} ${method} ${url.hostname}${url.pathname} ${Date.now() - at}ms`);
       return res;
     } catch (e) {
@@ -128,8 +157,10 @@ export function createNymFetch({ allowHosts, trace = false }) {
  *
  * Repeating a request is safe for JSON-RPC reads, receipt polls and the SDK's relayer calls.
  * A raw transaction broadcast is repeated with the identical signed bytes: if the first attempt
- * reached the node, the resubmission is answered "already known" or "nonce too low", which means
- * the transaction exists, so the original hash keccak256(rawTx) is returned as the result.
+ * reached the node, the resubmission is answered "already known" / "already imported", which
+ * means that exact transaction exists, so its hash keccak256(rawTx) is returned as the result.
+ * A bare "nonce too low" is NOT treated as success: it only proves the nonce was consumed,
+ * possibly by a different transaction.
  *
  * The caller's own signal (for example the SDK's 10 s key-check timeout) is never overridden:
  * once it aborts, the wrapper stops.
@@ -184,7 +215,7 @@ export function createResilientFetch(fetchFn, { attemptTimeoutMs = 40_000, attem
         } else if (rawTx) {
           // Inspect the JSON-RPC answer of a broadcast for a duplicate-transaction reply.
           const text = await res.text();
-          const duplicate = DUPLICATE_BROADCAST.test(text) || (attempt > 1 && /nonce too low/i.test(text));
+          const duplicate = DUPLICATE_BROADCAST.test(text);
           if (duplicate) {
             console.log(`[nym-fetch] ${label}: already on the node, returning ${txHash}`);
             return new Response(JSON.stringify({ jsonrpc: '2.0', id: rpcId, result: txHash }), {
@@ -212,35 +243,16 @@ export function createResilientFetch(fetchFn, { attemptTimeoutMs = 40_000, attem
 }
 
 /**
- * Bring the mixnet tunnel up and enter the app phase.
+ * Wrap a mixnet fetch function in the fail-closed guard used as `globalThis.fetch` in the app
+ * phase: `data:` URLs pass to the real fetch (SDK capability probe, no network), everything else
+ * goes through the resilient mixnet fetch, and any ClearnetBlockedError is recorded.
+ * Exported so the guard can be tested offline without a tunnel.
  *
- * @param {{
- *   allowHosts: string[],
- *   tunnelOpts?: import('@nymproject/mix-fetch').SetupMixTunnelOpts,
- *   quiet?: boolean,
- * }} opts
+ * @param {{ fetchFn: (input: any, init?: any) => Promise<Response>, realFetch?: typeof fetch, trace?: boolean }} opts
  */
-export async function enterMixnetApp({ allowHosts, tunnelOpts, quiet = false }) {
-  if (!allowHosts?.length) throw new Error('enterMixnetApp: allowHosts is required (explicit allowlist, fail-closed)');
-
-  // 1. Detector first: it must observe the tunnel's own setup connections.
-  const detector = startBypassDetector();
-
-  // 2. Tunnel up.
-  const t0 = Date.now();
-  await setupMixTunnel(tunnelOpts);
-  const setupSeconds = (Date.now() - t0) / 1000;
-  const state = await getTunnelState().catch(() => null);
-  if (state && state.state !== 'ready') throw new Error(`mixnet tunnel did not become ready (state=${state.state})`);
-
-  // 3. App phase: nothing direct from here on.
-  detector.enterAppPhase();
-
-  // 4. Fail-closed global fetch. NYM_TRACE=1 prints every request and reply line.
-  const nym = createNymFetch({ allowHosts, trace: process.env.NYM_TRACE === '1' });
+export function createGuardFetch({ fetchFn, realFetch = globalThis.fetch, trace = process.env.NYM_TRACE === '1' }) {
   // Every attempt is bounded at 40 s and retried up to 3 times; see createResilientFetch.
-  const resilient = createResilientFetch(nym.fetch);
-  const realFetch = globalThis.fetch;
+  const resilient = createResilientFetch(fetchFn);
   const blocked = [];
   const guardFetch = async (input, init) => {
     const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input?.url;
@@ -253,11 +265,56 @@ export async function enterMixnetApp({ allowHosts, tunnelOpts, quiet = false }) 
     } catch (e) {
       if (e instanceof ClearnetBlockedError) {
         blocked.push({ url: String(raw).slice(0, 120), message: e.message, at: Date.now() });
-        if (process.env.NYM_TRACE === '1') console.log(`[nym-fetch] BLOCKED ${String(raw).slice(0, 120)} (${e.message})`);
+        if (trace) console.log(`[nym-fetch] BLOCKED ${String(raw).slice(0, 120)} (${e.message})`);
       }
       throw e;
     }
   };
+  return { guardFetch, resilient, blocked };
+}
+
+/**
+ * Bring the mixnet tunnel up and enter the app phase.
+ *
+ * @param {{
+ *   allowHosts: string[],
+ *   tunnelOpts?: import('@nymproject/mix-fetch').SetupMixTunnelOpts,
+ *   quiet?: boolean,
+ * }} opts
+ */
+export async function enterMixnetApp({ allowHosts, tunnelOpts, quiet = false }) {
+  if (!allowHosts?.length) throw new Error('enterMixnetApp: allowHosts is required (explicit allowlist, fail-closed)');
+
+  // Allowlist the BSC RPC host configured in the environment as well, so callers only have to
+  // pass the static hosts (ALLOWED_HOSTS).
+  let envRpcHost = null;
+  try {
+    envRpcHost = process.env.BSC_TESTNET_RPC_URL ? new URL(process.env.BSC_TESTNET_RPC_URL).hostname : null;
+  } catch {
+    envRpcHost = null;
+  }
+  const hosts = [...new Set([...allowHosts, ...(envRpcHost ? [envRpcHost] : [])].map((h) => h.toLowerCase()))];
+
+  // 1. Detector first: it must observe the tunnel's own setup connections.
+  const detector = startBypassDetector();
+
+  // 2. Tunnel up.
+  const t0 = Date.now();
+  await setupMixTunnel(tunnelOpts);
+  const setupSeconds = (Date.now() - t0) / 1000;
+  const state = await getTunnelState().catch(() => null);
+  if (!state || state.state !== 'ready') {
+    detector.stop();
+    throw new Error(`mixnet tunnel did not become ready (state=${state?.state ?? 'unknown'})`);
+  }
+
+  // 3. App phase: nothing direct from here on.
+  detector.enterAppPhase();
+
+  // 4. Fail-closed global fetch. NYM_TRACE=1 prints every request and reply line.
+  const nym = createNymFetch({ allowHosts: hosts, trace: process.env.NYM_TRACE === '1' });
+  const realFetch = globalThis.fetch;
+  const { guardFetch, resilient, blocked } = createGuardFetch({ fetchFn: nym.fetch, realFetch });
   globalThis.fetch = guardFetch;
 
   // Stable marker: scripts/nym/supervise.mjs retries a fresh process only when this never prints.
@@ -268,10 +325,11 @@ export async function enterMixnetApp({ allowHosts, tunnelOpts, quiet = false }) 
 
   return {
     detector,
-    fetch: nym.fetch,
+    fetch: guardFetch,
     calls: nym.calls,
     blocked,
     setupSeconds,
+    allowedHosts: hosts,
     /** A viem HTTP transport that can only speak through the mixnet (bounded attempts, retries). */
     transport(url, { timeout = 150_000, retryCount = 0 } = {}) {
       return http(url, { fetchFn: resilient, timeout, retryCount });
@@ -284,8 +342,12 @@ export async function enterMixnetApp({ allowHosts, tunnelOpts, quiet = false }) 
       } catch {
         // tunnel already gone
       }
-      if (assert) detector.assertClean();
-      return detector.summary();
+      try {
+        if (assert) detector.assertClean();
+        return detector.summary();
+      } finally {
+        detector.stop();
+      }
     },
   };
 }

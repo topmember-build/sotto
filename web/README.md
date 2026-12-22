@@ -10,6 +10,8 @@ custodian. Every screen reads `SottoRFQ` directly.
 | `/seller` | Seller console: funded RFQs grouped by open / deadline reached / settled |
 | `/observer` | Public ledger, no wallet needed |
 | `/rfq/[id]` | Full record: sealed bids, escrow, live ACL truth table, decrypt-your-own, every role-aware action (bid, close, reveal, reclaim, attest) |
+| `/api/rpc` | Read-only BSC testnet JSON-RPC passthrough (method allowlist, 32 KiB body cap, best-effort rate limit) |
+| `/api/sepolia` | Read-only Sepolia JSON-RPC passthrough for the FHE SDK's KMSGeneration key check |
 
 ## Design
 
@@ -33,13 +35,14 @@ Requires Node 22+ and an EIP-1193 wallet (MetaMask etc.) switched to BSC testnet
 
 | Variable | Default | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_RPC_URL` | `https://bsc-testnet-rpc.publicnode.com` | Upstream RPC. Browser reads go through `/api/rpc` (same-origin passthrough with retries); the server route prefers `RPC_URL` if set |
+| `NEXT_PUBLIC_RPC_URL` | `https://bsc-testnet-rpc.publicnode.com` | Upstream RPC. Browser reads go through `/api/rpc` (same-origin read-only passthrough with retries); the server route prefers `RPC_URL` if set |
 | `RPC_URL` | none | Optional server-only upstream override (e.g. a keyed RPC) used by `/api/rpc` |
-| `NEXT_PUBLIC_SOTTO_RFQ` | `0x11168c4ba99335c0759b386f334cd4cbf471b48f` | SottoRFQ(cUSDCMock) on BSC testnet |
-| `NEXT_PUBLIC_SOTTO_ESCROW` | `0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730` | Escrow created by that SottoRFQ |
+| `SEPOLIA_RPC_URL` | `https://sepolia.drpc.org` | Server-only upstream for `/api/sepolia`, which carries the FHE SDK's KMSGeneration key check |
+| `NEXT_PUBLIC_SOTTO_RFQ` | `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` | SottoRFQ(cUSDCMock) on BSC testnet |
+| `NEXT_PUBLIC_SOTTO_ESCROW` | `0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE` | Escrow created by that SottoRFQ |
 
-Headless deployments (Vercel etc.): the app is static pages + one dynamic route (`/rfq/[id]`) + one route handler
-(`/api/rpc`). No other server state.
+Headless deployments (Vercel etc.): the app is static pages + one dynamic route (`/rfq/[id]`) + two read-only
+route handlers (`/api/rpc`, `/api/sepolia`). No other server state.
 
 ## How it talks to FHEVM
 

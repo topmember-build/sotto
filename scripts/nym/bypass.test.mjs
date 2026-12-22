@@ -1,41 +1,52 @@
-// Offline tests for Sotto's clearnet-bypass defences (no mixnet tunnel needed).
+// Offline tests for Sotto's clearnet-bypass defences (no mixnet tunnel, no external network).
 //   node --test scripts/nym/bypass.test.mjs
 //
-// 1. The diagnostics-channel detector fires on a KNOWN FAULT: a direct fetch to the RPC host
-//    during the app phase is recorded and assertClean() throws BypassDetectedError.
+// 1. The diagnostics-channel detector fires on a KNOWN FAULT: a direct TCP connection to a
+//    loopback server during the app phase is recorded and assertClean() throws BypassDetectedError.
 // 2. The Nym fetch guard refuses non-allowlisted hosts and plain HTTP without touching the network.
-// 3. The global-fetch guard installed in the app phase fails closed for anything not allowlisted.
+// 3. The app-phase global fetch guard (createGuardFetch) fails closed for anything not allowlisted,
+//    records the refused URL, and passes data: probes straight to the real fetch.
 
 import assert from 'node:assert/strict';
+import net from 'node:net';
 import test from 'node:test';
 
 import { BypassDetectedError, startBypassDetector } from './bypass-detector.mjs';
-import { ClearnetBlockedError, createNymFetch } from './transport.mjs';
+import { ClearnetBlockedError, createGuardFetch, createNymFetch } from './transport.mjs';
 
-const RPC = 'https://bsc-testnet-rpc.publicnode.com';
+const ALLOW = ['bsc-testnet-rpc.publicnode.com'];
 
-test('detector catches a deliberate direct RPC connection during the app phase (known fault)', async () => {
+test('detector catches a deliberate direct connection during the app phase (known fault)', async () => {
+  // A local loopback server stands in for a clearnet RPC host: any direct TCP connection counts.
+  const sockets = new Set();
+  const server = net.createServer((socket) => {
+    sockets.add(socket);
+    socket.on('close', () => sockets.delete(socket));
+    socket.end('HTTP/1.1 200 OK\r\ncontent-length: 2\r\nconnection: close\r\n\r\nok');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+
   const detector = startBypassDetector();
   detector.enterAppPhase();
+  try {
+    // A request a leaky build might make: straight to an RPC host, bypassing the tunnel.
+    const res = await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(5_000) });
+    assert.equal(res.status, 200);
+    await res.text();
+    await new Promise((r) => setTimeout(r, 200));
 
-  // A request a leaky build might make: straight to the RPC host, bypassing the tunnel.
-  const res = await fetch(RPC, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_chainId', params: [] }),
-    signal: AbortSignal.timeout(15_000),
-  });
-  assert.equal(res.status, 200);
-  await res.text();
-  await new Promise((r) => setTimeout(r, 200));
-
-  assert.ok(detector.bypasses.length >= 1, 'detector should have recorded at least one bypass');
-  assert.match(detector.appHosts.join(','), /\d+\.\d+\.\d+\.\d+/, 'bypass should name the remote endpoint');
-  assert.throws(
-    () => detector.assertClean(),
-    (err) => err instanceof BypassDetectedError && /CLEARNET BYPASS during app phase/.test(err.message),
-  );
-  detector.stop();
+    assert.ok(detector.bypasses.length >= 1, 'detector should have recorded at least one bypass');
+    assert.match(detector.appHosts.join(','), /127\.0\.0\.1/, 'bypass should name the remote endpoint');
+    assert.throws(
+      () => detector.assertClean(),
+      (err) => err instanceof BypassDetectedError && /CLEARNET BYPASS during app phase/.test(err.message),
+    );
+  } finally {
+    detector.stop();
+    for (const socket of sockets) socket.destroy();
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 test('detector stays quiet when the app phase makes no direct connections', async () => {
@@ -55,7 +66,7 @@ test('detector refuses to pass if it was never armed for the app phase', () => {
 });
 
 test('Nym fetch guard refuses non-allowlisted hosts and plain HTTP before any network I/O', async () => {
-  const nym = createNymFetch({ allowHosts: ['bsc-testnet-rpc.publicnode.com'] });
+  const nym = createNymFetch({ allowHosts: ALLOW });
 
   await assert.rejects(
     () => nym.fetch('https://relayer.testnet.zama.org/v2/keyurl'),
@@ -72,27 +83,25 @@ test('Nym fetch guard refuses non-allowlisted hosts and plain HTTP before any ne
   assert.equal(nym.calls.length, 0, 'refused requests must never reach the tunnel');
 });
 
-test('a non-allowlisted host is recorded as blocked by the app-phase global fetch guard', async () => {
-  const { enterMixnetApp } = await import('./transport.mjs');
-  // This test only exercises the guard wrapper, so no tunnel is needed: a rejected allowlist entry
-  // still fails closed at the fetch layer.
-  const guard = (allowHosts) => {
-    const nym = createNymFetch({ allowHosts });
-    return async (input, init) => {
-      try {
-        return await nym.fetch(input, init);
-      } catch (e) {
-        if (e instanceof ClearnetBlockedError) throw e;
-        throw e;
-      }
-    };
+test('the app-phase global fetch guard fails closed and records the refused URL', async () => {
+  const nym = createNymFetch({ allowHosts: ALLOW });
+  let realFetchCalls = 0;
+  const realFetch = async () => {
+    realFetchCalls += 1;
+    return new Response('probe-ok', { status: 200 });
   };
-  const realFetch = globalThis.fetch;
-  const f = guard(['bsc-testnet-rpc.publicnode.com']);
-  try {
-    await assert.rejects(() => f('https://example.com/'), ClearnetBlockedError);
-  } finally {
-    globalThis.fetch = realFetch;
-  }
-  assert.equal(typeof enterMixnetApp, 'function');
+  const { guardFetch, blocked } = createGuardFetch({ fetchFn: nym.fetch, realFetch, trace: false });
+
+  // A non-allowlisted host throws before any I/O and is recorded as blocked.
+  await assert.rejects(() => guardFetch('https://example.com/'), ClearnetBlockedError);
+  assert.equal(blocked.length, 1);
+  assert.match(blocked[0].url, /example\.com/);
+  assert.match(blocked[0].message, /not an allowlisted host/);
+  assert.equal(nym.calls.length, 0, 'the refused host never reached the tunnel fetch');
+
+  // A data: URL is the SDK's capability probe: passed to the real fetch, not recorded.
+  const probe = await guardFetch('data:application/octet-stream;base64,AAAA');
+  assert.equal(await probe.text(), 'probe-ok');
+  assert.equal(realFetchCalls, 1);
+  assert.equal(blocked.length, 1);
 });

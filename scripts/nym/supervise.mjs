@@ -57,6 +57,7 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
     const child = spawn(process.execPath, cmd, { stdio: ['ignore', 'pipe', 'pipe'], env: process.env });
     let ready = false;
     let settled = false;
+    let outBuffer = '';
     const setupTimer = setTimeout(() => {
       if (ready || settled) return;
       console.log(`[supervise ${stamp()}] tunnel not ready after ${setupTimeoutMs / 1000}s; killing attempt ${attempt}`);
@@ -69,7 +70,10 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
       resolve({ code, signal, ready });
     };
     const scan = (text) => {
-      if (!ready && READY.test(text)) {
+      if (ready) return;
+      // The marker can be split across two stdout chunks; scan the tail of the accumulated text.
+      outBuffer = (outBuffer + text).slice(-4096);
+      if (READY.test(outBuffer)) {
         ready = true;
         clearTimeout(setupTimer);
       }

@@ -8,8 +8,8 @@ export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL ?? 'https://bsc-testnet-r
 export const EXPLORER = 'https://testnet.bscscan.com';
 
 /** SottoRFQ(cUSDCMock), deployed 2026-12-20 on BSC testnet (see sotto-spike/STATUS.md). */
-export const SOTTO_RFQ = (process.env.NEXT_PUBLIC_SOTTO_RFQ ?? '0x11168c4ba99335c0759b386f334cd4cbf471b48f') as `0x${string}`;
-export const SOTTO_ESCROW = (process.env.NEXT_PUBLIC_SOTTO_ESCROW ?? '0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730') as `0x${string}`;
+export const SOTTO_RFQ = (process.env.NEXT_PUBLIC_SOTTO_RFQ ?? '0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3') as `0x${string}`;
+export const SOTTO_ESCROW = (process.env.NEXT_PUBLIC_SOTTO_ESCROW ?? '0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE') as `0x${string}`;
 
 /** BSC testnet settlement assets (verified on-chain in Phase 0). */
 export const USDCMOCK = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC' as const;
@@ -25,6 +25,11 @@ export const MAX_UINT48 = (1n << 48n) - 1n;
 export const MAX_BIDS = 6;
 export const NO_WINNER = 255;
 export const TOKEN_DECIMALS = 6;
+
+/** Input bounds enforced by SottoRFQ (encrypted range checks keep the score inside euint64). */
+export const MAX_WEIGHT = 10_000n;
+export const MAX_PRICE = 1_000_000_000_000_000n; // 1e15 units = 1B tokens at 6 decimals
+export const MAX_DAYS = 36_500n;
 
 /** Minimal ERC-20 surface of USDCMock (open test faucet). */
 export const ERC20_ABI = [

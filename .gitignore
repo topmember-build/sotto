@@ -30,5 +30,6 @@ yarn.lock
 .sotto-address
 .cache
 
-# recorded Nym evidence logs are part of the submission record
+# recorded evidence logs are part of the submission record
 !evidence/nym/*.log
+!evidence/live/*.log

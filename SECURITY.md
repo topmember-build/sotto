@@ -8,7 +8,7 @@ is not deployed to mainnet. Do not put real funds through it.
 ## Reporting
 
 Open a private security advisory on the repository (GitHub "Report a vulnerability") or contact
-the team at the address listed on the project profile. Please do not open a public issue for an
+the maintainer (@topmember-build) through GitHub. Please do not open a public issue for an
 exploitable bug before it is fixed.
 
 ## Scope
@@ -18,7 +18,8 @@ In scope:
 - `contracts/SottoRFQ.sol`
 - `contracts/SottoEscrow.sol`
 - `scripts/nym/` (transport, bypass detector, key fetch, run scripts)
-- `web/` (Next.js app: `/api/rpc` passthrough and client-side transaction construction)
+- `web/` (Next.js app: `/api/rpc` and `/api/sepolia` read-only passthroughs and client-side
+  transaction construction)
 - Deployed testnet contracts at the addresses below
 
 Out of scope:
@@ -34,8 +35,8 @@ Out of scope:
 
 | Contract | Address |
 |---|---|
-| `SottoRFQ(cUSDCMock)` | `0x11168c4ba99335c0759b386f334cd4cbf471b48f` |
-| `SottoEscrow` | `0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730` |
+| `SottoRFQ(cUSDCMock)` | `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` |
+| `SottoEscrow` | `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` |
 | cUSDCMock (settlement asset) | `0xbD875FBC6048461f703691793049Da082CeF9e78` |
 | USDCMock (faucet token) | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` |
 
@@ -50,7 +51,8 @@ Out of scope:
    `escrow.settle` in the same transaction. Either the winner is paid and the buyer gets encrypted
    change, or nobody is.
 5. **The escrow is not underflowable.** The winner is always budget-gated (`price <= budget`), so
-   `amount - winningPrice` is non-negative.
+   `amount - winningPrice` is non-negative. The budget gate is combined with encrypted range
+   checks on price, delivery days and weights, so the score cannot wrap `euint64`.
 6. **Only the RFQ touches escrow funds.** Every escrow mutator is `onlyRfq`; deposit state moves
    only forward (`None -> Pending -> Funded/Unfunded -> Settled`).
 7. **Zero-bid funds are recoverable.** `reclaimEmpty` returns the full budget to the buyer after
@@ -58,20 +60,28 @@ Out of scope:
 8. **The owner has no special power.** No ACL entry, no privileged mutator, no upgrade path.
 9. **Bids: one per address, at most six, never the buyer, never after the deadline.**
 10. **Privacy by default.** Only `fundingOk` and `winnerIdx` are made publicly decryptable.
+11. **No free zero inputs.** Zero handles and empty input proofs revert (`BadHandles`); a bid
+    must satisfy `1 <= price <= 1e15` and `1 <= deliveryDays <= 36,500` under encryption to be
+    eligible, and weights must be `<= 10,000`.
+12. **Ineligible inputs cannot win.** A bid that fails the range check, or any bid in an RFQ with
+    out-of-range weights, can never become the winner; the auction resolves to `NO_WINNER` and the
+    buyer is refunded in full.
 
 Each invariant has a test in `test/SottoRFQ.ts` or `test/SottoEscrow.ts`; the live runs repeat the
 critical ones against the real relayer and KMS. See [PROOF.md](PROOF.md).
 
 ## Design controls
 
-- **Reentrancy.** Escrow state is written before token calls (`Settled`), and the token is a fixed
-  immutable address (cUSDCMock), not arbitrary calldata.
+- **Reentrancy.** Escrow state is written before token calls: `Pending` before the deposit
+  transfer, `Settled` before settlement and refund transfers. The token is a fixed immutable
+  address (cUSDCMock), not arbitrary calldata.
 - **Access control.** `onlyRfq` on the escrow; `msg.sender == buyer` for `reclaimEmpty`; ownership
   checks inside the RFQ; ACL grants only to the addresses listed in [PRIVACY.md](PRIVACY.md).
-- **Arithmetic.** `euint64` values with a hard budget gate; `uint8` indexes with a bound check;
-  Solidity 0.8 checked arithmetic for plaintext counters.
+- **Arithmetic.** Encrypted inputs are bounded so `wPrice * price + wSpeed * days` stays below
+  `2^64 - 1` (worst case `1.0000000365e19`); the budget gate is a hard eligibility gate; `uint8`
+  indexes have a bound check; Solidity 0.8 checked arithmetic covers plaintext counters.
 - **Bounded loops.** `MAX_BIDS = 6` caps the `close()` loop so gas and HCU fit the FHEVM limits
-  (measured 10,704,256 HCU for 6 bids against a 20,000,000 limit).
+  (measured 11,004,256 HCU for 6 bids against a 20,000,000 limit).
 - **No trusted frontend.** Input proofs and KMS proofs are verified on chain; the web app holds no
   keys and has no server state.
 - **Fail-closed network guard.** The mixnet client's fetch wrapper throws on non-allowlisted hosts

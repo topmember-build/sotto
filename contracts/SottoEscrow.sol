@@ -84,6 +84,12 @@ contract SottoEscrow is ZamaMultiChainConfig {
         Deposit storage d = _deposits[rfqId];
         if (d.state != DepositState.None) revert DepositExists();
 
+        // Effects before the external token call: a re-entrant deposit for the same RFQ
+        // would see Pending and revert, and a revert of the call rolls this state back.
+        d.buyer = buyer;
+        d.amount = amount;
+        d.state = DepositState.Pending;
+
         // The token computes on `amount` while moving it. Lend it transient ACL.
         FHE.allowTransient(amount, address(token));
         euint64 transferred = token.confidentialTransferFrom(buyer, address(this), amount);
@@ -92,11 +98,7 @@ contract SottoEscrow is ZamaMultiChainConfig {
         ebool ok = FHE.eq(transferred, amount);
         FHE.allowThis(ok);
         FHE.makePubliclyDecryptable(ok);
-
-        d.buyer = buyer;
-        d.amount = amount;
         d.fundingOk = ok;
-        d.state = DepositState.Pending;
 
         emit Deposited(rfqId, buyer);
     }

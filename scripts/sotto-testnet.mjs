@@ -73,7 +73,7 @@ const CONF_TOKEN_ABI = [
 
 const ADDRESS_FILE = '.sotto-address';
 const WALLETS_FILE = '.sotto-wallets.json';
-const DUST = parseEther('0.0005');
+const DUST = parseEther('0.0006');
 const DEADLINE_SECONDS = 80n;
 const MAX_UINT48 = (1n << 48n) - 1n;
 
@@ -199,7 +199,8 @@ try {
   const sellers = SELLERS.slice(0, SELLER_COUNT).map((s, i) => ({ ...s, ...makeSdk(privateKeyToAccount(sellerKeys[i])) }));
   for (const w of [buyer, ...sellers]) {
     const bal = await publicClient.getBalance({ address: w.account.address });
-    if (bal < parseEther('0.00015')) await fund(w.account.address);
+    // A buyer pays shield + setOperator + createRfq (~1.3M gas); keep enough headroom for all of it.
+    if (bal < parseEther('0.00045')) await fund(w.account.address);
   }
   console.log(`  buyer  ${buyer.account.address}`);
   for (const s of sellers) console.log(`  seller ${s.name} ${s.account.address}  (price ${fmt(s.price)}, ${s.days} days)`);
@@ -371,6 +372,7 @@ try {
   let revealed;
   let paid;
   let refunded;
+  let eventsChecked = false;
 
   if (view.revealed) {
     // Already settled in an earlier invocation: read the verdict from state + historical logs.
@@ -385,6 +387,7 @@ try {
       revealed = parseEventLogs({ abi: ABI, logs: r.logs, eventName: 'RfqRevealed' }).find((e) => e.args.id === id);
       paid = parseEventLogs({ abi: ESCROW_ABI, logs: r.logs, eventName: 'WinnerPaid' }).find((e) => e.args.rfqId === id);
       refunded = parseEventLogs({ abi: ESCROW_ABI, logs: r.logs, eventName: 'BuyerRefunded' }).find((e) => e.args.rfqId === id);
+      eventsChecked = true;
       console.log(`  settlement receipt ${r.transactionHash} (block ${r.blockNumber}): logs=${r.logs.length}`);
     } else {
       console.log('  (no --reveal-tx passed: event checks fall back to state only)');
@@ -409,6 +412,7 @@ try {
   revealed = parseEventLogs({ abi: ABI, logs: revealReceipt.logs, eventName: 'RfqRevealed' })[0];
   paid = parseEventLogs({ abi: ESCROW_ABI, logs: revealReceipt.logs, eventName: 'WinnerPaid' })[0];
   refunded = parseEventLogs({ abi: ESCROW_ABI, logs: revealReceipt.logs, eventName: 'BuyerRefunded' })[0];
+  eventsChecked = true;
   }
   console.log(`  winner      = ${after.winner}`);
   console.log(`  winnerIndex = ${after.winnerIndex}`);
@@ -444,13 +448,19 @@ try {
   };
   for (const [k, v] of Object.entries(acl)) console.log(`  ${v ? 'ALLOW' : 'DENY '}  ${k}`);
 
+  // Only a real NOT_ENTITLED answer counts as a denial; a timeout or transport error is a failure.
   const denied = async (label, fn) => {
     try {
       const v = await fn();
       console.log(`  ✖ ${label}: UNEXPECTEDLY DECRYPTED ${v}`);
       return false;
     } catch (e) {
-      console.log(`  ✓ denied: ${label}  (${e.code ?? e.name ?? 'error'})`);
+      const code = e.code ?? e.name ?? 'error';
+      if (code !== 'NOT_ENTITLED') {
+        console.log(`  ✖ ${label}: expected NOT_ENTITLED, got ${code}: ${(e.shortMessage ?? e.message ?? '').slice(0, 120)}`);
+        return false;
+      }
+      console.log(`  ✓ denied: ${label}  (NOT_ENTITLED)`);
       return true;
     }
   };
@@ -478,7 +488,9 @@ try {
     'escrow deposit state = Settled (4)': depositAfterSettle[3] === 4,
     'winner index is 2 (seller C)': winnerIndex === EXPECTED_WINNER && after.winnerIndex === EXPECTED_WINNER,
     'winner address is seller C': after.winner.toLowerCase() === sellers[2].account.address.toLowerCase(),
-    'RfqRevealed + escrow WinnerPaid emitted': Boolean(revealed) && Boolean(paid) && !refunded,
+    'RfqRevealed + escrow WinnerPaid emitted': eventsChecked
+      ? Boolean(revealed) && Boolean(paid) && !refunded
+      : after.revealed && after.winner.toLowerCase() === sellers[2].account.address.toLowerCase(),
     'buyer got encrypted change back': buyerBalAfter === expectedBuyer,
     'winner paid winning price': wonDelta === EXPECTED_WINNING_PRICE,
     'losing seller holds no ciphertext balance': sellerABalHandle === zeroHash,

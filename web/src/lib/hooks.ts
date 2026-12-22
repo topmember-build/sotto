@@ -66,6 +66,13 @@ export function useRfqDetail(id: number | undefined, pollMs = 5000) {
 
   const refresh = useCallback(() => setTick((t) => t + 1), []);
 
+  // Never show the previous RFQ's snapshot under a new id.
+  useEffect(() => {
+    setData(undefined);
+    setError(undefined);
+    setLoading(true);
+  }, [id]);
+
   useEffect(() => {
     if (id === undefined || Number.isNaN(id)) return;
     let cancelled = false;
@@ -81,10 +88,8 @@ export function useRfqDetail(id: number | undefined, pollMs = 5000) {
           setError(undefined);
         }
       } catch (e) {
-        if (!cancelled) {
-          setData(undefined);
-          setError(errorMessage(e));
-        }
+        // Keep the last good snapshot on a transient RPC hiccup; the page shows the error as a banner.
+        if (!cancelled) setError(errorMessage(e));
       } finally {
         if (!cancelled) setLoading(false);
       }

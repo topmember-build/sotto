@@ -11,7 +11,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet } from 'viem/chains';
 
 import { asSdkKey, DEFAULT_KEY_CACHE, getFheKeyOverMixnet } from './fhe-key.mjs';
-import { enterMixnetApp } from './transport.mjs';
+import { ALLOWED_HOSTS, enterMixnetApp, withMixnetChain } from './transport.mjs';
 
 if (true) {
   for (const line of readFileSync('.env', 'utf8').split(/\r?\n/)) {
@@ -20,7 +20,7 @@ if (true) {
   }
 }
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com';
-const SOTTO_RFQ = '0x11168c4ba99335c0759b386f334cd4cbf471b48f';
+const SOTTO_RFQ = '0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3';
 const PK = process.env.BSC_TESTNET_PRIVATE_KEY;
 const wallets = JSON.parse(readFileSync('.sotto-wallets.json', 'utf8'));
 const owner = privateKeyToAccount(PK);
@@ -44,14 +44,14 @@ function dump(label, e) {
 }
 
 const app = await enterMixnetApp({
-  allowHosts: ['bsc-testnet-rpc.publicnode.com', 'relayer.testnet.zama.org', 'zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com'],
+  allowHosts: [...new Set([...ALLOWED_HOSTS, new URL(RPC).hostname])],
 });
-const key = await getFheKeyOverMixnet({ mixFetch, cachePrefix: DEFAULT_KEY_CACHE, log: (s) => console.log(s) });
+const key = await getFheKeyOverMixnet({ mixFetch: app.fetch, cachePrefix: DEFAULT_KEY_CACHE, log: (s) => console.log(s) });
 
 const transport = app.transport(RPC);
 const publicClient = createPublicClient({ chain: bscTestnet, transport });
 const walletClient = createWalletClient({ account: seller, chain: bscTestnet, transport });
-const chain = { ...bscFhe, network: RPC };
+const chain = withMixnetChain(bscFhe, RPC);
 console.log('chain.fhevm', JSON.stringify(chain.fhevm ?? null));
 console.log('chain.id', chain.id, 'network', chain.network);
 const sdk = new ZamaSDK(createConfig({ chains: [chain], publicClient, walletClient, relayers: { [chain.id]: node({ fheEncryptionKey: asSdkKey(key) }) } }));
@@ -95,4 +95,4 @@ for (const c of app.calls.slice(-25)) console.log('  call', c.method, c.host, c.
 console.log('blocked:', JSON.stringify(app.blocked));
 const summary = await app.close({ assert: false });
 console.log('detector', JSON.stringify(summary));
-process.exit(0);
+process.exit(summary.bypasses === 0 ? 0 : 1);

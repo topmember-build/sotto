@@ -24,7 +24,7 @@ if (existsSync('.env')) {
   }
 }
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com';
-const SOTTO_RFQ = '0x11168c4ba99335c0759b386f334cd4cbf471b48f';
+const SOTTO_RFQ = '0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3';
 const RFQ_ID = 3n;
 const ABI = JSON.parse(readFileSync('artifacts/contracts/SottoRFQ.sol/SottoRFQ.json', 'utf8')).abi;
 const wallets = JSON.parse(readFileSync('.sotto-wallets.json', 'utf8'));
@@ -81,4 +81,4 @@ for (const [label, w] of [
 
 const summary = await app.close({ assert: false });
 log(`detector: bypasses=${summary.bypasses} appSockets=${summary.appSockets}; blocked total=${app.blocked.length}; mixnet calls=${app.calls.length}`);
-process.exit(0);
+process.exit(summary.bypasses === 0 ? 0 : 1);

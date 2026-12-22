@@ -29,6 +29,18 @@ contract SottoRFQ is ZamaMultiChainConfig {
     uint8 public constant MAX_BIDS = 6;
     uint8 public constant NO_WINNER = type(uint8).max;
 
+    /// @notice Input bounds that keep the encrypted score inside euint64.
+    ///         Worst case: MAX_WEIGHT * MAX_PRICE + MAX_WEIGHT * MAX_DAYS
+    ///         = 10,000 * 1e15 + 10,000 * 36,500 = 1.0000000365e19 < type(uint64).max,
+    ///         so neither product nor the sum can wrap. Weights are in [0, MAX_WEIGHT];
+    ///         price is in [1, MAX_PRICE] (6-decimal units); deliveryDays is in [1, MAX_DAYS].
+    ///         Out-of-range inputs are accepted by the transaction but can never win:
+    ///         `close()` gates every bid on these encrypted checks, so an invalid RFQ or
+    ///         bid resolves to NO_WINNER and the buyer is refunded in full.
+    uint64 public constant MAX_WEIGHT = 10_000;
+    uint64 public constant MAX_PRICE = 1_000_000_000_000_000; // 1e15 units = 1B tokens at 6 decimals
+    uint64 public constant MAX_DAYS = 36_500; // 100 years
+
     /// @notice Lifecycle of the encrypted proof-of-funds that gates bidding.
     enum Funding {
         Pending,
@@ -40,6 +52,7 @@ contract SottoRFQ is ZamaMultiChainConfig {
         address seller;
         euint64 price;
         euint64 deliveryDays;
+        ebool eligible; // encrypted range check computed at submit time
     }
 
     struct Rfq {
@@ -49,6 +62,7 @@ contract SottoRFQ is ZamaMultiChainConfig {
         euint64 wSpeed;
         euint64 bestScore;
         euint8 winnerIdx;
+        ebool paramsOk; // encrypted weight range check computed at creation
         uint64 deadline;
         uint8 bidCount;
         Funding funding;
@@ -140,6 +154,14 @@ contract SottoRFQ is ZamaMultiChainConfig {
         uint64 deadline
     ) external returns (uint256 id) {
         if (deadline <= block.timestamp) revert DeadlinePassed();
+        // A real FHEVM input always has a non-zero handle and a non-empty input proof.
+        // Without this check `FHE.fromExternal(0, "")` would accept a free plaintext zero.
+        if (
+            externalEuint64.unwrap(encBudget) == bytes32(0) ||
+            externalEuint64.unwrap(encWPrice) == bytes32(0) ||
+            externalEuint64.unwrap(encWSpeed) == bytes32(0) ||
+            inputProof.length == 0
+        ) revert BadHandles();
 
         euint64 budget = FHE.fromExternal(encBudget, inputProof);
         euint64 wPrice = FHE.fromExternal(encWPrice, inputProof);
@@ -154,12 +176,18 @@ contract SottoRFQ is ZamaMultiChainConfig {
         // The escrow holds the budget ciphertext and moves it at settlement.
         FHE.allow(budget, address(escrow));
 
+        // Encrypted bound on the weights: keeps wPrice * price + wSpeed * days inside euint64.
+        euint64 maxWeight = FHE.asEuint64(MAX_WEIGHT);
+        ebool paramsOk = FHE.and(FHE.le(wPrice, maxWeight), FHE.le(wSpeed, maxWeight));
+        FHE.allowThis(paramsOk);
+
         id = rfqCount++;
         Rfq storage r = _rfqs[id];
         r.buyer = msg.sender;
         r.budget = budget;
         r.wPrice = wPrice;
         r.wSpeed = wSpeed;
+        r.paramsOk = paramsOk;
         r.deadline = deadline;
         r.funding = Funding.Pending;
 
@@ -233,6 +261,12 @@ contract SottoRFQ is ZamaMultiChainConfig {
             if (bids[i].seller == msg.sender) revert AlreadyBid();
         }
 
+        if (
+            externalEuint64.unwrap(encPrice) == bytes32(0) ||
+            externalEuint64.unwrap(encDeliveryDays) == bytes32(0) ||
+            inputProof.length == 0
+        ) revert BadHandles();
+
         euint64 price = FHE.fromExternal(encPrice, inputProof);
         euint64 deliveryDays = FHE.fromExternal(encDeliveryDays, inputProof);
 
@@ -241,11 +275,27 @@ contract SottoRFQ is ZamaMultiChainConfig {
         FHE.allow(price, msg.sender); // a seller can always read their own bid
         FHE.allow(deliveryDays, msg.sender);
 
-        bids.push(Bid({seller: msg.sender, price: price, deliveryDays: deliveryDays}));
+        // Encrypted range check: 1 <= price <= MAX_PRICE and 1 <= deliveryDays <= MAX_DAYS.
+        // A zero or absurd bid is stored but can never win, and an out-of-range value
+        // can never make the score wrap.
+        ebool eligible = _bidEligible(price, deliveryDays);
+
+        bids.push(Bid({seller: msg.sender, price: price, deliveryDays: deliveryDays, eligible: eligible}));
         uint8 idx = r.bidCount;
         r.bidCount = idx + 1;
 
         emit BidSubmitted(id, idx, msg.sender);
+    }
+
+    /// @dev Encrypted eligibility predicate for a bid: 1 <= price <= MAX_PRICE and
+    ///      1 <= deliveryDays <= MAX_DAYS. Kept in a helper to stay inside the stack limit.
+    function _bidEligible(euint64 price, euint64 deliveryDays) private returns (ebool) {
+        euint64 one = FHE.asEuint64(1);
+        ebool priceOk = FHE.and(FHE.ge(price, one), FHE.le(price, FHE.asEuint64(MAX_PRICE)));
+        ebool daysOk = FHE.and(FHE.ge(deliveryDays, one), FHE.le(deliveryDays, FHE.asEuint64(MAX_DAYS)));
+        ebool eligible = FHE.and(priceOk, daysOk);
+        FHE.allowThis(eligible);
+        return eligible;
     }
 
     // ─────────────────────────────────────────────────────────────────────
@@ -269,17 +319,20 @@ contract SottoRFQ is ZamaMultiChainConfig {
         FHE.allowThis(winnerIdx);
 
         Bid[] storage bids = _bids[id];
+        ebool paramsOk = r.paramsOk;
         for (uint256 i = 0; i < bids.length; ++i) {
             Bid storage b = bids[i];
 
-            // score = wPrice * price + wSpeed * days   (all encrypted)
+            // score = wPrice * price + wSpeed * days   (all encrypted; ranges keep it in euint64)
             euint64 weightedPrice = FHE.mul(r.wPrice, b.price);
             euint64 weightedDays = FHE.mul(r.wSpeed, b.deliveryDays);
             euint64 score = FHE.add(weightedPrice, weightedDays);
 
-            // budget is a hard eligibility gate, evaluated on ciphertext
+            // Eligibility, evaluated on ciphertexts: valid weights, valid bid ranges,
+            // and price <= budget. Ineligible bids can never become the winner.
             ebool withinBudget = FHE.le(b.price, r.budget);
-            ebool better = FHE.and(withinBudget, FHE.lt(score, bestScore));
+            ebool eligible = FHE.and(FHE.and(paramsOk, b.eligible), withinBudget);
+            ebool better = FHE.and(eligible, FHE.lt(score, bestScore));
 
             bestScore = FHE.select(better, score, bestScore);
             winnerIdx = FHE.select(better, FHE.asEuint8(uint8(i)), winnerIdx);
@@ -315,9 +368,9 @@ contract SottoRFQ is ZamaMultiChainConfig {
         FHE.checkSignatures(handles, cleartexts, decryptionProof);
 
         uint8 idx = abi.decode(cleartexts, (uint8));
-        r.revealed = true;
 
         if (idx == NO_WINNER) {
+            r.revealed = true;
             r.winner = address(0);
             escrow.refund(id);
             emit RfqRevealed(id, address(0), NO_WINNER);
@@ -325,6 +378,7 @@ contract SottoRFQ is ZamaMultiChainConfig {
         }
         if (idx >= r.bidCount) revert UnknownWinnerIndex();
 
+        r.revealed = true;
         Bid storage winning = _bids[id][idx];
         r.winnerIndex = idx;
         r.winner = winning.seller;

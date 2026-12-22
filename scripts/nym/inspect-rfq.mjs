@@ -14,8 +14,8 @@ if (existsSync('.env')) {
   }
 }
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com';
-const SOTTO_RFQ = '0x11168c4ba99335c0759b386f334cd4cbf471b48f';
-const ESCROW = '0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730';
+const SOTTO_RFQ = '0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3';
+const ESCROW = '0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE';
 const ABI = JSON.parse(readFileSync('artifacts/contracts/SottoRFQ.sol/SottoRFQ.json', 'utf8')).abi;
 const ESCROW_ABI = JSON.parse(readFileSync('artifacts/contracts/SottoEscrow.sol/SottoEscrow.json', 'utf8')).abi;
 

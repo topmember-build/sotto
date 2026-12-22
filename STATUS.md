@@ -1,8 +1,32 @@
-# Sotto: status (Phases 0 to 3)
+# Sotto: status (Phases 0 to 3, hardened)
 
-_Last updated: 2026-12-21 (Phase 3 Nym mixnet transport built and proven; GATE D passed over the mixnet)_
+_Last updated: 2026-12-22 (swarm audit fixed, contract redeployed, fresh live + mixnet evidence, 3-minute demo video rendered)_
 
-**Gate A: PASSED. Gate B: PASSED (mock 10.70M HCU + live 6-bid `close()`). Token spike: PASSED. SottoEscrow + KMS-attested proof of funds: PASSED live. Funded auctions (#0 3 bids, #1 6 bids): PASSED live. Web app: BUILT + DEPLOYED live at https://sotto-eight-iota.vercel.app (observer + detail pages render the live RFQs with zero console errors). Nym mixnet reference client: BUILT, 0-bypass detector proven, IP diff, cold FHE key/CRS fetch, 3-flow latency table, and GATE D (complete funded RFQ #3 over the mixnet, 229 mixnet calls, 13/13 checks, 0 bypasses) PASSED live.**
+**Gate A: PASSED. Gate B: PASSED (mock 11.00M HCU + live 6-bid `close()`). Token spike: PASSED. SottoEscrow + KMS-attested proof of funds: PASSED live. Hardened deployment `0x088a1c5d...42d3` (2026-12-22): funded auctions #0 (3 bids), #1 (6 bids) and #2 (3 bids over the Nym mixnet) all PASSED live; 27 tests passing. Web app: BUILT + DEPLOYED at https://sotto-eight-iota.vercel.app (3 RFQs live, ACL table fits, zero console errors). Nym: 0-bypass detector, IP diff, cold FHE key/CRS fetch, fresh 3-flow latency table, GATE D (223 mixnet calls, 13/13 checks, 0 bypasses, 7 denials) PASSED live. Demo video: 2:54.3 MP4 with narration, music and captions rendered in `../sotto-demo-video/`.**
+
+## Update 2026-12-22: swarm audit, hardened redeploy, fresh evidence, demo video
+
+- **Swarm audit (4 parallel reviewers: contracts, web app, Nym scripts, docs).** Confirmed and fixed:
+  - **Score overflow (high, contracts).** Unbounded `deliveryDays` and weights let `wPrice * price + wSpeed * days` wrap `euint64` to 0. Fixed with encrypted range checks: `MAX_WEIGHT = 10,000`, `MAX_PRICE = 1e15`, `MAX_DAYS = 36,500` (worst-case score `1.0000000365e19 < 2^64 - 1`), stored as `paramsOk` per RFQ and `eligible` per bid; ineligible inputs can never win and resolve to `NO_WINNER` with a full refund. Tests cover the exact overflow construction.
+  - **Free zero bid / empty proof (medium).** `FHE.fromExternal(0, "")` returned a plaintext zero. Fixed: zero handles and empty proofs revert `BadHandles`; `price >= 1` and `days >= 1` enforced under encryption.
+  - **Escrow deposit ordering (low).** State is written before the external token call (CEI); `finalizeReveal` reordered so `revealed` is set after the index bound check.
+  - **Tests:** 27 passing (FHECounter 3, SottoRFQ 15, SottoEscrow 9). 6-bid `close()` HCU 11,004,256 / depth 2,114,000; settlement 1,334,096 / 586,000.
+  - **Web app:** per-RFQ remount (no decrypted values leaking across lots), no-winner copy for reclaimed RFQs, hero refusal panel labelled as illustration, buyer flow reads the id from `RfqCreated`, surfaces attest errors, uses block timestamp, never treats a failed balance decrypt as zero, separate busy states, wallet listeners detach on disconnect, input bounds match the contract, ACL table compacted to fit (no horizontal scroll), header made opaque, `/api/rpc` hardened to a read-method allowlist with 32 KiB cap and best-effort rate limit, new read-only `/api/sepolia` proxy for the SDK's KMSGeneration key check (browser no longer calls publicnode Sepolia directly).
+  - **Nym scripts:** denials only count on exact `NOT_ENTITLED` (rfq-e2e, sotto-testnet, token-spike); `withTxRetry` never retries after broadcast; `createResilientFetch` no longer maps "nonce too low" to success; bypass detector marks unresolved app-phase sockets as bypasses and handles `pending` sockets (Node 26); offline bypass tests use a loopback server and exercise the real `createGuardFetch`; `warm-key.mjs` and `echo-ip.mjs` now print `[nym] TUNNEL_READY` and use the guarded fetch so `supervise.mjs` works; key fetch validates through the guard and retries the key URL; `latency.mjs` only fetches the key when `encrypt` is requested and exits nonzero on missing samples/errors; `supervise.mjs` buffers stdout for split markers; `transport.mjs` loads `.env` before reading `SEPOLIA_RPC_URL`, auto-allowlists `BSC_TESTNET_RPC_URL`, preserves Request inputs and rejects redirects to non-allowlisted hosts; probe scripts exit nonzero on bypasses.
+  - **Docs/scripts:** package metadata, `artifact-size` npm script, `.env.example` (no em dash, adds `SEPOLIA_RPC_URL`), hardhat default RPC aligned to publicnode; README, PROOF, ROUTING, ARCHITECTURE, PRIVACY, THREAT_MODEL, SECURITY, LIMITATIONS corrected (6-bid cap wording, budget-probing wording, GATE D timings, drpc key-check numbers, cold-fetch throughput, evidence caveats, ACL table fixes).
+- **Redeployed (BSC testnet, 2026-12-22):** `SottoRFQ(cUSDCMock)` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` (deploy tx `0x12676248...85f1`, gas 5,629,582, runtime 17,714 B), `SottoEscrow` `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` (7,062 B).
+- **Live evidence on the hardened contract** (`evidence/live/`, `evidence/nym/`):
+  - RFQ #0: 3 bids, C wins at 40,000; `createRfq` gas 1,306,385; `close` 1,046,546; `finalizeReveal` 1,216,722. Buyer 45,000 -> 5,000; C 80,900 -> 120,900. (Finalize resumed after a seed-RPC DNS blip; `rfq0-deploy.log` + `rfq0-resume.log`.)
+  - RFQ #1: 6 bids, C wins at 40,000; `createRfq` 1,263,888; **`close` 1,850,347**; `finalizeReveal` 1,216,722. Buyer 45,000 -> 5,000; C 120,900 -> 160,900.
+  - RFQ #2: GATE D over the mixnet, 3 bids, C wins at 900; 223 mixnet calls, 13/13 checks, 0 bypasses, 7 live `NOT_ENTITLED` denials, 508.4 s including the 210 s bid window. Buyer 5,000 -> 4,100; C 160,900 -> 161,800. The 3 refused non-allowlisted calls are the Nym client's own background node-set refresh to `validator.nymtech.net` (URLs now logged and saved).
+  - Latency (2026-12-22, 5 runs per cell, 32 mixnet calls, 0 bypasses): medians direct -> mixnet `rpc-read` 245 -> 1,029 ms, `relayer-decrypt` 3,461 -> 5,131 ms, `tx-submit` 1,227 -> 1,883 ms.
+  - Live smoke test: `mixnet.test.mjs` 1/1, setup 11.8 s, 3 mixnet calls, 0 bypasses (`evidence/nym/mixnet-test.log`).
+- **Demo video:** `../sotto-demo-video/Sotto-demo-3min.mp4` (2:54.3, 1920x1080, 30 fps, AAC stereo, -14.7 LUFS, 51 caption cues, synthetic neural narration via edge-tts, procedural music bed, 9 motion cards + 3 live-app camera shots). Package and rebuild steps: `../sotto-demo-video/README.md`. Not yet uploaded (human action).
+- **Wallets after the runs:** owner `0x65D3...F227` 0.00709 tBNB (nonce 106); buyer `0xe31D...2b2A` 4,100 cUSDCMock and 0.00049 tBNB; seller C `0x92EE...4108` 161,800 cUSDCMock.
+
+## Phase 3 (recorded 2026-12-20/21 on the earlier deployment)
+
+_Note: the addresses and numbers in this section are from the 2026-12-20 deployment. The current deployment and fresh evidence are in the 2026-12-22 update above; the code and findings below still describe the client._
 
 ## Phase 3: Nym mixnet transport (`scripts/nym/`, `ROUTING.md`, evidence in `evidence/nym/`)
 
@@ -141,10 +165,10 @@ Phase 3 scripts (`scripts/nym/`): `transport.mjs` (fail-closed mixnet fetch + re
 
 ## Wallets (testnet throwaways, gitignored state files)
 
-- Owner/deployer: `0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227`: **0.00096 tBNB left** after GATE D (nonce 82; top up before another live run).
-- Buyer: `0xe31D258140673614EC0195b1F2d20EB12EDE2b2A` (4,000 cUSDCMock before GATE D; paid 900 in RFQ #3, now **3,100 cUSDCMock**; RFQ #2 holds 1,000 more in escrow, reclaimable with `reclaimEmpty(2)`).
-- Sellers A-F: `0xCBc3…06e4`, `0xE599…F12f`, `0x92EE01D6…4108` (C, the winner, holds **80,900 cUSDCMock** after GATE D), `0xa629…eDf7`, `0xf317…17E9`, `0xF23E…7572`.
-- State files: `.sotto-address` (now `0x11168c4b…b48f`), `.sotto-wallets.json` (buyer + 6 seller keys), `.spike-address`.
+- Owner/deployer: `0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227`: **0.00709 tBNB** (nonce 106) after the 2026-12-22 runs; top up before heavier live runs.
+- Buyer: `0xe31D258140673614EC0195b1F2d20EB12EDE2b2A`: **4,100 cUSDCMock**, 0.00049 tBNB.
+- Sellers A-F: `0xCBc3…06e4`, `0xE599…F12f`, `0x92EE01D6…4108` (C, the winner, holds **161,800 cUSDCMock**), `0xa629…eDf7`, `0xf317…17E9`, `0xF23E…7572`.
+- State files: `.sotto-address` (now `0x088a1c5d…42d3`), `.sotto-wallets.json` (buyer + 6 seller keys), `.spike-address`.
 
 ## Phase 0 evidence (kept for the record: old contract `0x99ff…8dac`)
 
@@ -154,9 +178,9 @@ Phase 3 scripts (`scripts/nym/`): `transport.mjs` (fail-closed mixnet fetch + re
 
 ## Next actions
 
-1. **Phase 3, Nym network layer: DONE and committed** (`68cdf40`, working tree clean). **Public repo pushed:** https://github.com/topmember-build/sotto (`origin` = this repo, `main` tracks `origin/main`; the Zama template is kept as remote `upstream`; repo is public with homepage set to the live app and topics bnb-chain, zama, fhevm, nym, mixnet, privacy, sealed-bid-auction; the repo was a shallow clone, unshallowed from `upstream` before the first push; `.env`, `.sotto-wallets.json` and `.cache` are confirmed absent on GitHub). Optional cleanup: reclaim RFQ #2 with the buyer (`reclaimEmpty(2)`).
-2. **Submission tracks: Zama + Nym.** One project entering two partner tracks was confirmed allowed by the organisers in the BNB Hack Telegram (Dec 21, 2026); the Zama-only fallback is retired.
-3. Submission assets: video (3:00), X thread (6 posts), fill `<repo>/<video>/<x>` in `05-submission-assets.md`; `PROOF.md` and `README.md` are written.
-4. Human actions: Zama office hours Dec 22 10:00 UTC (`luma.com/zama-bnb-workshop`); GATE C walkthrough on https://sotto-eight-iota.vercel.app with MetaMask (BSC testnet + faucet tBNB).
-5. Top up owner tBNB before any further live deployment or live run.
-6. Optional after Phase 3: Phase 5 `sotto-agent` + ERC-8004 adapter; Privacy Pools mainnet stretch (cut if it fails).
+1. **Phases 0 to 3 + audit hardening: DONE.** Public repo https://github.com/topmember-build/sotto; commit the 2026-12-22 audit fixes, hardened redeploy evidence, docs and video package notes, then push.
+2. **Demo video: RENDERED** at `../sotto-demo-video/Sotto-demo-3min.mp4` (2:54.3, captioned, narrated, scored). Human action: review it, upload to YouTube or X, and fill the `<video>` link in `05-submission-assets.md` and the README.
+3. **X thread:** 6 posts drafted in `05-submission-assets.md`; update numbers (223-call RFQ, new addresses) and post from the project account; fill `<x>`.
+4. **Submission tracks: Zama + Nym.** One project in two partner tracks confirmed allowed (BNB Hack Telegram, Dec 21). Fill the HackQuest form with both tracks.
+5. Human actions: Zama office hours Dec 22 10:00 UTC (`luma.com/zama-bnb-workshop`); GATE C walkthrough on https://sotto-eight-iota.vercel.app with MetaMask (BSC testnet + faucet tBNB); top up owner tBNB before heavier live runs.
+6. Optional: Phase 5 `sotto-agent` + ERC-8004 adapter; Privacy Pools mainnet stretch (cut if it fails); re-record the narration with a human voice if preferred (replace `vo/vo-XX.mp3` and rerun `kit/finalize.mjs`).

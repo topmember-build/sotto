@@ -9,10 +9,14 @@ decryption right the system grants, and says what Sotto does not hide. The adver
 During and after an auction:
 
 - The buyer's budget and scoring weights are readable only by the buyer.
-- Every bid's price and delivery time are readable only by the seller who submitted it.
+- During the auction, every bid's price and delivery time are readable only by the seller who
+  submitted it.
 - After settlement, the winning bid's price becomes readable by the buyer and the winning seller,
   in addition to the winning seller's own access. It is never publicly decryptable.
 - Losing bids never become readable by anyone except the seller who wrote them.
+- Encrypted range checks (`eligible` per bid, `paramsOk` per RFQ) are computed under FHE and are
+  readable only by the contract. They never become public and never block a transaction; they only
+  decide eligibility inside `close()`.
 - Across the whole system, only two values per RFQ are ever publicly decrypted: one bit saying
   whether the escrow funded fully, and the winner index.
 
@@ -47,10 +51,10 @@ the requesting wallet is on that ACL (or the handle was made publicly decryptabl
 | Weights (`wPrice`, `wSpeed`) | `createRfq` | RFQ contract, buyer | User decryption by buyer. Never public. |
 | Bid price and delivery days | `submitBid` | RFQ contract, the bidding seller | User decryption by that seller. |
 | Winning price | `finalizeReveal` | buyer, winning seller, escrow (added to existing grants) | User decryption by buyer and winning seller after reveal. |
-| Intermediate scores, `bestScore`, `withinBudget`, `better` | internal to `close()` | RFQ contract only (`allowThis`) | Never decryptable by anyone. |
-| `fundingOk` | `SottoEscrow.deposit` | RFQ contract, and `makePubliclyDecryptable` | KMS public decryption; the proof is checked on-chain in `attestFunding`. |
+| Intermediate scores, `bestScore`, `withinBudget`, `better`, `eligible`, `paramsOk` | internal to `close()` / creation / bid | RFQ contract only (`allowThis`) | Never decryptable by anyone. |
+| `fundingOk` | `SottoEscrow.deposit` | the escrow contract (`allowThis`), and `makePubliclyDecryptable` | KMS public decryption; the proof is checked on-chain in `attestFunding`. The RFQ carries the handle but holds no ACL on the bit. |
 | `winnerIdx` | `SottoRFQ.close` | RFQ contract, and `makePubliclyDecryptable` | KMS public decryption; the proof is checked on-chain in `finalizeReveal`. |
-| `change` (budget minus winning price) | `SottoEscrow.settle` | escrow contract and transient token access | Never decryptable. Paid to the buyer as a confidential transfer. |
+| `change` (budget minus winning price) | `SottoEscrow.settle` | escrow contract (persistent `allowThis`) and transient token access | Never decryptable. Paid to the buyer as a confidential transfer. |
 
 Notes:
 
@@ -102,11 +106,11 @@ and numbers: [ROUTING.md](ROUTING.md).
 ## 7. How to verify the claim yourself
 
 1. Read `isBudgetReadable(id, owner)` and `isPriceReadable(id, idx, who)` on
-   `0x11168c4ba99335c0759b386f334cd4cbf471b48f` for any settled RFQ.
+   `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` for any settled RFQ.
 2. Open `/rfq/1` on https://sotto-eight-iota.vercel.app (no wallet needed) to see the ACL truth
    table for RFQ #1, live from chain.
-3. With a wallet, press "try to decrypt it anyway" on a losing bid or on the winning amount as a
-   non-entitled account: the relayer answers `NOT_ENTITLED`.
+3. With a wallet, press "try to decrypt it anyway" on the winning amount, or "try a losing bid",
+   as a non-entitled account: the relayer answers `NOT_ENTITLED`.
 4. Run the tests (`npm test`) for the same properties on fresh auctions, including underfunded and
    zero-bid cases.
 5. For network metadata, run `scripts/nym/` against the same contracts and read the detector

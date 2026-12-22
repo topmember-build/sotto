@@ -29,7 +29,8 @@ function Redact({ widths }: { widths: string[] }) {
 /**
  * The hero artifact: a live view of the newest RFQ as the public sees it.
  * Everything on the card is a real ciphertext handle read from SottoRFQ.
- * The "try to read it" button replays what the ACL does to a stranger.
+ * The response panel is an illustration of what the relayer returns without an ACL right;
+ * the real call is made from a wallet on any RFQ page.
  */
 export function HeroEnvelope() {
   const { data } = useRfqList(15000);
@@ -59,9 +60,8 @@ export function HeroEnvelope() {
 
   const budget = rfq?.budgetHandle ?? ZERO_HANDLE;
   const weights = rfq?.wPriceHandle ?? ZERO_HANDLE;
-  const bidHandle = rfq?.winnerIdxHandle ?? ZERO_HANDLE;
   const phase = rfq ? rfqPhase(rfq, now) : undefined;
-  const cipher = `${budget} ${weights} ${bidHandle}`.replace(/0x/g, '');
+  const cipher = `${budget} ${weights}`.replace(/0x/g, '');
 
   return (
     <div className="envelope-wrap" ref={wrapRef} onPointerMove={onPointerMove}>
@@ -103,7 +103,7 @@ export function HeroEnvelope() {
               {rfq ? `${rfq.bidCount} / 6` : '0 / 6'}
               <span className="env-count-note">price + days, both encrypted</span>
             </span>
-            <span className="env-frag">{frag(bidHandle)}</span>
+            <span className="env-frag">{rfq && rfq.bidCount > 0 ? '•••' : '0x····'}</span>
           </div>
         </div>
 
@@ -121,8 +121,8 @@ export function HeroEnvelope() {
               {rfq?.funding === FUNDING.Funded ? <span className="pill tone-mint">funded = true</span> : null}
             </div>
           </div>
-          <button className="env-try" type="button" onClick={onTry} aria-expanded={denied}>
-            {denied ? 'Ask the ACL again' : 'Try to read the numbers'} <span aria-hidden="true">→</span>
+          <button className="env-try" type="button" onClick={onTry}>
+            {denied ? 'Hide the response' : 'See what the ACL returns'} <span aria-hidden="true">→</span>
           </button>
         </div>
 
@@ -130,7 +130,8 @@ export function HeroEnvelope() {
           <div className="env-denied" role="status">
             <span className="env-denied-code">NOT_ENTITLED</span>
             <span className="env-denied-text">
-              The ACL refused this wallet. Budget, weights and bids stay ciphertexts.
+              What the Zama relayer returns to any wallet without an ACL right. Budget, weights and bids stay
+              ciphertexts. Connect a wallet on an RFQ page to make the real call.
             </span>
           </div>
         ) : null}

@@ -2,8 +2,9 @@
 // Cold-fetch timing + disk cache warm-up for the Zama FHE key + CRS over the Nym mixnet.
 //   node scripts/nym/warm-key.mjs [--refresh] [--cache .cache/nym/fhe-key-97]
 // Run with --refresh to ignore the disk cache and measure a full cold download.
-import { setupMixTunnel, disconnectMixTunnel, mixFetch } from '@nymproject/mix-fetch';
-
+// Brings the tunnel up through enterMixnetApp, so it prints [nym] TUNNEL_READY and can be
+// wrapped in scripts/nym/supervise.mjs; key fetches go through the fail-closed guard.
+import { ALLOWED_HOSTS, enterMixnetApp } from './transport.mjs';
 import { getFheKeyOverMixnet } from './fhe-key.mjs';
 
 const arg = (name, fallback) => {
@@ -15,14 +16,19 @@ const refresh = process.argv.includes('--refresh');
 const log = (s) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${s}`);
 
 const t0 = Date.now();
-log('bringing Nym tunnel up...');
-await setupMixTunnel();
-log(`tunnel ready in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+const app = await enterMixnetApp({ allowHosts: ALLOWED_HOSTS, quiet: true });
+log(`tunnel ready in ${app.setupSeconds.toFixed(1)}s`);
 
-const key = await getFheKeyOverMixnet({ mixFetch, cachePrefix, refresh, log });
-log(`done in ${((Date.now() - t0) / 1000).toFixed(1)}s total (fromCache=${Boolean(key.fromCache)})`);
-log(`public key ${key.publicKeyBytes.bytes.byteLength} B id=${key.publicKeyBytes.id}`);
-log(`crs ${key.crsBytes.bytes.byteLength} B id=${key.crsBytes.id} capacity=${key.crsBytes.capacity}`);
-
-await disconnectMixTunnel().catch(() => {});
-process.exit(0);
+try {
+  const key = await getFheKeyOverMixnet({ mixFetch: app.fetch, cachePrefix, refresh, log });
+  log(`done in ${((Date.now() - t0) / 1000).toFixed(1)}s total (fromCache=${Boolean(key.fromCache)})`);
+  log(`public key ${key.publicKeyBytes.bytes.byteLength} B id=${key.publicKeyBytes.id}`);
+  log(`crs ${key.crsBytes.bytes.byteLength} B id=${key.crsBytes.id} capacity=${key.crsBytes.capacity}`);
+  const summary = await app.close();
+  log(`bypass detector: ${summary.bypasses === 0 ? 'CLEAN (0 bypasses)' : 'FAILED'} | mixnet calls: ${app.calls.length}`);
+  process.exit(summary.bypasses === 0 ? 0 : 1);
+} catch (e) {
+  await app.close({ assert: false }).catch(() => {});
+  console.error(`warm-key failed: ${e?.message ?? e}`);
+  process.exit(1);
+}

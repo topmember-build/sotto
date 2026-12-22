@@ -1,25 +1,26 @@
 {
-  "name": "fhevm-hardhat-template",
-  "version": "0.0.0",
-  "description": "Hardhat v3 based template for developing FHEVM Solidity smart contracts",
+  "name": "sotto",
+  "version": "1.0.0",
+  "description": "Sotto: sealed-bid confidential RFQ (procurement) on BNB Chain with Zama FHEVM and a Nym mixnet reference client",
   "private": true,
   "license": "BSD-3-Clause-Clear",
   "type": "module",
-  "homepage": "https://github.com/zama-ai/fhevm-hardhat-template",
+  "homepage": "https://sotto-eight-iota.vercel.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zama-ai/fhevm-hardhat-template.git"
+    "url": "git+https://github.com/topmember-build/sotto.git"
   },
   "keywords": [
     "fhevm",
     "zama",
-    "eth",
-    "ethereum",
-    "dapps",
-    "wallet",
-    "web3",
-    "typescript",
-    "hardhat"
+    "nym",
+    "mixnet",
+    "bnb-chain",
+    "bsc",
+    "privacy",
+    "sealed-bid",
+    "procurement",
+    "rfq"
   ],
   "engines": {
     "node": ">=22.23.4",
@@ -37,6 +38,7 @@
     "deploy:sepolia": "hardhat ignition deploy --network sepolia ignition/modules/FHECounter.ts",
     "deploy:bscTestnet": "hardhat ignition deploy --network bscTestnet ignition/modules/FHECounter.ts",
     "abi:web": "node scripts/export-web-abi.mjs",
+    "artifact-size": "node scripts/artifact-size.mjs",
     "spike": "node scripts/spike.mjs",
     "sotto-testnet": "node scripts/sotto-testnet.mjs",
     "token-spike": "node scripts/token-spike.mjs",

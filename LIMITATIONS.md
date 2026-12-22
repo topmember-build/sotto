@@ -41,45 +41,58 @@ This is the honest edge of the privacy claim. If a statement is not here or in
   setup (topology fetch and the entry-gateway WebSocket) is clearnet by necessity; see
   [ROUTING.md](ROUTING.md).
 - **The hosted web app.** The deployed browser app reads chain state through a same-origin
-  `/api/rpc` route and does not route through the mixnet. The mixnet guarantee is made and tested
-  by the Node reference client in `scripts/nym/`.
+  `/api/rpc` route and the SDK's Sepolia key check through `/api/sepolia`; neither routes through
+  the mixnet. The mixnet guarantee is made and tested by the Node reference client in
+  `scripts/nym/`.
 
 ## Economic and protocol limits
 
-- **Six bids per RFQ.** The encrypted scoring loop fits the FHEVM HCU limit up to 6 bids
-  (measured 10.7M HCU for 6 bids against a 20M limit). More bids need batched or off-chain
-  scoring.
+- **Six bids per RFQ.** Six is the chosen, live-tested cap: the encrypted scoring loop measures
+  11.0M HCU for 6 bids against the 20M limit. Larger auctions need batched or off-chain scoring.
+- **Bounded inputs.** Weights are capped at 10,000, prices at 1e15 token units (1B tokens at 6
+  decimals) and delivery times at 36,500 days, so the score cannot wrap `euint64`. Out-of-range
+  bids are accepted by the transaction but can never win; an auction with no eligible bid resolves
+  to `NO_WINNER` and refunds the buyer.
 - **One bid per address per RFQ.** Sybil resistance (one seller, many wallets) is not solved
   on-chain. ERC-8004 identities plus stake are the intended direction.
 - **Fixed scoring shape.** Score is `wPrice * price + wSpeed * deliveryDays`, with the budget as
   a hard gate. Other criteria would need new encrypted inputs.
-- **Budget probing across rounds.** A seller learns one bit per round: whether their price was
-  within budget. Repeated auctions with the same buyer can leak a range over time. Rate limits
-  per buyer or fresh buyer addresses mitigate this; it is not prevented.
+- **Settlement on reveal.** `finalizeReveal` pays the winner when the index is revealed. There is
+  no delivery proof or dispute window in the contract; buyers should use it for work they can
+  verify.
+- **KMS liveness.** Once any bid exists, closing and refunding need KMS public decryptions. A
+  zero-bid RFQ can be reclaimed by the buyer without the KMS.
+- **Budget probing across rounds.** A winning seller learns their price was at or below budget;
+  losing sellers learn nothing about the budget. Repeated wins at different prices can narrow a
+  range over time. Rate limits per buyer or fresh buyer addresses mitigate this; it is not
+  prevented.
 - **ERC-7984 safe-math.** An insufficient confidential transfer moves 0 rather than reverting.
   The escrow compares the moved amount with the requested amount (`FHE.eq`) and publishes the
   funding bit, so a short buyer is proven Unfunded instead of silently partial.
 - **Testnet only.** BSC testnet RPC, Zama testnet relayer and KMS, and a faucet USDCMock behind
   cUSDCMock. Mainnet needs an audit, an operator for the confidential settlement asset, and a
   relayer SLA.
-- **No external audit.** The contracts have 23 passing tests and live runs, not a third-party
+- **No external audit.** The contracts have 27 passing tests and live runs, not a third-party
   audit.
 
 ## Mixnet cost
 
-Measured on 2026-12-20 (see [ROUTING.md](ROUTING.md)):
+Measured on 2026-12-20, 2026-12-21 and 2026-12-22 (see [ROUTING.md](ROUTING.md)):
 
 - Tunnel setup takes tens of seconds once per process.
-- Each application call through the mixnet costs seconds.
-- Bulk transfer tops out near 8 KiB/s, so the 4.57 MB FHE CRS is fetched once in ranged chunks
-  and cached on disk (16 minutes cold, 70 chunks).
+- Each application call through the mixnet costs about 1 s for a read, 5 s for a relayer decrypt
+  and 2 to 6 s for a transaction submission (medians vary with the exit and gateway).
+- Bulk transfer tops out near 8 KiB/s (about 5 KiB/s effective), so the 4.57 MB FHE CRS is fetched
+  once in ranged chunks and cached on disk (16 minutes cold, 70 chunks).
 - `sdk.encrypt` over the public mixnet needs a responsive Sepolia endpoint. The SDK gives each
   `KMSGeneration` key-check POST 10 s; through the mixnet, `ethereum-sepolia-rpc.publicnode.com`
-  aborted all four POSTs at 10 s and encrypt failed, while `sepolia.drpc.org` answered in 0.8 to
-  2.1 s and encrypt passed in 57.3 s (and four parallel encrypts took 80.5 s in GATE D). A
+  aborted all four POSTs at 10 s and encrypt failed, while `sepolia.drpc.org` passed in 57.3 s
+  (one POST aborted at 10 s and was retried; four parallel encrypts took 71.5 s in GATE D). A
   different mixnet exit can change the picture. See ROUTING.md section 5.
 - A mixnet request can be left unanswered by the public mixnet. `createResilientFetch` bounds
   each attempt at 40 s and retries up to 3 times through the mixnet only; a stalled request can
   still cost up to about 2 minutes before the run fails visibly.
+- The Nym client itself makes background node-set refresh calls to `validator.nymtech.net`; the
+  fail-closed guard refuses them (3 in the passing GATE D run), which does not affect the tunnel.
 - `mixFetch` abort rejects the promise but does not cancel the tunnel request.
 - The Node tunnel keeps a handle alive after disconnect, so scripts exit explicitly.

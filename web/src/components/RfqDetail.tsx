@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState, type FormEvent } from 'react';
 import { zeroAddress, type Hash } from 'viem';
 
-import { EXPLORER, NO_WINNER, SOTTO_ESCROW, SOTTO_RFQ } from '@/lib/chain';
+import { EXPLORER, MAX_DAYS, MAX_PRICE, NO_WINNER, SOTTO_ESCROW, SOTTO_RFQ } from '@/lib/chain';
 import {
   errorMessage,
   fmtCountdown,
@@ -43,6 +43,7 @@ export function RfqDetail({ id }: { id: number }) {
   const now = useNow();
 
   const [busy, setBusy] = useState<string>();
+  const [viewBusy, setViewBusy] = useState<string>();
   const [actionError, setActionError] = useState<string>();
   const [viewError, setViewError] = useState<string>();
   const [notice, setNotice] = useState<Notice>();
@@ -79,16 +80,17 @@ export function RfqDetail({ id }: { id: number }) {
     }
   };
 
-  /** Decryption attempts from the "private view" card surface errors there instead. */
+  /** Decryption attempts from the "private view" card have their own busy slot, so a
+   *  decryption click can never clear the busy state of an in-flight transaction. */
   const runView = async (key: string, fn: () => Promise<void>) => {
-    setBusy(key);
+    setViewBusy(key);
     setViewError(undefined);
     try {
       await fn();
     } catch (e) {
       setViewError(errorMessage(e));
     } finally {
-      setBusy(undefined);
+      setViewBusy(undefined);
     }
   };
 
@@ -100,7 +102,7 @@ export function RfqDetail({ id }: { id: number }) {
     );
   }
 
-  if (error || !rfq) {
+  if (!rfq) {
     return (
       <div className="stack">
         <Note tone="err">{error ?? `RFQ #${id} does not exist.`}</Note>
@@ -171,7 +173,7 @@ export function RfqDetail({ id }: { id: number }) {
         tone: idx === NO_WINNER ? 'info' : 'ok',
         text:
           idx === NO_WINNER
-            ? 'Reveal finalized: no bid was within budget. The full budget was refunded to the buyer.'
+            ? 'Reveal finalized: no winner. The full budget was refunded from escrow to the buyer.'
             : `Reveal finalized and settled atomically: bid #${idx} won, was paid from escrow, and the buyer's encrypted change was refunded.`,
         hash,
       };
@@ -198,9 +200,10 @@ export function RfqDetail({ id }: { id: number }) {
         throw new Error(err instanceof Error ? err.message : 'Bad price');
       }
       if (price <= 0n) throw new Error('Price must be greater than 0.');
+      if (price > MAX_PRICE) throw new Error('Price must be at most 1,000,000,000 cUSDC (contract bound).');
       if (!/^\d+$/.test(daysInput.trim())) throw new Error('Delivery time must be a whole number of days.');
       const days = BigInt(daysInput.trim());
-      if (days <= 0n || days > 36_500n) throw new Error('Delivery time must be between 1 and 36,500 days.');
+      if (days <= 0n || days > MAX_DAYS) throw new Error('Delivery time must be between 1 and 36,500 days (contract bound).');
 
       const enc = await encryptUint64(sdk!, SOTTO_RFQ, account!, [price, days]);
       const hash = await writeRfq(walletClient!, account!, 'submitBid', [
@@ -245,6 +248,14 @@ export function RfqDetail({ id }: { id: number }) {
       setRevealed((prev) => ({ ...prev, try: `${fmtUnits(value)} cUSDC` }));
     });
 
+  const tryDecryptLosing = () =>
+    runView('try-losing', async () => {
+      const losing = data?.bids.find((b) => b.index !== rfq.winnerIndex) ?? data?.bids[0];
+      if (!losing) throw new Error('No losing bid on this RFQ.');
+      const value = await decryptOwn(sdk!, losing.priceHandle, SOTTO_RFQ);
+      setRevealed((prev) => ({ ...prev, try: `${fmtUnits(value)} cUSDC` }));
+    });
+
   // ── render ─────────────────────────────────────────────────────────────
 
   const escrowTone: Tone =
@@ -263,6 +274,10 @@ export function RfqDetail({ id }: { id: number }) {
           ← Public ledger
         </Link>
       </div>
+
+      {error ? (
+        <Note tone="err">Live refresh failed: {error}. Showing the last loaded state.</Note>
+      ) : null}
 
       <div className="detail-head">
         <div>
@@ -342,8 +357,9 @@ export function RfqDetail({ id }: { id: number }) {
       ) : null}
       {phase.key === 'no-winner' ? (
         <Note>
-          Closed with no winner: no bid was within the encrypted budget. The full budget was refunded from escrow to
-          the buyer.
+          {rfq.bidCount === 0
+            ? 'Closed with no winner: the RFQ received no bids. The full budget was refunded from escrow to the buyer.'
+            : 'Closed with no winner: no bid was within the encrypted budget. The full budget was refunded from escrow to the buyer.'}
         </Note>
       ) : null}
 
@@ -425,7 +441,7 @@ export function RfqDetail({ id }: { id: number }) {
                     label="Your encrypted budget"
                     handle={rfq.budgetHandle}
                     value={revealed.budget}
-                    busy={busy === 'dec-budget'}
+                    busy={viewBusy === 'dec-budget'}
                     onDecrypt={() => void decryptMine('budget', rfq.budgetHandle, (v) => `${fmtUnits(v)} cUSDC`)}
                   />
                 ) : null}
@@ -435,7 +451,7 @@ export function RfqDetail({ id }: { id: number }) {
                     label="Your encrypted scoring weights (price / speed)"
                     handle={rfq.wPriceHandle}
                     value={revealed.weights}
-                    busy={busy === 'dec-weights'}
+                    busy={viewBusy === 'dec-weights'}
                     onDecrypt={() => void decryptWeights()}
                   />
                 ) : null}
@@ -446,7 +462,7 @@ export function RfqDetail({ id }: { id: number }) {
                       label="Your bid: price"
                       handle={myBid.priceHandle}
                       value={revealed['bid-price']}
-                      busy={busy === 'dec-bid-price'}
+                      busy={viewBusy === 'dec-bid-price'}
                       onDecrypt={() =>
                         void decryptMine('bid-price', myBid.priceHandle, (v) => `${fmtUnits(v)} cUSDC`)
                       }
@@ -455,7 +471,7 @@ export function RfqDetail({ id }: { id: number }) {
                       label="Your bid: delivery time"
                       handle={myBid.deliveryDaysHandle}
                       value={revealed['bid-days']}
-                      busy={busy === 'dec-bid-days'}
+                      busy={viewBusy === 'dec-bid-days'}
                       onDecrypt={() => void decryptMine('bid-days', myBid.deliveryDaysHandle, (v) => `${v} days`)}
                     />
                   </>
@@ -466,7 +482,7 @@ export function RfqDetail({ id }: { id: number }) {
                     label={isWinner ? 'You won: amount paid to you' : 'Winning amount paid from escrow'}
                     handle={data?.bids.find((b) => b.index === rfq.winnerIndex)?.priceHandle}
                     value={revealed.winning}
-                    busy={busy === 'dec-winning'}
+                    busy={viewBusy === 'dec-winning'}
                     onDecrypt={() => void decryptWinning()}
                   />
                 ) : null}
@@ -480,15 +496,28 @@ export function RfqDetail({ id }: { id: number }) {
                           Your wallet is not the buyer and not the winning seller. The ACL should refuse you.
                         </div>
                       </div>
-                      <button
-                        className="btn btn-sm"
-                        type="button"
-                        disabled={busy === 'try'}
-                        onClick={() => void tryDecryptWinning()}
-                      >
-                        {busy === 'try' ? <Spinner /> : null}
-                        Try to decrypt it anyway
-                      </button>
+                      <div className="row" style={{ gap: 8 }}>
+                        <button
+                          className="btn btn-sm"
+                          type="button"
+                          disabled={viewBusy === 'try'}
+                          onClick={() => void tryDecryptWinning()}
+                        >
+                          {viewBusy === 'try' ? <Spinner /> : null}
+                          Try to decrypt it anyway
+                        </button>
+                        {bids.length > 1 ? (
+                          <button
+                            className="btn btn-sm btn-ghost"
+                            type="button"
+                            disabled={viewBusy === 'try-losing'}
+                            onClick={() => void tryDecryptLosing()}
+                          >
+                            {viewBusy === 'try-losing' ? <Spinner /> : null}
+                            Try a losing bid
+                          </button>
+                        ) : null}
+                      </div>
                     </div>
                     {revealed.try ? (
                       <Note tone="warn">
@@ -611,7 +640,7 @@ export function RfqDetail({ id }: { id: number }) {
               <div className="stack-sm">
                 {rfq.funding === FUNDING.Pending ? (
                   <>
-                    <button className="btn btn-primary" type="button" disabled={busy === 'attest'} onClick={() => void attest()}>
+                    <button className="btn btn-primary" type="button" disabled={Boolean(busy)} onClick={() => void attest()}>
                       {busy === 'attest' ? <Spinner /> : null}
                       Verify proof of funds
                     </button>
@@ -646,7 +675,7 @@ export function RfqDetail({ id }: { id: number }) {
                         />
                       </Field>
                     </div>
-                    <button className="btn btn-primary" type="submit" disabled={busy === 'bid'}>
+                    <button className="btn btn-primary" type="submit" disabled={Boolean(busy)}>
                       {busy === 'bid' ? <Spinner /> : null}
                       {busy === 'bid' ? 'Encrypting & sealing…' : 'Seal & submit bid'}
                     </button>
@@ -672,7 +701,7 @@ export function RfqDetail({ id }: { id: number }) {
 
                 {rfq.funding === FUNDING.Funded && !rfq.closed && ended && rfq.bidCount > 0 ? (
                   <>
-                    <button className="btn btn-primary" type="button" disabled={busy === 'close'} onClick={() => void close()}>
+                    <button className="btn btn-primary" type="button" disabled={Boolean(busy)} onClick={() => void close()}>
                       {busy === 'close' ? <Spinner /> : null}
                       {busy === 'close'
                         ? 'Scoring under FHE…'
@@ -688,7 +717,7 @@ export function RfqDetail({ id }: { id: number }) {
                 {rfq.funding === FUNDING.Funded && !rfq.closed && ended && rfq.bidCount === 0 ? (
                   isBuyer ? (
                     <>
-                      <button className="btn btn-primary" type="button" disabled={busy === 'reclaim'} onClick={() => void reclaim()}>
+                      <button className="btn btn-primary" type="button" disabled={Boolean(busy)} onClick={() => void reclaim()}>
                         {busy === 'reclaim' ? <Spinner /> : null}
                         Reclaim escrowed budget
                       </button>
@@ -701,7 +730,7 @@ export function RfqDetail({ id }: { id: number }) {
 
                 {rfq.closed && !rfq.revealed ? (
                   <>
-                    <button className="btn btn-primary" type="button" disabled={busy === 'reveal'} onClick={() => void reveal()}>
+                    <button className="btn btn-primary" type="button" disabled={Boolean(busy)} onClick={() => void reveal()}>
                       {busy === 'reveal' ? <Spinner /> : null}
                       {busy === 'reveal' ? 'Verifying KMS proof…' : 'Reveal winner & settle'}
                     </button>

@@ -2624,3 +2624,32 @@ footer {
     transform: none;
   }
 }
+
+/* ACL truth table: compact columns so all 8 fit the detail column without horizontal scrolling. */
+.matrix-acl th {
+  padding: 0 6px 10px;
+  font-size: 9.4px;
+  letter-spacing: 0.12em;
+}
+.matrix-acl td {
+  padding: 12px 6px;
+}
+.matrix-acl th:first-child,
+.matrix-acl td:first-child {
+  padding-left: 0;
+}
+.matrix-acl td:first-child {
+  white-space: nowrap;
+}
+.matrix-acl .acl-flag {
+  font-size: 9.8px;
+  gap: 4px;
+}
+.site-header {
+  background: rgba(7, 7, 8, 0.97);
+}
+@media (min-width: 981px) {
+  .detail-grid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+}

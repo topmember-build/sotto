@@ -18,7 +18,6 @@ import { ZamaSDK } from '@zama-fhe/sdk';
 import { bscTestnet as bscFhe } from '@zama-fhe/sdk/chains';
 import { node } from '@zama-fhe/sdk/node';
 import { createConfig } from '@zama-fhe/sdk/viem';
-import { mixFetch } from '@nymproject/mix-fetch';
 import {
   createPublicClient,
   createWalletClient,
@@ -50,7 +49,7 @@ const DEADLINE_SECONDS = BigInt(arg('deadline', '210'));
 const KEY_CACHE = arg('key-cache', DEFAULT_KEY_CACHE);
 
 const RPC = process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com';
-const SOTTO_RFQ = '0x11168c4ba99335c0759b386f334cd4cbf471b48f';
+const SOTTO_RFQ = '0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3';
 const CUSDCMOCK = '0xbD875FBC6048461f703691793049Da082CeF9e78';
 const USDCMOCK = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC';
 const PK = process.env.BSC_TESTNET_PRIVATE_KEY;
@@ -104,7 +103,8 @@ async function main() {
   });
   log(`[0] Nym tunnel ready in ${app.setupSeconds.toFixed(1)}s; key cache ${KEY_CACHE}`);
 
-  const mixKey = await getFheKeyOverMixnet({ mixFetch, cachePrefix: KEY_CACHE, log: (s) => log(s.trim()) });
+  // Key fetches go through the same fail-closed guard as every other app-phase request.
+  const mixKey = await getFheKeyOverMixnet({ mixFetch: app.fetch, cachePrefix: KEY_CACHE, log: (s) => log(s.trim()) });
   log(`    FHE key: ${mixKey.fromCache ? 'disk cache (originally fetched over the mixnet)' : 'fetched cold over the mixnet'}${mixKey.meta?.fetchSeconds ? `, cold fetch ${mixKey.meta.fetchSeconds}s` : ''}`);
   evidence.fheKey = { fromCache: Boolean(mixKey.fromCache), fetchSeconds: mixKey.meta?.fetchSeconds ?? null, meta: mixKey.meta ?? null };
 
@@ -157,13 +157,16 @@ async function main() {
   const fee = async () => (gasPrice ??= await publicClient.getGasPrice());
   // Match words, not a bare "429": a signed transaction hex or request id can contain 429.
   const retryable = /txpool is full|rate limit|too many requests|429 too many/i;
+  // Retry only failures that happen BEFORE a transaction is broadcast. Once a hash exists the
+  // nonce has been bumped, so a retry would broadcast a second, different transaction.
   const withTxRetry = async (label, fn) => {
     for (let attempt = 1; ; attempt++) {
+      const tx = { broadcast: false };
       try {
-        return await fn();
+        return await fn(tx);
       } catch (e) {
         const text = errorText(e);
-        if (attempt < 6 && retryable.test(text)) {
+        if (!tx.broadcast && attempt < 6 && retryable.test(text)) {
           log(`    ${label}: ${text.slice(0, 90)}; retry ${attempt}/5 in ${3 * attempt}s`);
           await sleep(3000 * attempt);
           continue;
@@ -173,7 +176,7 @@ async function main() {
     }
   };
   const send = async (w, address, functionName, args, abi = ABI) =>
-    withTxRetry(functionName, async () => {
+    withTxRetry(functionName, async (tx) => {
       const nonce = await nextNonce(w.account.address);
       const hash = await w.walletClient.writeContract({
         address,
@@ -185,6 +188,7 @@ async function main() {
         nonce,
         gasPrice: await fee(),
       });
+      tx.broadcast = true;
       bumpNonce(w.account.address);
       const receipt = await waitOk(hash, functionName);
       txs[functionName] = hash;
@@ -192,7 +196,7 @@ async function main() {
       return receipt;
     });
   const transfer = async (w, to, value) =>
-    withTxRetry('dust', async () => {
+    withTxRetry('dust', async (tx) => {
       const nonce = await nextNonce(w.account.address);
       const hash = await w.walletClient.sendTransaction({
         to,
@@ -203,6 +207,7 @@ async function main() {
         gas: 21_000n,
         gasPrice: await fee(),
       });
+      tx.broadcast = true;
       bumpNonce(w.account.address);
       await waitOk(hash, 'dust');
       return hash;
@@ -374,19 +379,27 @@ async function main() {
     priceReadableByWinner: await read(SOTTO_RFQ, ABI, 'isPriceReadable', [id, EXPECTED_WINNER, sellers[EXPECTED_WINNER].account.address]),
     priceReadableByOwner: await read(SOTTO_RFQ, ABI, 'isPriceReadable', [id, EXPECTED_WINNER, owner.account.address]),
     priceReadableByLoser: await read(SOTTO_RFQ, ABI, 'isPriceReadable', [id, EXPECTED_WINNER, sellers[0].account.address]),
+    priceReadableByLoserB: await read(SOTTO_RFQ, ABI, 'isPriceReadable', [id, EXPECTED_WINNER, sellers[1].account.address]),
     losingReadableByBuyer: await read(SOTTO_RFQ, ABI, 'isPriceReadable', [id, 0, buyer.account.address]),
     losingReadableByOwner: await read(SOTTO_RFQ, ABI, 'isPriceReadable', [id, 0, owner.account.address]),
     budgetReadableByOwner: await read(SOTTO_RFQ, ABI, 'isBudgetReadable', [id, owner.account.address]),
   };
   for (const [k, v] of Object.entries(acl)) log(`    ACL ${v ? 'ALLOW' : 'DENY '} ${k}`);
 
+  // A denial only counts if the relayer actually answered NOT_ENTITLED. A timeout, a 5xx or a
+  // wrong-handle error is a failed check, not proof of blindness.
   const denied = async (label, fn) => {
     try {
       const v = await fn();
       log(`    [FAIL] ${label}: unexpectedly decrypted ${v}`);
       return false;
     } catch (e) {
-      log(`    [ok] denied: ${label} (${e.code ?? e.name ?? 'error'})`);
+      const code = e?.code ?? e?.name ?? 'error';
+      if (code !== 'NOT_ENTITLED') {
+        log(`    [FAIL] ${label}: expected NOT_ENTITLED, got ${code}: ${errorText(e).slice(0, 120)}`);
+        return false;
+      }
+      log(`    [ok] denied: ${label} (NOT_ENTITLED)`);
       return true;
     }
   };
@@ -398,6 +411,7 @@ async function main() {
   const denials = [
     await denied('owner decrypting the winning amount', () => userDecrypt(owner, winningHandle)),
     await denied('losing seller A decrypting the winning amount', () => userDecrypt(sellers[0], winningHandle)),
+    await denied('losing seller B decrypting the winning amount', () => userDecrypt(sellers[1], winningHandle)),
     await denied('buyer decrypting losing bid idx 0', () => userDecrypt(buyer, losingHandle)),
     await denied('owner decrypting losing bid idx 0', () => userDecrypt(owner, losingHandle)),
     await denied('winner decrypting losing bid idx 0', () => userDecrypt(sellers[EXPECTED_WINNER], losingHandle)),
@@ -430,6 +444,7 @@ async function main() {
       acl.priceReadableByWinner &&
       !acl.priceReadableByOwner &&
       !acl.priceReadableByLoser &&
+      !acl.priceReadableByLoserB &&
       !acl.losingReadableByBuyer &&
       !acl.losingReadableByOwner &&
       !acl.budgetReadableByOwner,

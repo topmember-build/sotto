@@ -37,12 +37,15 @@ function SellerConsole() {
   const now = useNow(2000);
 
   const funded = data.filter((r) => r.funding === FUNDING.Funded);
+  const hasWinner = (r: (typeof data)[number]) =>
+    Boolean(r.revealed && r.winner && r.winner !== '0x0000000000000000000000000000000000000000');
   const open = funded.filter((r) => !r.closed && now < Number(r.deadline));
   const closing = funded.filter((r) => !r.revealed && (r.closed || (now >= Number(r.deadline) && r.bidCount > 0)));
-  const settled = data.filter((r) => r.revealed);
+  const settled = data.filter((r) => r.revealed && hasWinner(r));
   const dead = data.filter(
     (r) =>
       r.funding === FUNDING.Unfunded ||
+      (r.revealed && !hasWinner(r)) ||
       (r.funding === FUNDING.Funded && !r.closed && now >= Number(r.deadline) && r.bidCount === 0),
   );
 
@@ -137,7 +140,9 @@ function SellerConsole() {
             <div>
               <div className="kicker">04 / No sale</div>
               <h2>Closed without a sale</h2>
-              <p className="section-note">Unfunded RFQs never opened. Empty ones refund the buyer in full.</p>
+              <p className="section-note">
+                Unfunded RFQs never opened. Empty and no-winner RFQs refund the buyer in full.
+              </p>
             </div>
           </div>
           <div className="grid">

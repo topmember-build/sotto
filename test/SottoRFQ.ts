@@ -365,6 +365,7 @@ void describe('SottoRFQ', async function () {
     const contract = await deploy();
     const { id, deadline } = await createRfq(contract, buyer, 45_000n, 60n, 40n);
 
+    await assert.rejects(send(owner, contract, 'finalizeReveal', [id, [], '0x', '0x']), 'cannot reveal before close');
     await assert.rejects(send(owner, contract, 'close', [id]), 'no bids → revert');
     await bid(contract, sellerA, id, 40_000n, 10n);
     await assert.rejects(send(owner, contract, 'close', [id]), 'before deadline → revert');
@@ -373,6 +374,82 @@ void describe('SottoRFQ', async function () {
     await travelPastDeadline();
     await send(owner, contract, 'close', [id]);
     await assert.rejects(send(owner, contract, 'close', [id]), 'close is one-shot');
+  });
+
+  // ── encrypted input ranges: no zero bids, no score wrap ──────────────────
+
+  void it('rejects zero handles and empty input proofs on createRfq and submitBid', async function () {
+    const contract = await deploy();
+    const token = await viem.getContractAt('MockConfidentialUSD', await contract.read.token());
+    const escrowAddress = await contract.read.escrow();
+    await send(owner, token, 'mint', [buyer.account.address, 100_000n]);
+    await send(buyer, token, 'setOperator', [escrowAddress, MAX_UINT48]);
+
+    const deadline = await nextDeadline();
+    const enc = await encryptFor(buyer, contract.address, [
+      { type: 'euint64', value: 10_000n },
+      { type: 'euint64', value: 60n },
+      { type: 'euint64', value: 40n },
+    ]);
+    const zero = `0x${'0'.repeat(64)}` as const;
+    await assert.rejects(
+      send(buyer, contract, 'createRfq', [zero, enc.handles[1], enc.handles[2], enc.inputProof, deadline]),
+      'a zero handle must not act as a free plaintext zero',
+    );
+    await assert.rejects(
+      send(buyer, contract, 'createRfq', [enc.handles[0], enc.handles[1], enc.handles[2], '0x', deadline]),
+      'an empty input proof is rejected',
+    );
+
+    const { id } = await createRfq(contract, buyer, 10_000n, 60n, 40n);
+    const bidEnc = await encryptFor(sellerA, contract.address, [
+      { type: 'euint64', value: 9_000n },
+      { type: 'euint64', value: 10n },
+    ]);
+    await assert.rejects(
+      send(sellerA, contract, 'submitBid', [id, zero, bidEnc.handles[1], bidEnc.inputProof]),
+      'a zero bid handle is rejected',
+    );
+    await assert.rejects(
+      send(sellerA, contract, 'submitBid', [id, bidEnc.handles[0], bidEnc.handles[1], '0x']),
+      'an empty bid proof is rejected',
+    );
+  });
+
+  void it('a zero-price bid and a delivery-time overflow bid can never win', async function () {
+    const contract = await deploy();
+    const { id } = await createRfq(contract, buyer, 50_000n, 60n, 40n);
+
+    // Zero bid: score 0 if it were eligible.
+    await bid(contract, sellerA, id, 0n, 0n);
+    // Honest bid: 60*40000 + 40*30 = 2,401,200.
+    await bid(contract, sellerB, id, 40_000n, 30n);
+    // Overflow bid: 60*45000 + 40*(2^61 - 67,500) == 0 (mod 2^64) if the euint64 sum wrapped.
+    const wrapDays = (1n << 61n) - 67_500n;
+    assert.equal((60n * 45_000n + 40n * wrapDays) % (1n << 64n), 0n, 'sanity: the raw sum would wrap to 0');
+    await bid(contract, sellerC, id, 45_000n, wrapDays);
+
+    await travelPastDeadline();
+    const { publicWinnerIndex } = await closeAndReveal(contract, id);
+    assert.equal(publicWinnerIndex, 1, 'only the honest, in-range bid is eligible');
+  });
+
+  void it('an RFQ whose only bid is zero resolves to NO_WINNER', async function () {
+    const contract = await deploy();
+    const { id } = await createRfq(contract, buyer, 50_000n, 60n, 40n);
+    await bid(contract, sellerA, id, 0n, 0n);
+    await travelPastDeadline();
+    const { publicWinnerIndex } = await closeAndReveal(contract, id);
+    assert.equal(publicWinnerIndex, NO_WINNER);
+  });
+
+  void it('weights above MAX_WEIGHT make every bid ineligible and resolve to NO_WINNER', async function () {
+    const contract = await deploy();
+    const { id } = await createRfq(contract, buyer, 50_000n, 10_001n, 40n);
+    await bid(contract, sellerA, id, 40_000n, 30n);
+    await travelPastDeadline();
+    const { publicWinnerIndex } = await closeAndReveal(contract, id);
+    assert.equal(publicWinnerIndex, NO_WINNER);
   });
 
   void it('finalizeReveal rejects a forged proof, a wrong handle, and a replay', async function () {

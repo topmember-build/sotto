@@ -76,7 +76,7 @@ Sepolia verification traffic all leave through the Nym mixnet, and a socket-leve
 any run with a direct connection during the application phase. The exit node sees the request but
 not the originating IP; the RPC and relayer see an exit address shared with other mixnet users.
 This raises correlation cost; it does not make correlation impossible for an adversary who sees
-both ends. See [ROUTING.md](ROUTING.md) section 9.
+both ends. See [ROUTING.md](ROUTING.md) section 10.
 
 The hosted web app does not use the mixnet; a browser user who needs this property should use the
 reference client or a deployment where the browser talks to a local Nym client. This is stated in
@@ -90,6 +90,10 @@ the app's own documentation.
 - **Refund abuse.** A funded RFQ with bids cannot be reclaimed; only `close()` can finish it, and
   either the winner is paid or the buyer is refunded the full budget. `reclaimEmpty` is buyer-only,
   after the deadline, and only with zero bids.
+- **Malformed weights.** Weights are encrypted, so the contract cannot revert on them. It computes
+  an encrypted `paramsOk` (`wPrice <= 10,000` and `wSpeed <= 10,000`); if false, no bid can be
+  eligible, `close()` yields `NO_WINNER`, and the buyer is refunded in full. A buyer can only hurt
+  their own auction this way.
 - **Budget probing across rounds.** A buyer cannot learn bids, but sellers can learn from outcomes:
   a winning seller learns their price was at or below the budget for that round. A seller who bids
   in several RFQs from the same buyer across different prices can narrow the budget range over
@@ -103,6 +107,13 @@ the app's own documentation.
   wallets can occupy up to six slots and crowd out honest sellers. There is no stake or identity
   gate on-chain. The intended direction is ERC-8004 identity plus a seller bond; neither is
   deployed. Recorded as an open limitation.
+- **Score overflow / absurd delivery time.** An unbounded `deliveryDays` or weight could make
+  `wPrice * price + wSpeed * days` wrap modulo `2^64` to a tiny score. Mitigated by encrypted range
+  checks (`MAX_WEIGHT = 10,000`, `MAX_PRICE = 1e15`, `MAX_DAYS = 36,500`): out-of-range bids are
+  stored but never eligible. Tested with the exact wrap construction.
+- **Zero-price bid or free zero proof.** `FHE.fromExternal(0, "")` returns a plaintext zero, so a
+  `(0, 0)` bid could win for free. Mitigated by rejecting zero handles and empty input proofs
+  (`BadHandles`) and requiring `price >= 1` and `days >= 1` under encryption. Tested.
 - **Copying another bid.** Ciphertext handles and input proofs are public once a bid lands. An
   attacker cannot reuse another seller's proof from a different address: FHEVM input proofs bind
   the ciphertext to the contract and the encrypting user, and `FHE.fromExternal` rejects a proof
@@ -112,7 +123,8 @@ the app's own documentation.
 
 ### 2.8 Compromised or malicious frontend
 
-The web app is static pages plus `/api/rpc`. It holds no keys and has no backend state. A modified
+The web app is static pages plus the read-only `/api/rpc` and `/api/sepolia` proxies. It holds no
+keys and has no backend state. A modified
 frontend could lie about what it displays or ask a wallet to sign a different transaction; users
 should verify contract addresses and calldata. The contracts do not trust the frontend: encryption
 is verified by input proofs, decryptions by KMS signatures, and state by the chain.
@@ -126,7 +138,9 @@ is verified by input proofs, decryptions by KMS signatures, and state by the cha
 | Handle substitution (prove a different bit or index) | `handles[0]` must equal `escrow.fundingHandle(id)` or the RFQ's `winnerIdx` handle | tests |
 | Winner index out of range | `idx >= bidCount` reverts; `NO_WINNER` takes the refund path | tests |
 | Settlement underflow on change | Winner is always budget-gated (`price <= budget`), so `amount - price >= 0` | tests |
-| Reentrancy during settlement | `state = Settled` is written before external token calls; `settle` and `refund` reject any non-`Funded` state | tests (`SottoEscrow.ts`) |
+| Score overflow via delivery time or weights | Encrypted range checks at creation and bid time (`MAX_WEIGHT`, `MAX_PRICE`, `MAX_DAYS`); ineligible inputs can never win | `SottoRFQ.ts` (overflow construction) |
+| Free zero bid / empty input proof | Zero handles and empty proofs revert `BadHandles`; `price >= 1` and `days >= 1` are enforced under encryption | `SottoRFQ.ts` |
+| Reentrancy during deposit or settlement | Deposit writes `Pending` before the token call; `settle` and `refund` write `Settled` before transfers; non-`Funded` states are rejected | tests (`SottoEscrow.ts`) |
 | Direct escrow calls | `onlyRfq` on every mutating function | tests |
 | Claims on an unfunded RFQ | `Unfunded` block on bid, close, reclaim, settle and refund | tests |
 | Zero-bid lockup | `reclaimEmpty` after deadline, buyer only | tests |

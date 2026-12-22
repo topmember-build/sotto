@@ -42,7 +42,7 @@ try {
   const walletClient = createWalletClient({ account, chain: bscTestnet, transport: http('https://bsc-testnet-rpc.publicnode.com', { fetchFn: mix.mixFetch, timeout: 90_000, retryCount: 0 }) });
   const sdk = new ZamaSDK(createConfig({ chains: [chain], publicClient, walletClient, relayers: { [chain.id]: node() } }));
   const t = Date.now();
-  const enc = await sdk.encrypt({ values: [{ type: 'euint64', value: 40000000000n }, { type: 'euint64', value: 30n }], contractAddress: '0x11168c4ba99335c0759b386f334cd4cbf471b48f', userAddress: account.address });
+  const enc = await sdk.encrypt({ values: [{ type: 'euint64', value: 40000000000n }, { type: 'euint64', value: 30n }], contractAddress: '0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3', userAddress: account.address });
   console.log(`encrypt OK in ${Date.now() - t}ms handles=${enc.encryptedValues.length} proof=${String(enc.inputProof).slice(0, 18)}…`);
 } catch (e) {
   console.log('encrypt ERR', e?.message ?? e);

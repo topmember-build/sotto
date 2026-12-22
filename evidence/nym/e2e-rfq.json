@@ -1,8 +1,8 @@
 {
   "kind": "gate-d-e2e-rfq-over-mixnet",
-  "at": "2026-12-21T07:16:05.639Z",
+  "at": "2026-12-22T06:33:07.853Z",
   "network": "bsc-testnet",
-  "contract": "0x11168c4ba99335c0759b386f334cd4cbf471b48f",
+  "contract": "0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3",
   "fheKey": {
     "fromCache": true,
     "fetchSeconds": null,
@@ -19,9 +19,9 @@
       "fetchedAt": "2026-12-20T18:00:14.476Z"
     }
   },
-  "escrow": "0xcc71Dc20D89C3f6b2F514B57CE0F53b233b55730",
-  "deadline": "2026-12-21T07:22:19.000Z",
-  "rfqId": 3,
+  "escrow": "0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE",
+  "deadline": "2026-12-22T06:39:04.000Z",
+  "rfqId": 2,
   "passed": true,
   "checks": {
     "rfq id matches": true,
@@ -35,30 +35,47 @@
     "winner received exactly the winning price": true,
     "losing seller holds no ciphertext balance": true,
     "ACL matches the claim": true,
-    "all 6 live decryption denials held": true,
+    "all 7 live decryption denials held": true,
     "bypass detector clean (0 app-phase bypasses)": true
   },
   "txs": {
-    "createRfq": "0x860ae0288e8ee3aea8aaa98b2d8d80881613b587c559b97314c2d3c757f84af8",
-    "attestFunding": "0xd6cff46e45af86b55acb798503a22f0036da63740f0b91532c427b2ba7998b29",
-    "submitBid": "0x652231e882638e432fc96a536a112786387cc4aadf9613ab5b5e1fb7db253899",
-    "close": "0xc128d4b89277463fa04a7b596c96c8d39c771e0cfdb7987ac613284a9284f2f3",
-    "finalizeReveal": "0xb8826772febe12c89b3842c18c9f112b6abedda28ba2243869372fb3e8282592"
+    "createRfq": "0x2a1ab014ef74c60e4d1097938a794b1fb4386a667b1def900ef0c6a659f93836",
+    "attestFunding": "0x6da47b80a17e621bb523babad864763af78f3adc7e4e29117b9bb5e51a7c925b",
+    "submitBid": "0x1d6994efa47f4335b592534658165913e3f65a0579f20dfc6c72fddf6e8f80f2",
+    "close": "0xcb32bc6010d005a856ca28a6bdeba819ed4687848129070578acb304d75c9946",
+    "finalizeReveal": "0x6428f6ca717566e3150b0b4a54d75ee6e28063198ceb483728b1cddd6b06f90f"
   },
   "timingsMs": {
-    "total": 471839,
-    "encryptAllMs": 80550
+    "total": 508359,
+    "encryptAllMs": 71473
   },
   "detector": {
     "phase": "app",
     "setupEndpoints": [
-      "185.100.84.193:9001",
+      "87.106.222.6:9001",
       "92.39.63.14:443"
     ],
     "bypasses": 0,
-    "socketsObserved": 6,
+    "socketsObserved": 5,
     "appSockets": 0
   },
-  "mixnetCalls": 229,
-  "totalMixnetCalls": 229
+  "mixnetCalls": 223,
+  "totalMixnetCalls": 223,
+  "blocked": [
+    {
+      "url": "https://validator.nymtech.net/api/v1/nym-nodes/rewarded-set",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com, data-seed-prebsc-1-s1.bnbchain.org)",
+      "at": 1797921491796
+    },
+    {
+      "url": "https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/mixnodes/active?page=0",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com, data-seed-prebsc-1-s1.bnbchain.org)",
+      "at": 1797921491796
+    },
+    {
+      "url": "https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/entry-gateways?page=0",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com, data-seed-prebsc-1-s1.bnbchain.org)",
+      "at": 1797921491796
+    }
+  ]
 }

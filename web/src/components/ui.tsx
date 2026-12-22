@@ -23,7 +23,11 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 export function Note({ tone = 'info', children }: { tone?: 'info' | 'ok' | 'err' | 'warn'; children: ReactNode }) {
-  return <div className={`note note-${tone}`}>{children}</div>;
+  return (
+    <div className={`note note-${tone}`} role={tone === 'err' ? 'alert' : undefined}>
+      {children}
+    </div>
+  );
 }
 
 export function Spinner() {

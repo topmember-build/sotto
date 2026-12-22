@@ -145,8 +145,10 @@ try {
   try {
     await sdk.decryption.decryptValues([{ encryptedValue: recipientHandle, contractAddress: CUSDCMOCK }]);
   } catch (e) {
-    thirdPartyDenied = true;
-    console.log(`  third-party decrypt denied: ${e.code ?? e.name ?? 'error'}`);
+    // Only a real NOT_ENTITLED answer counts; a timeout or transport error is not proof of denial.
+    const code = e.code ?? e.name ?? 'error';
+    thirdPartyDenied = code === 'NOT_ENTITLED';
+    console.log(`  third-party decrypt ${thirdPartyDenied ? 'denied' : 'check failed'}: ${code}`);
   }
 
   const ok =

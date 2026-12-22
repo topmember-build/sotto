@@ -54,6 +54,8 @@ export function RfqCard({ rfq, you }: { rfq: RfqView; you?: string }) {
               </span>
             ) : null}
           </span>
+        ) : rfq.revealed ? (
+          <span className="lot-open">no winner, refunded</span>
         ) : (
           <span className="lot-open">
             open lot <span aria-hidden="true">→</span>

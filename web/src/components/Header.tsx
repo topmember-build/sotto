@@ -69,8 +69,18 @@ export function Header() {
           </div>
         </div>
         {error ? (
-          <div className="header-error" onClick={clearError} role="alert">
-            <Note tone="err">{error}</Note>
+          <div className="header-error" role="alert">
+            <Note tone="err">
+              {error}{' '}
+              <button
+                type="button"
+                onClick={clearError}
+                aria-label="Dismiss error"
+                style={{ background: 'none', border: 0, color: 'inherit', cursor: 'pointer', textDecoration: 'underline' }}
+              >
+                dismiss
+              </button>
+            </Note>
           </div>
         ) : null}
       </div>
