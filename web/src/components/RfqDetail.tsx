@@ -680,7 +680,8 @@ export function RfqDetail({ id }: { id: number }) {
                       {busy === 'bid' ? 'Encrypting & sealing…' : 'Seal & submit bid'}
                     </button>
                     <div className="hint">
-                      Encrypted in your browser (FHEVM input proof) before it leaves the device. Score ={' '}
+                      Submit before the countdown ends: browser encryption and the wallet confirmation take about 15
+                      seconds. Encrypted in your browser (FHEVM input proof) before it leaves the device. Score ={' '}
                       <span className="mono">wPrice × price + wSpeed × days</span>; bids above the buyer&apos;s
                       budget are gated out under encryption. One bid per wallet, no edits.
                     </div>

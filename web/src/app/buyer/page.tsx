@@ -430,10 +430,11 @@ function BuyerConsole() {
           </div>
 
           <div className="form-grid two">
-            <Field label="Bidding window" hint="sellers can bid until this elapses, then anyone can close()">
+            <Field label="Bidding window" hint="sellers can bid until this elapses, then anyone can close(). 1 minute is tight: use 3 to 5 minutes for a first walkthrough.">
               <select className="input" value={windowMin} onChange={(e) => setWindowMin(e.target.value)}>
-                <option value="1">1 minute (GATE C run)</option>
-                <option value="2">2 minutes (live demo)</option>
+                <option value="1">1 minute (practiced GATE C run)</option>
+                <option value="2">2 minutes</option>
+                <option value="3">3 minutes (walkthrough)</option>
                 <option value="5">5 minutes</option>
                 <option value="10">10 minutes</option>
                 <option value="30">30 minutes</option>
