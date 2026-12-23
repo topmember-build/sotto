@@ -39,6 +39,8 @@
     "deploy:bscTestnet": "hardhat ignition deploy --network bscTestnet ignition/modules/FHECounter.ts",
     "abi:web": "node scripts/export-web-abi.mjs",
     "artifact-size": "node scripts/artifact-size.mjs",
+    "judge": "npm run compile && node scripts/judge.mjs",
+    "leak-lens": "npm run compile && node scripts/leak-lens.mjs",
     "spike": "node scripts/spike.mjs",
     "sotto-testnet": "node scripts/sotto-testnet.mjs",
     "token-spike": "node scripts/token-spike.mjs",

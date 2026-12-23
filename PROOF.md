@@ -188,3 +188,17 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
   deployed app. Needs a human with a browser wallet and testnet tBNB.
 - Mainnet deployment and an external audit.
 - The browser app routing through the mixnet (the Node reference client is the tested path).
+
+## 6. Leak Lens and the live judge check
+
+- **Leak Lens:** the same three-bid auction (budget 45,000; weights 60/40; bids 42,000/20d,
+  44,000/5d, 40,000/30d) ran on the deliberately public `NaiveRFQ` baseline at
+  `0x7c04c529d9b1dc1c338320ae05afac0b0bb7ef4e` (deploy tx
+  `0xe0b8cc0ee31d6e8b411a8306d736347f633dfb72378a00c29290231aeb08bde6`) and on Sotto RFQ #0.
+  From the baseline logs alone, `npm run leak-lens` reconstructs **9 of 9** secret values
+  (budget, both weights, three prices, three delivery times). From Sotto public state it
+  reconstructs **0 of 9**. Full output: `evidence/leak-lens/report.md` and `comparison.json`.
+- **Live judge check:** `npm run judge` reads the hardened deployment through public RPC with no
+  wallet and passes **50 of 50** checks: contract pair, RFQ #0 to #2 settled, budget handle equals
+  escrow deposit handle, owner blind to the budget and all six bids, buyer and winner limited to
+  their allowed reads, stranger blind, artifact sizes under EIP-170.

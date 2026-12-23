@@ -1,5 +1,11 @@
 # Sotto
 
+[![CI](https://github.com/topmember-build/sotto/actions/workflows/main.yml/badge.svg)](https://github.com/topmember-build/sotto/actions/workflows/main.yml)
+![tests](https://img.shields.io/badge/tests-27%20passing-2FA46A)
+![judge](https://img.shields.io/badge/judge-50%20checks%20live-5BA4FF)
+![network](https://img.shields.io/badge/network-BSC%20testnet-FFCC33)
+![license](https://img.shields.io/badge/license-BSD--3--Clause--Clear-black)
+
 **Name your price. Not your limit.**
 
 Sotto is a confidential RFQ (sealed-bid procurement) protocol on BNB Smart Chain. A buyer posts a
@@ -21,6 +27,7 @@ hides who sent which request.
 | **Tracks** | Zama (FHE core) and Nym (mixnet transport), one build for the BNB Privacy Hackathon |
 
 **Contents:** [Why Sotto exists](#why-sotto-exists) · [What it does](#what-it-does) ·
+[Leak Lens](#leak-lens-the-same-auction-without-sotto) ·
 [Try it now](#try-it-now-for-judges) · [Live on BSC testnet](#what-is-live-on-bsc-testnet) ·
 [Who learns what](#who-learns-what) · [How it works](#how-it-works) ·
 [The Nym layer](#the-nym-layer-hiding-the-messenger) · [Repository layout](#repository-layout) ·
@@ -97,13 +104,36 @@ autonomous agents that need to buy or sell services without publishing their res
 
 ---
 
+## Leak Lens: the same auction without Sotto
+
+Run the same three-bid auction (budget 45,000; weights 60/40; bids 42,000/20d, 44,000/5d,
+40,000/30d) on a deliberately public baseline (`NaiveRFQ`) and on Sotto. From the baseline's
+logs alone, a script reconstructs **9 of 9** secret values: the budget, both weights, every bid
+price and delivery time, and the winning price. From Sotto's public state the same lens
+reconstructs **0 of 9**; it sees ciphertext handles, the funding bit and the winner index.
+
+| Secret value | NaiveRFQ from public logs | Sotto from public state |
+|---|---|---|
+| Buyer budget | 45,000 | not recoverable |
+| Weights (price / speed) | 60 / 40 | not recoverable |
+| Bid A / B / C price and days | 42,000/20 · 44,000/5 · 40,000/30 | not recoverable |
+| **Secret values recovered** | **9 of 9** | **0 of 9** |
+
+Run it: `npm run leak-lens` (deploys a fresh baseline, about a minute). Report:
+[`evidence/leak-lens/report.md`](evidence/leak-lens/report.md). Baseline contract:
+[`0x7c04...ef4e`](https://testnet.bscscan.com/address/0x7c04c529d9b1dc1c338320ae05afac0b0bb7ef4e).
+`NaiveRFQ` exists only to make the leak visible and is not part of Sotto.
+
+---
+
 ## Try it now (for judges)
 
 | Time | What to do | Where | What you should see |
 |---|---|---|---|
 | 30 s | Open the public ledger. No wallet needed. | https://sotto-eight-iota.vercel.app/observer | Every live RFQ with its sealed budget handle, public funding bit, state and winner. RFQ #0, #1 and #2 are settled: three funded auctions, twelve sealed bids. |
+| 30 s | Run the live judge check. No wallet. | `npm install && npm run judge` | 50 of 50 checks pass: contract pair, RFQ #0 to #2 settled, budget handle equals escrow deposit handle, owner blind to the budget and all 6 bids, buyer and winner limited, stranger blind. |
 | 2 min | Open the 6-bid maximum auction and the mixnet auction. No wallet needed. | [/rfq/1](https://sotto-eight-iota.vercel.app/rfq/1) and [/rfq/2](https://sotto-eight-iota.vercel.app/rfq/2) | Sealed bid chips, the escrow card (RFQ budget handle equals escrow deposit handle), the live ACL truth table (owner and losing sellers denied), and a plain statement of what the public learns. |
-| 2 min | Run the contract tests. | `npm install && npm test` | 27 passing tests (FHECounter 3, SottoRFQ 15, SottoEscrow 9), including underfunded, zero-bid, forged-proof, score-overflow and blindness cases. |
+| 2 min | Run the contract tests. | `npm test` | 27 passing tests (FHECounter 3, SottoRFQ 15, SottoEscrow 9), including underfunded, zero-bid, forged-proof, score-overflow and blindness cases. |
 | 5 min | Read the live transactions. | [PROOF.md](PROOF.md) | Every step of RFQ #0 (3 bids), #1 (6 bids) and #2 (GATE D over the mixnet) with tx hashes, gas, balances and denials. |
 | 5 min | Check the chain yourself. | `SottoRFQ` at `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` | `isBudgetReadable(1, owner)` is `false`; `isPriceReadable(1, 0, buyer)` is `false`; `isPriceReadable(1, 2, buyer)` is `true`. |
 | 10 min | Follow the Nym evidence. | [ROUTING.md](ROUTING.md), `evidence/nym/` | Flow inventory, IP diff, latency table, cold key fetch, bypass detector test and GATE D results. |
@@ -462,6 +492,8 @@ Notes for reproducing the live mixnet runs:
 
 | Check | Result | Evidence |
 |---|---|---|
+| Live judge check | 50 of 50 checks pass, no wallet | `npm run judge` |
+| Leak Lens | NaiveRFQ logs reconstruct 9 of 9 secret values; Sotto public state 0 of 9 | `npm run leak-lens`, `evidence/leak-lens/report.md` |
 | Contract tests | 27 passing: FHECounter 3, SottoRFQ 15, SottoEscrow 9 | `npm test` |
 | HCU estimates | 6-bid `close()` 11,004,256 HCU / depth 2,114,000; settlement 1,334,096 HCU / depth 586,000 | test output, PROOF.md section 1 |
 | Type checks | root and web clean | `npm run build:ts`, `npm run web:typecheck` |
