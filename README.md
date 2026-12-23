@@ -8,32 +8,55 @@
 
 **Name your price. Not your limit.**
 
+**Leak Lens result:** the same three-bid auction on a deliberately public baseline leaks **9 of 9** secret values from its logs. On Sotto, the same lens recovers **0 of 9**. [See the comparison](https://sotto-eight-iota.vercel.app/leak) · [Evidence](evidence/leak-lens/report.md)
+
+**[Live app](https://sotto-eight-iota.vercel.app)** · **[Leak Lens](https://sotto-eight-iota.vercel.app/leak)** · **[Proof](PROOF.md)** · **[Nym routing report](ROUTING.md)** · **[Audit](AUDIT.md)** · **[Mainnet readiness](MAINNET.md)** · **[Limits](LIMITATIONS.md)** · **[Code](https://github.com/topmember-build/sotto)**
+
 Sotto is a confidential RFQ (sealed-bid procurement) protocol on BNB Smart Chain. A buyer posts a
 job with an encrypted budget and encrypted scoring weights. Sellers submit encrypted prices and
 delivery times. Zama FHEVM scores every bid, enforces the budget and picks the winner without
 decrypting any bid. Losing bids are never decryptable, by anyone. A Nym mixnet reference client
 hides who sent which request.
 
-| | |
-|---|---|
-| **Live app** | https://sotto-eight-iota.vercel.app |
-| **Code** | https://github.com/topmember-build/sotto |
-| **Network** | BNB Smart Chain testnet (chain 97) |
-| **Nym routing report** | [ROUTING.md](ROUTING.md) |
-| **Proof of every claim** | [PROOF.md](PROOF.md) |
-| **`SottoRFQ`** | `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` |
-| **`SottoEscrow`** | `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` (created inside the `SottoRFQ` constructor) |
-| **Settlement asset** | cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78` (ERC-7984) |
-| **Tracks** | Zama (FHE core) and Nym (mixnet transport), one build for the BNB Privacy Hackathon |
+## Disclosure matrix
 
-**Contents:** [Why Sotto exists](#why-sotto-exists) · [What it does](#what-it-does) ·
+| Value | Buyer | Winning seller | Losing seller | Owner / platform | Public chain |
+|---|---|---|---|---|---|
+| Budget | yes | no | no | no | no |
+| Weights | yes | no | no | no | no |
+| Own bid | - | yes | yes | no | no |
+| Competing bids | no | no | no | no | no |
+| Winner identity | yes | yes | yes | yes | yes |
+| Settlement amount | yes | yes | no | no | no |
+
+**Why FHE is load-bearing:** commit-reveal reveals every bid at the end; a mixer or private RPC
+hides the messenger but not the numbers; a TEE brings back a trusted operator; ZK proves
+statements about your own secret, not joint computation over other people's secrets. FHE is the
+only primitive here that gives a public computation over mutually secret inputs with no trusted
+party. **Why BNB Chain:** a 6-bid encrypted auction fits the 20M HCU transaction limit (11.0M
+measured), and BSC fees make it viable.
+
+## Try it in 60 seconds
+
+| Time | What to do | Where | What you should see |
+|---|---|---|---|
+| 15 s | See what a public auction leaks. No wallet. | https://sotto-eight-iota.vercel.app/leak | The baseline's logs reconstruct budget, weights and every bid; Sotto's public state gives 0 of 9. |
+| 30 s | Run the live judge check. No wallet. | `npm install && npm run judge` | 50 of 50 checks pass: contract pair, settled RFQs, handle identity, ACL truth table, EIP-170 sizes. |
+| 30 s | Open the public ledger. No wallet. | https://sotto-eight-iota.vercel.app/observer | Three settled auctions, twelve sealed bids, handles and a funding bit. |
+| 2 min | Open the 6-bid maximum auction and the mixnet auction. | [/rfq/1](https://sotto-eight-iota.vercel.app/rfq/1) and [/rfq/2](https://sotto-eight-iota.vercel.app/rfq/2) | Sealed bid chips, escrow handle identity, the live ACL truth table and what the public learns. |
+| 2 min | Run the contract tests. | `npm test` | 27 passing tests: FHECounter 3, SottoRFQ 15, SottoEscrow 9. |
+
+Deployed on BNB Smart Chain testnet (chain 97): `SottoRFQ` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3`, `SottoEscrow` `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` (created inside the `SottoRFQ` constructor), settled in cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78` (ERC-7984). Tracks: Zama (FHE core) and Nym (mixnet transport), one build for the BNB Privacy Hackathon.
+
+**Contents:** [Disclosure matrix](#disclosure-matrix) · [Try it in 60 seconds](#try-it-in-60-seconds) ·
+[Why Sotto exists](#why-sotto-exists) · [What it does](#what-it-does) ·
 [Leak Lens](#leak-lens-the-same-auction-without-sotto) ·
 [Try it now](#try-it-now-for-judges) · [Live on BSC testnet](#what-is-live-on-bsc-testnet) ·
 [Who learns what](#who-learns-what) · [How it works](#how-it-works) ·
 [The Nym layer](#the-nym-layer-hiding-the-messenger) · [Repository layout](#repository-layout) ·
 [Run it](#run-it) · [Verification and proof](#verification-and-proof) ·
 [Security and limits](#security-model-and-limits) · [Track fit](#track-fit-and-judging-map) ·
-[FAQ](#faq) · [License](#license-and-credits)
+[FAQ](#faq) · [License](#license-and-credits) · [Audit log](AUDIT.md) · [Mainnet readiness](MAINNET.md)
 
 ---
 

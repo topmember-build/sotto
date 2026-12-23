@@ -15,6 +15,15 @@ measures what the mixnet costs.
   `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` on BSC testnet (chain 97).
 - **Run dates:** 2026-12-20, 2026-12-21 and 2026-12-22 (UTC).
 
+## Nym rubric map
+
+| Criterion | Weight | Where it is answered | Evidence |
+|---|---:|---|---|
+| Flow coverage and clearnet exceptions | 30 | Section 2 lists every outbound flow (15 rows); only the 3 tunnel-setup rows are clearnet, before the application phase. Section 1 states the fail-closed allowlist and the 4 allowlisted hosts. Section 3 proves the socket-level bypass detector catches a planted direct leak. | Section 2 table; `scripts/nym/transport.mjs`; `scripts/nym/bypass-detector.mjs`; `bypass.test.mjs` 5 of 5; `fhe-key.test.mjs` 2 of 2. |
+| Routing report | 25 | Section 4 source-IP diff; section 5 latency for 3 real flows with and without the mixnet, 5 runs per cell, median and p95; section 6 cold FHE key and CRS fetch; section 7 GATE D; section 10 honest limits. | `evidence/nym/ip-diff.txt`, `echo-ip.log`; `latency.json`, `latency.md`; `fhe-key-cold.log`; `e2e-rfq.json`, `e2e-rfq.log`. |
+| BNB Chain functionality over the mixnet | 25 | Section 7 GATE D: a complete funded RFQ on BSC testnet (create, funding bit, attest, 3 sealed bids, close, reveal, atomic settlement, ACL denials) executed over the mixnet. | `evidence/nym/e2e-rfq.json`: RFQ #2 on `SottoRFQ` `0x088a1c5d...42d3`, 223 mixnet calls, 13 of 13 checks `[ok]`, 0 bypasses, 7 live `NOT_ENTITLED` denials. |
+| BNB stack usage | 20 | Section 8 maps each BNB component and its route: chain 97, `SottoRFQ`, `SottoEscrow`, cUSDCMock and USDCMock, BSC JSON-RPC, Zama FHEVM on BSC testnet with the relayer and Sepolia key check. | Section 8 table; deployed addresses at the top of this report; `PROOF.md` section 2. |
+
 ## 1. The transport rule
 
 `scripts/nym/transport.mjs` is the only network entry point for the reference client:

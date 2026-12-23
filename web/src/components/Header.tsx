@@ -12,6 +12,7 @@ const LINKS = [
   { href: '/buyer', num: '01', label: 'Buyer' },
   { href: '/seller', num: '02', label: 'Seller' },
   { href: '/observer', num: '03', label: 'Ledger' },
+  { href: '/leak', num: '04', label: 'Leak Lens' },
 ];
 
 export function Header() {

@@ -129,6 +129,27 @@ export default function HomePage() {
 
       <Ticker />
 
+      {/* ── Leak Lens ────────────────────────────────────────────────── */}
+      <Reveal>
+        <section className="band">
+          <Card className="flat">
+            <div className="row" style={{ justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+              <div>
+                <div className="kicker">Leak Lens</div>
+                <div className="card-title">A public auction leaks 9 of 9 secret values. Sotto leaks 0 of 9.</div>
+                <div className="card-sub">
+                  The same three-bid auction on a plaintext baseline and on Sotto, reconstructed from public data
+                  alone.
+                </div>
+              </div>
+              <Link className="btn btn-primary" href="/leak">
+                See the comparison <span className="btn-arrow" aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </Card>
+        </section>
+      </Reveal>
+
       {/* ── three doors ──────────────────────────────────────────────── */}
       <section className="band">
         <div className="section-head">

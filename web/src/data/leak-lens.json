@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-12-23T07:16:24.846Z",
+  "chainId": 97,
+  "baseline": {
+    "contract": "0x7c04c529d9b1dc1c338320ae05afac0b0bb7ef4e",
+    "deployTx": "0xe0b8cc0ee31d6e8b411a8306d736347f633dfb72378a00c29290231aeb08bde6",
+    "rfqId": 0,
+    "createTx": "0x5e386e42e5c6ce38fd95cbbf6262271ff13bcd2f12d8efb6d8ecbf728e29ed69",
+    "bidTxs": [
+      {
+        "seller": "A",
+        "tx": "0xb968ca0633f9e38cfd9ce6c8e130867e6f37b72240803ef3906ae8717aec2c1b"
+      },
+      {
+        "seller": "B",
+        "tx": "0xc99eadbd5c8b6c052d0a8d9ad5b4e238244c0a76904b379753a93715a5e67c9e"
+      },
+      {
+        "seller": "C",
+        "tx": "0xd3017b894ab3aef240144d106b7533a2d40c0410244159e0298d7118cc129af3"
+      }
+    ],
+    "closeTx": "0xe1b62a7cdd1db38fb09412fb738c12c8cda0bfe84a60ffa5af47e75d395c24a3",
+    "recovered": {
+      "budget": "45000000000",
+      "wPrice": "60",
+      "wSpeed": "40",
+      "bids": [
+        {
+          "idx": 0,
+          "seller": "0xCBc3024df96442Ea595800D6d9c7FB76F61406e4",
+          "price": "42000000000",
+          "deliveryDays": "20"
+        },
+        {
+          "idx": 1,
+          "seller": "0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f",
+          "price": "44000000000",
+          "deliveryDays": "5"
+        },
+        {
+          "idx": 2,
+          "seller": "0x92EE01D6ED54E8cf532B8BEEC36319e884444108",
+          "price": "40000000000",
+          "deliveryDays": "30"
+        }
+      ],
+      "winner": "0x92EE01D6ED54E8cf532B8BEEC36319e884444108",
+      "winnerIndex": 2,
+      "winningPrice": "40000000000"
+    },
+    "secretValuesRecovered": 9,
+    "secretValuesTotal": 9
+  },
+  "sotto": {
+    "contract": "0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3",
+    "rfqId": 0,
+    "public": {
+      "buyer": "0xe31D258140673614EC0195b1F2d20EB12EDE2b2A",
+      "deadline": "1797920431",
+      "bidCount": 3,
+      "funding": 1,
+      "winnerIndex": 2,
+      "winner": "0x92EE01D6ED54E8cf532B8BEEC36319e884444108",
+      "budgetHandle": "0xcd7fc0513d5943b18e2b5a6d37d3b8f294a792a1d70000000000000000610500",
+      "wPriceHandle": "0xa21073ab2ffab3d13143fc296d6bc9815096e12ffa0100000000000000610500",
+      "wSpeedHandle": "0x790beb9799fa4a1c7fe4370d7a82e347d12e98dcb90200000000000000610500",
+      "winnerIdxHandle": "0x3872e4c916c122be71526ae475214af2f7728e6ea3ff00000000000000610200",
+      "fundingOkHandle": "0x00215ad5088cad5f51583df3daa9f47dbebf2707e6ff00000000000000610000",
+      "bids": [
+        {
+          "idx": 0,
+          "seller": "0xCBc3024df96442Ea595800D6d9c7FB76F61406e4",
+          "priceHandle": "0xee38a1e801194d3db7f69033ddeb14a9c9f137bed00000000000000000610500",
+          "deliveryDaysHandle": "0xf556f3161fd94f67fc032c750356e690115c65f9180100000000000000610500"
+        },
+        {
+          "idx": 1,
+          "seller": "0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f",
+          "priceHandle": "0x0b709ba4fbc86c190bfcd4e3fdde90487a3c046a8b0000000000000000610500",
+          "deliveryDaysHandle": "0xfaf71f94cbdb778ac9b30513d2b994c534121238b10100000000000000610500"
+        },
+        {
+          "idx": 2,
+          "seller": "0x92EE01D6ED54E8cf532B8BEEC36319e884444108",
+          "priceHandle": "0xa8e4d062bc43962bd9d085936187d4916ee4efb5090000000000000000610500",
+          "deliveryDaysHandle": "0x896857c2187a9ebe469a9f51535fc49bd99e6fc6c90100000000000000610500"
+        }
+      ]
+    },
+    "secretValuesRecovered": 0,
+    "secretValuesTotal": 9
+  }
+}

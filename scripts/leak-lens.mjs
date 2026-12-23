@@ -324,8 +324,10 @@ Opaque handles, not values:
 Full data: [comparison.json](comparison.json).
 `;
   writeFileSync('evidence/leak-lens/report.md', report);
+  mkdirSync('web/src/data', { recursive: true });
+  writeFileSync('web/src/data/leak-lens.json', `${JSON.stringify(evidence, null, 2)}\n`);
 
-  console.log('\nWrote evidence/leak-lens/comparison.json and evidence/leak-lens/report.md');
+  console.log('\nWrote evidence/leak-lens/comparison.json, evidence/leak-lens/report.md and web/src/data/leak-lens.json');
   console.log(`Baseline contract: ${addrUrl(naiveAddress)}`);
   console.log('Leak Lens: NaiveRFQ leaked 9/9 secret values; Sotto leaked 0/9.');
 }
