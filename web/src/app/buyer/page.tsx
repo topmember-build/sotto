@@ -192,8 +192,8 @@ function BuyerConsole() {
         throw new Error(`Each weight must be at most ${MAX_WEIGHT.toLocaleString()} (contract bound).`);
       }
       const mins = Number(windowMin);
-      if (!Number.isFinite(mins) || mins < 1 || mins > 43_200) {
-        throw new Error('Bidding window must be between 1 minute and 30 days.');
+      if (!Number.isFinite(mins) || mins < 3 || mins > 43_200) {
+        throw new Error('Bidding window must be between 3 minutes and 30 days.');
       }
       if (!operatorOk) throw new Error('Approve the escrow as operator first (step 3).');
 
@@ -430,11 +430,9 @@ function BuyerConsole() {
           </div>
 
           <div className="form-grid two">
-            <Field label="Bidding window" hint="sellers can bid until this elapses, then anyone can close(). 1 minute is tight: use 3 to 5 minutes for a first walkthrough.">
+            <Field label="Bidding window" hint="Sellers can bid until this elapses, then anyone can close(). The countdown starts when createRfq is mined, before attestFunding, so the minimum is 3 minutes: attestation plus three seller bids cannot fit in one.">
               <select className="input" value={windowMin} onChange={(e) => setWindowMin(e.target.value)}>
-                <option value="1">1 minute (practiced GATE C run)</option>
-                <option value="2">2 minutes</option>
-                <option value="3">3 minutes (walkthrough)</option>
+                <option value="3">3 minutes (GATE C / walkthrough)</option>
                 <option value="5">5 minutes</option>
                 <option value="10">10 minutes</option>
                 <option value="30">30 minutes</option>
