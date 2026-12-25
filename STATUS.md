@@ -7,9 +7,9 @@ _Last updated: 2026-12-25 (first wallet-driven run RFQ #10; deadline buffer, 5-m
 - **First live wallet run (owner, MetaMask, deployed app):** RFQ #10 on `0x088a1c5d...42d3`, buyer `0x65D3...F227` (owner wallet, 10,000 cUSDCMock), budget 1,000, weights 60/40, 3-minute window.
   - `createRfq` 07:05:17 UTC (`0x06eb96d9...6535ec`, 1,263,888 gas), `attestFunding` 07:05:38 (`0x18392e8a...57d1`, 398,461 gas).
   - Bid #0 `0xBe48...C9a6` (price 950, days 20) 07:06:29 (`0x9951b7a9...46c69`, 705,173 gas); bid #1 `0xb36C...b477` (price 980, days 5) 07:07:11 (`0xbe080446...18c9b`, 690,595 gas). Deadline 07:07:48.
-  - Third seller encrypted 900/30 but the bid was mined after the deadline and reverted; the app showed only `Transaction reverted: 0x21974ac4...`.
+  - Third seller `0xE609...CDD4` encrypted 900/30; the bid was mined at 07:07:51, three seconds after the deadline, and reverted with `DeadlinePassed()` (`0x21974ac4...fe5b`, 34,490 gas); the app showed only `Transaction reverted: 0x21974ac4...`. With the 60 s buffer the deadline would have been 07:08:48 and that 07:07:51 bid would have counted.
   - `close()` 07:08:25 (`0x42069d7d...5e4ecf`, 778,630 gas); `finalizeReveal` 07:08:52 (`0x8a1d38a4...6ab307`, 1,216,710 gas); winner index 0 (`0xBe48...C9a6`) paid 950 cUSDCMock; deposit `Settled`.
-  - Gas paid at 1 gwei: buyer 0.003658 tBNB, bidders 0.000705 and 0.000691 tBNB.
+  - Gas paid at 1 gwei: buyer 0.003658 tBNB, bidders 0.000705 and 0.000691 tBNB (the reverted third bid cost 0.000034 tBNB). Seller balances after the run: `0xBe48...C9a6` 0.00981, `0xb36C...b477` 0.00929, `0xE609...CDD4` 0.00997 tBNB.
   - Evidence: `evidence/live/gatec-2026-12-25/README.md` + 4 stills (`01-buyer-form.png`, `02-third-seller-encrypting.png`, `03-deadline-passed.png`, `04-settled-acl.png`); source recording `C:\Users\user\Videos\Screen Recordings\Screen Recording 2026-12-25 080917.mp4` (4:55, 1432x964).
 - **What the run exposed and the fixes deployed:**
   - **Deadline lost 29 s before mining.** The buyer page computed `deadline` from a block timestamp fetched before browser encryption and MetaMask confirmation; `createRfq` was mined at 07:05:17 with deadline 07:07:48, so the 3-minute window was 2:31. Fixed: encrypt first, then read a fresh block and add a 60 s confirmation buffer.
