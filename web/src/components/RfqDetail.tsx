@@ -681,8 +681,8 @@ export function RfqDetail({ id }: { id: number }) {
                     </button>
                     <div className="hint">
                       Submit before the countdown ends: the window starts when createRfq is mined, and browser
-                      encryption plus the wallet confirmation take about 15 seconds. A 3-minute window leaves room for
-                      attestation and three seller bids. Encrypted in your browser (FHEVM input proof) before it leaves the device. Score ={' '}
+                      encryption plus the wallet confirmation take about 15 to 30 seconds. Encrypted in your browser
+                      (FHEVM input proof) before it leaves the device. Score ={' '}
                       <span className="mono">wPrice × price + wSpeed × days</span>; bids above the buyer&apos;s
                       budget are gated out under encryption. One bid per wallet, no edits.
                     </div>

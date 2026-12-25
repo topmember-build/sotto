@@ -192,8 +192,8 @@ function BuyerConsole() {
         throw new Error(`Each weight must be at most ${MAX_WEIGHT.toLocaleString()} (contract bound).`);
       }
       const mins = Number(windowMin);
-      if (!Number.isFinite(mins) || mins < 3 || mins > 43_200) {
-        throw new Error('Bidding window must be between 3 minutes and 30 days.');
+      if (!Number.isFinite(mins) || mins < 5 || mins > 43_200) {
+        throw new Error('Bidding window must be between 5 minutes and 30 days.');
       }
       if (!operatorOk) throw new Error('Approve the escrow as operator first (step 3).');
 
@@ -214,10 +214,14 @@ function BuyerConsole() {
         // Decryption unavailable (no ciphertext yet or relayer hiccup): do not treat it as zero.
       }
 
-      const block = await publicClient.getBlock();
-      const deadline = block.timestamp + BigInt(Math.round(mins * 60));
       setBusy('create-encrypt');
       const enc = await encryptUint64(sdk!, SOTTO_RFQ, account!, [budgetUnits, wp, ws]);
+
+      // Read the block AFTER encryption and add a 60 s buffer: the deadline is an argument, and
+      // the clock only starts when the transaction is mined. Without the buffer the wallet
+      // confirmation time was silently eaten from the window (29 s in the first live run).
+      const block = await publicClient.getBlock();
+      const deadline = block.timestamp + BigInt(Math.round(mins * 60)) + 60n;
 
       setBusy('create-tx');
       const hash = await writeRfq(walletClient!, account!, 'createRfq', [
@@ -430,10 +434,9 @@ function BuyerConsole() {
           </div>
 
           <div className="form-grid two">
-            <Field label="Bidding window" hint="Sellers can bid until this elapses, then anyone can close(). The countdown starts when createRfq is mined, before attestFunding, so the minimum is 3 minutes: attestation plus three seller bids cannot fit in one.">
+            <Field label="Bidding window" hint="Sellers can bid until this elapses, then anyone can close(). The countdown starts when createRfq is mined, before attestFunding, and a 60 s confirmation buffer is added. 5 minutes is the practical minimum: a 3-minute run fit only two seller bids live.">
               <select className="input" value={windowMin} onChange={(e) => setWindowMin(e.target.value)}>
-                <option value="3">3 minutes (GATE C / walkthrough)</option>
-                <option value="5">5 minutes</option>
+                <option value="5">5 minutes (GATE C / walkthrough)</option>
                 <option value="10">10 minutes</option>
                 <option value="30">30 minutes</option>
                 <option value="60">1 hour</option>

@@ -1,6 +1,6 @@
 import type { ZamaSDK } from '@zama-fhe/sdk';
 import type { Address, Hash, PublicClient, WalletClient } from 'viem';
-import { zeroAddress } from 'viem';
+import { createPublicClient, http, zeroAddress } from 'viem';
 import { bscTestnet } from 'viem/chains';
 
 import {
@@ -9,6 +9,7 @@ import {
   ERC20_ABI,
   MAX_BIDS,
   NO_WINNER,
+  RPC_URL,
   SOTTO_ESCROW,
   SOTTO_ESCROW_ABI,
   SOTTO_RFQ,
@@ -195,12 +196,30 @@ type RfqWrite =
   | 'finalizeReveal'
   | 'reclaimEmpty';
 
+// BSC testnet accepts 0.1 gwei, but wallets default to 1 gwei (10x the real cost). Propose the
+// node's gas price so a full 3-bid RFQ costs ~0.0004 tBNB instead of ~0.004 tBNB. If the read
+// fails, omit the field and let the wallet estimate as before.
+const gasClient = createPublicClient({
+  chain: bscTestnet,
+  transport: http(typeof window === 'undefined' ? RPC_URL : '/api/rpc', { timeout: 15_000, retryCount: 2 }),
+});
+
+async function suggestedGasPrice(): Promise<bigint | undefined> {
+  try {
+    const gp = await gasClient.getGasPrice();
+    return gp > 0n ? gp : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function writeRfq(
   walletClient: WalletClient,
   account: Address,
   functionName: RfqWrite,
   args: readonly unknown[],
 ): Promise<Hash> {
+  const gasPrice = await suggestedGasPrice();
   return (walletClient.writeContract as unknown as (p: unknown) => Promise<Hash>)({
     address: SOTTO_RFQ,
     abi: SOTTO_RFQ_ABI,
@@ -208,10 +227,12 @@ export async function writeRfq(
     args,
     account,
     chain: bscTestnet,
+    ...(gasPrice ? { gasPrice } : {}),
   });
 }
 
 export async function mintUsdc(walletClient: WalletClient, account: Address, amount: bigint): Promise<Hash> {
+  const gasPrice = await suggestedGasPrice();
   return (walletClient.writeContract as unknown as (p: unknown) => Promise<Hash>)({
     address: USDCMOCK,
     abi: ERC20_ABI,
@@ -219,10 +240,12 @@ export async function mintUsdc(walletClient: WalletClient, account: Address, amo
     args: [account, amount],
     account,
     chain: bscTestnet,
+    ...(gasPrice ? { gasPrice } : {}),
   });
 }
 
 export async function setEscrowOperator(walletClient: WalletClient, account: Address): Promise<Hash> {
+  const gasPrice = await suggestedGasPrice();
   return (walletClient.writeContract as unknown as (p: unknown) => Promise<Hash>)({
     address: CUSDCMOCK,
     abi: CONF_TOKEN_ABI,
@@ -230,6 +253,7 @@ export async function setEscrowOperator(walletClient: WalletClient, account: Add
     args: [SOTTO_ESCROW, (1n << 48n) - 1n],
     account,
     chain: bscTestnet,
+    ...(gasPrice ? { gasPrice } : {}),
   });
 }
 
