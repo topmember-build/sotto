@@ -1,6 +1,6 @@
 import type { ZamaSDK } from '@zama-fhe/sdk';
-import type { Address, Hash, PublicClient, WalletClient } from 'viem';
-import { createPublicClient, http, zeroAddress } from 'viem';
+import type { Address, Hash, Hex, PublicClient, WalletClient } from 'viem';
+import { createPublicClient, decodeErrorResult, http, zeroAddress } from 'viem';
 import { bscTestnet } from 'viem/chains';
 
 import {
@@ -255,6 +255,77 @@ export async function setEscrowOperator(walletClient: WalletClient, account: Add
     chain: bscTestnet,
     ...(gasPrice ? { gasPrice } : {}),
   });
+}
+
+const REVERT_TEXT: Record<string, string> = {
+  DeadlinePassed: 'the bidding deadline has passed',
+  DeadlineNotReached: 'the bidding deadline has not been reached yet',
+  RfqNotFunded: 'the RFQ is not funded yet',
+  FundingAlreadyResolved: 'the funding bit is already resolved',
+  RfqAlreadyClosed: 'the RFQ is already closed',
+  RfqNotClosed: 'the RFQ is not closed yet',
+  AlreadyRevealed: 'the winner is already revealed',
+  AuctionFull: 'this RFQ already has six bids',
+  AlreadyBid: 'this wallet already has a bid on this RFQ',
+  BuyerCannotBid: 'the buyer cannot bid on their own RFQ',
+  NoBids: 'the RFQ has no bids',
+  HasBids: 'the RFQ has bids and cannot be reclaimed',
+  BadHandles: 'one of the encrypted inputs was empty',
+  UnknownWinnerIndex: 'the revealed winner index is out of range',
+  NotBuyer: 'only the buyer can do that',
+  RfqNotFound: 'the RFQ does not exist',
+};
+
+function findRevertData(error: unknown): Hex | undefined {
+  const seen = new Set<unknown>();
+  let cur: unknown = error;
+  while (cur && typeof cur === 'object' && !seen.has(cur)) {
+    seen.add(cur);
+    const obj = cur as Record<string, unknown>;
+    for (const key of ['data', 'raw', 'revertData']) {
+      const v = obj[key];
+      if (typeof v === 'string' && /^0x[0-9a-fA-F]{8,}$/.test(v)) return v as Hex;
+      if (v && typeof v === 'object') {
+        const inner = (v as { data?: unknown }).data;
+        if (typeof inner === 'string' && /^0x[0-9a-fA-F]{8,}$/.test(inner)) return inner as Hex;
+      }
+    }
+    cur = obj.cause;
+  }
+  return undefined;
+}
+
+/** Turn a mined-but-reverted transaction into a readable reason where possible. */
+export async function explainRevert(publicClient: PublicClient, hash: Hash): Promise<string> {
+  try {
+    const [tx, receipt] = await Promise.all([
+      publicClient.getTransaction({ hash }),
+      publicClient.getTransactionReceipt({ hash }),
+    ]);
+    if (tx.to) {
+      const blockNumber = receipt.blockNumber > 0n ? receipt.blockNumber - 1n : undefined;
+      await publicClient.call({
+        account: tx.from,
+        to: tx.to,
+        data: tx.input,
+        value: tx.value,
+        ...(blockNumber !== undefined ? { blockNumber } : {}),
+      });
+    }
+  } catch (e) {
+    const data = findRevertData(e);
+    if (data) {
+      try {
+        const decoded = decodeErrorResult({ abi: SOTTO_RFQ_ABI, data });
+        const reason = REVERT_TEXT[decoded.errorName];
+        if (reason) return `Transaction reverted on-chain: ${reason} (${decoded.errorName}).`;
+        return `Transaction reverted on-chain: ${decoded.errorName}.`;
+      } catch {
+        // not a Sotto custom error; fall through to the generic message
+      }
+    }
+  }
+  return `Transaction reverted on-chain: ${hash}. Check the explorer for the revert reason.`;
 }
 
 // ── encryption / decryption via the Zama SDK ───────────────────────────────

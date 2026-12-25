@@ -156,14 +156,29 @@ one winner index per RFQ.
 - Audit fixes: per-RFQ remount so decrypted values never leak across RFQs; no-winner copy
   distinguishes zero-bid reclaims from over-budget auctions; the hero response panel is labelled
   as an illustration; buyer flow reads the new id from the `RfqCreated` event, surfaces attestation
-  errors, uses the block timestamp for the deadline, and never reports a failed balance decrypt as
-  zero; separate busy states for transactions and decryptions; wallet listeners detach on
-  disconnect; input bounds match the contract; ACL table compacted; header made opaque.
+  errors, never reports a failed balance decrypt as zero; separate busy states for transactions
+  and decryptions; wallet listeners detach on disconnect; input bounds match the contract; ACL
+  table compacted; header made opaque.
+- Timing and gas fixes (2026-12-25, from the first live wallet run): buyer flow encrypts first,
+  reads a fresh block, and sets `deadline = block.timestamp + window + 60 s`, so wallet
+  confirmation is not taken out of the window (29 s were lost in RFQ #10). The minimum bidding
+  window is 5 minutes; the 1-minute and 3-minute options were removed after live runs. Writes
+  propose the node gas price of 0.1 gwei instead of MetaMask's 1 gwei default (verified on chain:
+  a 21,000 gas transfer paid 0.1 gwei; the same RFQ #10 costs 0.00037 tBNB for the buyer and
+  0.00007 tBNB per bid). A reverted transaction is replayed with `eth_call` at the previous block
+  and its custom error is decoded (`DeadlinePassed`, `DeadlineNotReached`, `AlreadyBid`, etc.).
+- Wallet-connected run (2026-12-25, RFQ #10, `evidence/live/gatec-2026-12-25/`): the owner wallet
+  created RFQ #10 (budget 1,000, weights 60/40, 3-minute window), attested funding, two sellers
+  bid through MetaMask (`0xBe48...C9a6` at 07:06:29 and `0xb36C...b477` at 07:07:11), `close()`
+  ran at 07:08:25 and `finalizeReveal` at 07:08:52, settling bid #0 as winner. The third seller's
+  bid was mined after the 07:07:48 deadline and reverted. The recording and four stills are in
+  that folder. Still open for a full GATE C take: the third bid landing and the post-settlement
+  `NOT_ENTITLED` refusal plus winner decrypt steps.
 - Not verified by an agent: wallet-connected click paths and the stranger walkthrough (GATE C:
-  under 90 seconds of active work, excluding the programmed deadline wait; the buyer UI's minimum
-  bidding window is 3 minutes). The agent harness has no EIP-1193 wallet. The same SDK calls those
-  buttons wrap are the ones exercised live by `scripts/sotto-testnet.mjs` and
-  `scripts/nym/rfq-e2e.mjs`.
+  under 90 seconds of active work, excluding the programmed deadline wait; minimum bidding window
+  5 minutes). The agent harness has no EIP-1193 wallet; the wallet run above was performed by the
+  owner. The same SDK calls those buttons wrap are the ones exercised live by
+  `scripts/sotto-testnet.mjs` and `scripts/nym/rfq-e2e.mjs`.
 
 ## 4. Nym mixnet
 
@@ -186,8 +201,9 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
 ## 5. Not yet proven
 
 - GATE C: a stranger completing buyer, three bids, close and decrypt in under 90 seconds of active
-  work, excluding the programmed deadline wait (minimum window 3 minutes), on the deployed app.
-  Needs a human with a browser wallet and testnet tBNB.
+  work, excluding the programmed deadline wait (minimum window 5 minutes), on the deployed app.
+  RFQ #10 (2026-12-25) covers create, attest, two bids, close, reveal and settlement through
+  MetaMask; the third bid and the `NOT_ENTITLED` refusal steps still need a recorded run.
 - Mainnet deployment and an external audit.
 - The browser app routing through the mixnet (the Node reference client is the tested path).
 

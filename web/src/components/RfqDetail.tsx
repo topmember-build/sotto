@@ -22,6 +22,7 @@ import {
   depositStateLabel,
   DEPOSIT,
   encryptUint64,
+  explainRevert,
   FUNDING,
   hasBidFrom,
   MAX_BIDS,
@@ -61,7 +62,7 @@ export function RfqDetail({ id }: { id: number }) {
 
   const waitOk = async (hash: Hash) => {
     const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
-    if (receipt.status !== 'success') throw new Error(`Transaction reverted: ${hash}`);
+    if (receipt.status !== 'success') throw new Error(await explainRevert(publicClient, hash));
     return receipt;
   };
 

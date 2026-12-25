@@ -22,6 +22,7 @@ import { useRfqList } from '@/lib/hooks';
 import {
   decryptPublic,
   encryptUint64,
+  explainRevert,
   isOperator,
   mintUsdc,
   readPublicUsdc,
@@ -104,7 +105,7 @@ function BuyerConsole() {
 
   const waitOk = async (hash: Hash) => {
     const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 240_000 });
-    if (receipt.status !== 'success') throw new Error(`Transaction reverted: ${hash}`);
+    if (receipt.status !== 'success') throw new Error(await explainRevert(publicClient, hash));
     return receipt;
   };
 

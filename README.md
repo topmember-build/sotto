@@ -175,11 +175,20 @@ Run it: `npm run leak-lens` (deploys a fresh baseline, about a minute). Report:
 5. Press "try to decrypt it anyway" (or "try a losing bid") as a wallet with no ACL right: the
    relayer answers `NOT_ENTITLED`.
 
-**One honest caveat.** The agent harness that built this has no EIP-1193 wallet, so the
-wallet-connected click paths and the stranger walkthrough (GATE C: under 90 seconds of active work
-excluding the programmed deadline wait, minimum window 3 minutes) were not verified by an agent.
-The same SDK calls those buttons wrap are exercised live by
-`scripts/sotto-testnet.mjs` and `scripts/nym/rfq-e2e.mjs`.
+**First wallet-driven run (2026-12-25, RFQ #10).** The owner completed create, attest, two sealed
+bids, close, reveal and settlement through MetaMask on the deployed app; the third seller's bid
+missed the 3-minute deadline by seconds. Transaction hashes, gas and stills are in
+`evidence/live/gatec-2026-12-25/`. That run exposed three UX problems, all fixed and deployed:
+the deadline lost 29 s to pre-mining confirmation (now a 60 s buffer and a fresh block read after
+encryption), 3 minutes was too short (now a 5-minute minimum), and MetaMask paid 1 gwei while the
+network accepts 0.1 gwei (the app now proposes 0.1 gwei, cutting cost about 10x). A reverted
+transaction now decodes its custom error instead of showing only a hash.
+
+**One honest caveat.** The agent harness that built this has no EIP-1193 wallet, so it did not
+click through the wallet flows itself; the run above was performed by the owner. The full GATE C
+take (third bid plus the `NOT_ENTITLED` refusal and winner decrypt) is still to record. The same
+SDK calls those buttons wrap are exercised live by `scripts/sotto-testnet.mjs` and
+`scripts/nym/rfq-e2e.mjs`.
 
 ---
 
@@ -530,10 +539,11 @@ Notes for reproducing the live mixnet runs:
 | Nym live smoke test | 1 of 1, 0 bypasses, 3 mixnet calls, tunnel setup 11.8 s | `evidence/nym/mixnet-test.log` |
 | Nym GATE D | 13 of 13 checks `[ok]`, 223 mixnet calls, 0 bypasses, 508.4 s including the 210 s bid window | `evidence/nym/e2e-rfq.json`, `e2e-rfq.log` |
 
-**Not yet proven:** GATE C (a stranger completing buyer, three bids, close and decrypt in under 90
-seconds of active work excluding the programmed deadline wait, on the deployed app with a real
-wallet), mainnet deployment, an external audit, and the
-browser app routing through the mixnet. The full claim-to-evidence map is [PROOF.md](PROOF.md).
+**Not yet proven:** GATE C in full (a stranger completing buyer, three bids, close, `NOT_ENTITLED`
+refusal and decrypt in under 90 seconds of active work excluding the programmed deadline wait,
+minimum window 5 minutes; RFQ #10 on 2026-12-25 covered create, attest, two bids, close, reveal
+and settlement through MetaMask), mainnet deployment, an external audit, and the browser app
+routing through the mixnet. The full claim-to-evidence map is [PROOF.md](PROOF.md).
 
 ---
 
