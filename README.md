@@ -176,8 +176,9 @@ Run it: `npm run leak-lens` (deploys a fresh baseline, about a minute). Report:
    relayer answers `NOT_ENTITLED`.
 
 **One honest caveat.** The agent harness that built this has no EIP-1193 wallet, so the
-wallet-connected click paths and the under-90-second stranger walkthrough (GATE C) were not
-verified by an agent. The same SDK calls those buttons wrap are exercised live by
+wallet-connected click paths and the stranger walkthrough (GATE C: under 90 seconds of active work
+excluding the programmed deadline wait, minimum window 3 minutes) were not verified by an agent.
+The same SDK calls those buttons wrap are exercised live by
 `scripts/sotto-testnet.mjs` and `scripts/nym/rfq-e2e.mjs`.
 
 ---
@@ -530,7 +531,8 @@ Notes for reproducing the live mixnet runs:
 | Nym GATE D | 13 of 13 checks `[ok]`, 223 mixnet calls, 0 bypasses, 508.4 s including the 210 s bid window | `evidence/nym/e2e-rfq.json`, `e2e-rfq.log` |
 
 **Not yet proven:** GATE C (a stranger completing buyer, three bids, close and decrypt in under 90
-seconds on the deployed app with a real wallet), mainnet deployment, an external audit, and the
+seconds of active work excluding the programmed deadline wait, on the deployed app with a real
+wallet), mainnet deployment, an external audit, and the
 browser app routing through the mixnet. The full claim-to-evidence map is [PROOF.md](PROOF.md).
 
 ---

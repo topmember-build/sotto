@@ -159,8 +159,9 @@ one winner index per RFQ.
   errors, uses the block timestamp for the deadline, and never reports a failed balance decrypt as
   zero; separate busy states for transactions and decryptions; wallet listeners detach on
   disconnect; input bounds match the contract; ACL table compacted; header made opaque.
-- Not verified by an agent: wallet-connected click paths and the under-90-second stranger
-  walkthrough (GATE C). The agent harness has no EIP-1193 wallet. The same SDK calls those
+- Not verified by an agent: wallet-connected click paths and the stranger walkthrough (GATE C:
+  under 90 seconds of active work, excluding the programmed deadline wait; the buyer UI's minimum
+  bidding window is 3 minutes). The agent harness has no EIP-1193 wallet. The same SDK calls those
   buttons wrap are the ones exercised live by `scripts/sotto-testnet.mjs` and
   `scripts/nym/rfq-e2e.mjs`.
 
@@ -184,8 +185,9 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
 
 ## 5. Not yet proven
 
-- GATE C: a stranger completing buyer, three bids, close and decrypt in under 90 seconds on the
-  deployed app. Needs a human with a browser wallet and testnet tBNB.
+- GATE C: a stranger completing buyer, three bids, close and decrypt in under 90 seconds of active
+  work, excluding the programmed deadline wait (minimum window 3 minutes), on the deployed app.
+  Needs a human with a browser wallet and testnet tBNB.
 - Mainnet deployment and an external audit.
 - The browser app routing through the mixnet (the Node reference client is the tested path).
 
