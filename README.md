@@ -184,11 +184,25 @@ encryption), 3 minutes was too short (now a 5-minute minimum), and MetaMask paid
 network accepts 0.1 gwei (the app now proposes 0.1 gwei, cutting cost about 10x). A reverted
 transaction now decodes its custom error instead of showing only a hash.
 
+**Second wallet-driven run (2026-12-26, RFQ #11).** With the 5-minute window, 60 s buffer and
+0.1 gwei proposal live, the owner completed create, attest, three sealed bids inside the window,
+close, KMS reveal and settlement through MetaMask. Bid #2 (`0xE609...CDD4`, 900 cUSDCMock, 30
+days) won and was paid from escrow; buyer gas was 0.000395 tBNB at 0.1 gwei. Transaction
+hashes, six stills and a read-only post-settlement audit (ACL truth table, public winner decrypt,
+49 of 49 relayer checks) are in `evidence/live/gatec-2026-12-26/`. The recording shows the three
+bids landing, close, reveal and settlement, but no DECRYPT button was clicked, so it does not
+show the losing-seller `NOT_ENTITLED` refusal or a decrypted winner/buyer value; the operator was
+the owner, not a stranger, and active work was not measured. The same day, the web app was
+hardened against transient testnet-relayer failures: encrypt, user decrypt and public decrypt
+retry twice more, and the error message says the relayer was unavailable and nothing was sent
+on-chain.
+
 **One honest caveat.** The agent harness that built this has no EIP-1193 wallet, so it did not
-click through the wallet flows itself; the run above was performed by the owner. The full GATE C
-take (third bid plus the `NOT_ENTITLED` refusal and winner decrypt) is still to record. The same
-SDK calls those buttons wrap are exercised live by `scripts/sotto-testnet.mjs` and
-`scripts/nym/rfq-e2e.mjs`.
+click through the wallet flows itself; the runs above were performed by the owner. Full GATE C
+still needs a take with a stranger operator, an under-90-second active-work measurement, the
+losing-seller `NOT_ENTITLED` refusal and a winner/buyer DECRYPT click. The same SDK calls those
+buttons wrap are exercised live by `scripts/sotto-testnet.mjs`, `scripts/nym/rfq-e2e.mjs` and
+`scripts/verify-settled-rfq.mjs`.
 
 ---
 
@@ -208,6 +222,8 @@ Live RFQs on that deployment:
 | #0 | 3 | 45,000 cUSDCMock | Seller C wins at 40,000. Buyer 45,000 to 5,000; C 80,900 to 120,900; losing seller A balance handle `0x0`. | First full funded auction on the hardened contract: escrow, KMS funding attestation, FHE close, atomic settlement, live denials. |
 | #1 | 6 (the cap) | 45,000 cUSDCMock | Seller C wins at 40,000. Live 6-bid `close()` used 1,850,347 gas. Bid D at 46,000 was excluded by the encrypted budget gate. | Maximum-size auction under the 20M HCU limit. |
 | #2 | 3 | 1,000 cUSDCMock | Seller C wins at 900. Buyer 5,000 to 4,100; C 160,900 to 161,800; losing seller handle `0x0`. 223 mixnet calls, 0 bypasses. | GATE D: complete RFQ over the Nym mixnet, 13 of 13 checks `[ok]`, seven live `NOT_ENTITLED` denials. |
+| #10 | 2 | 1,000 cUSDCMock | Seller A (`0xBe48...C9a6`) wins at 950. The third bid was mined 3 s after the 3-minute deadline and reverted. | First MetaMask wallet run (2026-12-25): create, attest, two bids, close, reveal, settlement; exposed lost pre-mining time and 1 gwei gas. |
+| #11 | 3 | 1,000 cUSDCMock | Seller C (`0xE609...CDD4`, bid #2) wins at 900. All three bids landed inside the 5-minute window; buyer gas 0.000395 tBNB at 0.1 gwei. | Second MetaMask wallet run (2026-12-26) with the 60 s buffer live; close, reveal and settlement; read-only post-settlement audit, 49 of 49 relayer checks. |
 
 Amounts in the table come from the run logs. On chain they exist only as ciphertext handles; the
 only publicly decrypted values per RFQ are the funding bit and the winner index. Tx hashes (as
@@ -534,6 +550,7 @@ Notes for reproducing the live mixnet runs:
 | Web build | `next build` clean: `/`, `/buyer`, `/seller`, `/observer`, `/rfq/[id]`, `/api/rpc`, `/api/sepolia` | PROOF.md section 3 |
 | Browser check | `/`, `/observer`, `/rfq/1` render live chain data with zero console errors; ACL table fits without horizontal scroll | PROOF.md section 3 |
 | Live auctions | RFQ #0 (3 bids), #1 (6 bids), #2 (3 bids over the mixnet) funded, closed, revealed and settled | PROOF.md section 2, evidence/live/ |
+| Wallet run + post-settlement audit | RFQ #11 (2026-12-26): 3 bids in a 5-minute window, settled bid #2, ACL truth table, public winner index 2, 49 of 49 relayer checks (3 bidder own-bid checks skipped: keys not in workspace) | `evidence/live/gatec-2026-12-26/` |
 | Blindness | ACL views agree and the real relayer returns `NOT_ENTITLED` for owner, losing sellers, buyer on losing bids, and owner on the budget | PROOF.md section 2, PRIVACY.md |
 | Nym offline tests | `bypass.test.mjs` 5 of 5, `fhe-key.test.mjs` 2 of 2 | `node --test scripts/nym/bypass.test.mjs scripts/nym/fhe-key.test.mjs` |
 | Nym live smoke test | 1 of 1, 0 bypasses, 3 mixnet calls, tunnel setup 11.8 s | `evidence/nym/mixnet-test.log` |
@@ -541,9 +558,13 @@ Notes for reproducing the live mixnet runs:
 
 **Not yet proven:** GATE C in full (a stranger completing buyer, three bids, close, `NOT_ENTITLED`
 refusal and decrypt in under 90 seconds of active work excluding the programmed deadline wait,
-minimum window 5 minutes; RFQ #10 on 2026-12-25 covered create, attest, two bids, close, reveal
-and settlement through MetaMask), mainnet deployment, an external audit, and the browser app
-routing through the mixnet. The full claim-to-evidence map is [PROOF.md](PROOF.md).
+minimum window 5 minutes). RFQ #11 on 2026-12-26 covered three bids inside a 5-minute window,
+close, reveal and settlement through MetaMask, with post-settlement read-only ACL and relayer
+checks; its recording did not include a DECRYPT click or a losing-seller `NOT_ENTITLED` refusal,
+and the operator was the owner. RFQ #10 on 2026-12-25 covered create, attest, two bids, close,
+reveal and settlement through MetaMask. Also not yet proven: mainnet deployment, an external
+audit, and the browser app routing through the mixnet. The full claim-to-evidence map is
+[PROOF.md](PROOF.md).
 
 ---
 

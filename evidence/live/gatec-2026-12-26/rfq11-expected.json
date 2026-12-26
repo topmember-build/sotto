@@ -1,0 +1,13 @@
+{
+  "note": "Public inputs shown on screen during the 2026-12-26 walkthrough (budget/weights typed by the buyer, prices/days typed by each seller, winner shown by the app and on chain). No secret from the encrypted chain state is used as an expectation except to check that decryption returns what the operator typed.",
+  "rfq": 11,
+  "budget": "1000",
+  "wPrice": "60",
+  "wSpeed": "40",
+  "bids": [
+    { "seller": "0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6", "price": "950", "days": "20" },
+    { "seller": "0xb36C5b2a6c2861C92078f917B19b329c7118b477", "price": "980", "days": "5" },
+    { "seller": "0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4", "price": "900", "days": "30" }
+  ],
+  "winnerIndex": 2
+}

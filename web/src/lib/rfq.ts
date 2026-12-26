@@ -3,6 +3,8 @@ import type { Address, Hash, Hex, PublicClient, WalletClient } from 'viem';
 import { createPublicClient, decodeErrorResult, http, zeroAddress } from 'viem';
 import { bscTestnet } from 'viem/chains';
 
+import { isTransientRelayerError } from './format';
+
 import {
   CUSDCMOCK,
   CONF_TOKEN_ABI,
@@ -332,26 +334,49 @@ export async function explainRevert(publicClient: PublicClient, hash: Hash): Pro
 
 export type EncryptedInputs = { encryptedValues: Hash[]; inputProof: Hash };
 
+// The SDK retries a failed relayer fetch 3 times, 1 s apart. A relay blip can outlast that, so
+// retry the whole call twice more before reporting failure. Encryption, user decryption and
+// public decryption are side-effect free until a transaction is sent separately.
+const RELAYER_RETRY_DELAYS_MS = [1500, 4000];
+
+async function withRelayerRetry<T>(fn: () => Promise<T>): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= RELAYER_RETRY_DELAYS_MS.length; attempt++) {
+    try {
+      return await fn();
+    } catch (e) {
+      lastError = e;
+      if (attempt >= RELAYER_RETRY_DELAYS_MS.length || !isTransientRelayerError(e)) throw e;
+      await new Promise((resolve) => setTimeout(resolve, RELAYER_RETRY_DELAYS_MS[attempt]));
+    }
+  }
+  throw lastError;
+}
+
 export async function encryptUint64(
   sdk: ZamaSDK,
   contractAddress: Address,
   userAddress: Address,
   values: bigint[],
 ): Promise<EncryptedInputs> {
-  const res = await sdk.encrypt({
-    values: values.map((value) => ({ type: 'euint64' as const, value })),
-    contractAddress,
-    userAddress,
-  });
+  const res = await withRelayerRetry(() =>
+    sdk.encrypt({
+      values: values.map((value) => ({ type: 'euint64' as const, value })),
+      contractAddress,
+      userAddress,
+    }),
+  );
   return { encryptedValues: [...res.encryptedValues] as Hash[], inputProof: res.inputProof as Hash };
 }
 
 /** Decrypt a value the connected wallet is ACL-allowed to read (own bid, own balance, budget, winning amount). */
 export async function decryptOwn(sdk: ZamaSDK, handle: Hash, contractAddress: Address): Promise<bigint> {
-  const clear = (await sdk.decryption.decryptValues([{ encryptedValue: handle, contractAddress }])) as Record<
-    string,
-    string | number | bigint
-  >;
+  const clear = (await withRelayerRetry(
+    () =>
+      sdk.decryption.decryptValues([{ encryptedValue: handle, contractAddress }]) as Promise<
+        Record<string, string | number | bigint>
+      >,
+  )) as Record<string, string | number | bigint>;
   return BigInt(clear[handle]);
 }
 
@@ -365,7 +390,7 @@ export type PublicDecryption = {
 
 /** Public decryption used for the two public bits: fundingOk and the winner index. */
 export async function decryptPublic(sdk: ZamaSDK, handle: Hash): Promise<PublicDecryption> {
-  const res = await sdk.decryption.decryptPublicValues([handle]);
+  const res = await withRelayerRetry(() => sdk.decryption.decryptPublicValues([handle]));
   const clearValues = res.clearValues as Record<string, unknown>;
   const raw = Object.values(clearValues)[0];
   return {

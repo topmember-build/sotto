@@ -1,0 +1,5 @@
+fetched from 216.198.79.67 status 200 x-vercel-id lhr1::wrt26-1798285815505-733315d0528b age 2271 cache HIT
+chunk urls in page: 14
+HIT /_next/static/immutable/chunks/32_loizcjyfln.js status 200 bytes 38572
+  ...).";if(4001===a.code||"ACTION_REJECTED"===a.code)return"Request rejected in your wallet.";let d=k(a);if(d)return`Zama's testnet relayer is unavailable or could not be reached (${d}). It was retried automatically and nothing was sent on-chain; this is usually a brief relayer or network outage. Wait a few seconds and try again.`;let e=a.cause,f=e?.shortMessage??e?.message,g=(a.sh...
+checked 14/14 chunks, hits 1

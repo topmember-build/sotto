@@ -172,13 +172,37 @@ one winner index per RFQ.
   bid through MetaMask (`0xBe48...C9a6` at 07:06:29 and `0xb36C...b477` at 07:07:11), `close()`
   ran at 07:08:25 and `finalizeReveal` at 07:08:52, settling bid #0 as winner. The third seller's
   bid was mined after the 07:07:48 deadline and reverted. The recording and four stills are in
-  that folder. Still open for a full GATE C take: the third bid landing and the post-settlement
-  `NOT_ENTITLED` refusal plus winner decrypt steps.
+  that folder.
+- Wallet-connected run (2026-12-26, RFQ #11, `evidence/live/gatec-2026-12-26/`): with the
+  5-minute window, 60 s buffer and 0.1 gwei proposal live, buyer `0x65D3...F227` (owner wallet)
+  created RFQ #11 at 11:00:02 UTC (budget 1,000, weights 60/40) and attested funding at 11:00:30.
+  The deadline was 11:05:34 (5 min 32 s after mining; 28 s of the 60 s buffer was spent before
+  mining). Three sellers bid through MetaMask inside the window: `0xBe48...C9a6` (950, 20 days)
+  at 11:01:39, `0xb36C...b477` (980, 5 days) at 11:02:44 and `0xE609...CDD4` (900, 30 days) at
+  11:03:48. `close()` ran at 11:06:14 and `finalizeReveal` at 11:06:49; the KMS public decrypt
+  returned winner index 2 and bid #2 (`0xE609...CDD4`) was paid from escrow. Buyer gas at
+  0.1 gwei was 0.0003951078 tBNB (3,951,078 gas). The recording and six stills are in that
+  folder. The recording shows the three sealed bids, close, reveal and settlement, but no
+  DECRYPT button was clicked, so it does not show a losing-seller `NOT_ENTITLED` refusal or a
+  decrypted winner/buyer value; the operator was the owner, and active work was not measured
+  (wall clock create to settlement 6 min 47 s, including 1 min 46 s waiting after the last bid).
+  A read-only post-settlement audit (`scripts/verify-settled-rfq.mjs 11 --expect-file
+  evidence/live/gatec-2026-12-26/rfq11-expected.json --save`, block 150721174) confirmed the
+  ACL table, public winner index 2, buyer decryption of budget/weights/winning price and 49 of
+  49 live relayer checks; losing bid handles and non-party keys were denied `NOT_ENTITLED`.
+  Bidder own-bid decryptions were skipped because those keys are not in the workspace.
+- Relayer hardening (2026-12-26, deployed): `relayerTransientFailure` / `errorMessage` in
+  `web/src/lib/format.ts` surface a plain testnet-relayer-unavailable message for dropped
+  relayer fetches, 429/5xx relayer responses and unparseable edge responses; `withRelayerRetry`
+  in `web/src/lib/rfq.ts` retries `sdk.encrypt`, `decryptValues` and `decryptPublicValues`
+  twice more (1.5 s and 4 s) only on transient errors. Production chunk
+  `/_next/static/immutable/chunks/32_loizcjyfln.js` served the new message
+  (`evidence/live/gatec-2026-12-26/prod-relayer-msg-2026-12-26.log`).
 - Not verified by an agent: wallet-connected click paths and the stranger walkthrough (GATE C:
   under 90 seconds of active work, excluding the programmed deadline wait; minimum bidding window
-  5 minutes). The agent harness has no EIP-1193 wallet; the wallet run above was performed by the
-  owner. The same SDK calls those buttons wrap are the ones exercised live by
-  `scripts/sotto-testnet.mjs` and `scripts/nym/rfq-e2e.mjs`.
+  5 minutes). The agent harness has no EIP-1193 wallet; the wallet runs above were performed by
+  the owner. The same SDK calls those buttons wrap are exercised live by
+  `scripts/sotto-testnet.mjs`, `scripts/nym/rfq-e2e.mjs` and `scripts/verify-settled-rfq.mjs`.
 
 ## 4. Nym mixnet
 
@@ -203,7 +227,11 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
 - GATE C: a stranger completing buyer, three bids, close and decrypt in under 90 seconds of active
   work, excluding the programmed deadline wait (minimum window 5 minutes), on the deployed app.
   RFQ #10 (2026-12-25) covers create, attest, two bids, close, reveal and settlement through
-  MetaMask; the third bid and the `NOT_ENTITLED` refusal steps still need a recorded run.
+  MetaMask. RFQ #11 (2026-12-26) covers create, attest, three bids inside the 5-minute window,
+  close, KMS reveal and settlement through MetaMask, plus a read-only post-settlement audit (ACL
+  table, public winner index, 49 of 49 relayer checks); its recording did not click DECRYPT, so
+  the losing-seller `NOT_ENTITLED` refusal and a decrypted winner/buyer value are not shown on
+  screen, the operator was the owner rather than a stranger, and active work was not measured.
 - Mainnet deployment and an external audit.
 - The browser app routing through the mixnet (the Node reference client is the tested path).
 
