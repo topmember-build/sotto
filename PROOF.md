@@ -181,12 +181,23 @@ one winner index per RFQ.
   at 11:01:39, `0xb36C...b477` (980, 5 days) at 11:02:44 and `0xE609...CDD4` (900, 30 days) at
   11:03:48. `close()` ran at 11:06:14 and `finalizeReveal` at 11:06:49; the KMS public decrypt
   returned winner index 2 and bid #2 (`0xE609...CDD4`) was paid from escrow. Buyer gas at
-  0.1 gwei was 0.0003951078 tBNB (3,951,078 gas). The recording and six stills are in that
-  folder. The recording shows the three sealed bids, close, reveal and settlement, but no
-  DECRYPT button was clicked, so it does not show a losing-seller `NOT_ENTITLED` refusal or a
-  decrypted winner/buyer value; the operator was the owner, and active work was not measured
+  0.1 gwei was 0.0003951078 tBNB (3,951,078 gas). The main recording and six stills are in that
+  folder. The main recording shows the three sealed bids, close, reveal and settlement, but no
+  DECRYPT button was clicked; the operator was the owner, and active work was not measured
   (wall clock create to settlement 6 min 47 s, including 1 min 46 s waiting after the last bid).
-  A read-only post-settlement audit (`scripts/verify-settled-rfq.mjs 11 --expect-file
+  Two follow-up owner clips in the same folder (pre-fix build) show the decrypt clicks: clip 1
+  (`Screen Recording 2026-12-26 123148.mp4`, 67.3 s) has buyer DECRYPT clicks returning
+  1,000 cUSDC, 60 / 40 and 900 cUSDC; clip 2 (`Screen Recording 2026-12-26 123454.mp4`,
+  121.1 s) has losing seller #0 decrypting their own bid (950 cUSDC / 20 days) and then getting
+  `NOT_ENTITLED` on the winning amount. Clip 2 also exposed a wallet-switch display bug: the
+  previous wallet's plaintext and refusal banner stayed visible under the next account (seller
+  #1, winner and buyer views after the switch are stale state, not fresh decrypts); no
+  wrong-wallet decrypt succeeded and no ACL was bypassed. `web/src/components/RfqDetail.tsx`
+  now scopes private-view state to the connected account, drops late async results on account
+  change and only offers `Try a losing bid` for another seller's losing bid; production probe
+  `prod-decrypt-fix-2026-12-26.log` shows the new chunk
+  `/_next/static/immutable/chunks/1038fxnr7jv57.js`. A read-only post-settlement audit
+  (`scripts/verify-settled-rfq.mjs 11 --expect-file
   evidence/live/gatec-2026-12-26/rfq11-expected.json --save`, block 150721174) confirmed the
   ACL table, public winner index 2, buyer decryption of budget/weights/winning price and 49 of
   49 live relayer checks; losing bid handles and non-party keys were denied `NOT_ENTITLED`.
@@ -229,9 +240,13 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
   RFQ #10 (2026-12-25) covers create, attest, two bids, close, reveal and settlement through
   MetaMask. RFQ #11 (2026-12-26) covers create, attest, three bids inside the 5-minute window,
   close, KMS reveal and settlement through MetaMask, plus a read-only post-settlement audit (ACL
-  table, public winner index, 49 of 49 relayer checks); its recording did not click DECRYPT, so
-  the losing-seller `NOT_ENTITLED` refusal and a decrypted winner/buyer value are not shown on
-  screen, the operator was the owner rather than a stranger, and active work was not measured.
+  table, public winner index, 49 of 49 relayer checks). Follow-up owner clips show buyer DECRYPT
+  clicks returning 1,000 cUSDC, 60 / 40 and 900 cUSDC (clip 1) and losing seller #0 decrypting
+  their own bid (950 cUSDC / 20 days) then getting `NOT_ENTITLED` on the winning amount
+  (clip 2). Both clips predate the wallet-switch state fix, and clip 2's views after switching
+  wallets are stale plaintext/banner from earlier wallets (not fresh decrypts; no wrong-wallet
+  decrypt succeeded). Still open: a clean post-fix take of the refusal and decrypt clicks, a
+  stranger as operator, and active work measured under 90 seconds.
 - Mainnet deployment and an external audit.
 - The browser app routing through the mixnet (the Node reference client is the tested path).
 

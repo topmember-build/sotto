@@ -188,21 +188,28 @@ transaction now decodes its custom error instead of showing only a hash.
 0.1 gwei proposal live, the owner completed create, attest, three sealed bids inside the window,
 close, KMS reveal and settlement through MetaMask. Bid #2 (`0xE609...CDD4`, 900 cUSDCMock, 30
 days) won and was paid from escrow; buyer gas was 0.000395 tBNB at 0.1 gwei. Transaction
-hashes, six stills and a read-only post-settlement audit (ACL truth table, public winner decrypt,
-49 of 49 relayer checks) are in `evidence/live/gatec-2026-12-26/`. The recording shows the three
-bids landing, close, reveal and settlement, but no DECRYPT button was clicked, so it does not
-show the losing-seller `NOT_ENTITLED` refusal or a decrypted winner/buyer value; the operator was
-the owner, not a stranger, and active work was not measured. The same day, the web app was
-hardened against transient testnet-relayer failures: encrypt, user decrypt and public decrypt
-retry twice more, and the error message says the relayer was unavailable and nothing was sent
-on-chain.
+hashes, 12 stills and a read-only post-settlement audit (ACL truth table, public winner decrypt,
+49 of 49 relayer checks) are in `evidence/live/gatec-2026-12-26/`. The main recording shows the
+three bids landing, close, reveal and settlement, but no DECRYPT button was clicked. Two
+follow-up owner clips in that folder show the decrypt clicks: clip 1 (`123148`, 67.3 s) has
+buyer DECRYPT clicks returning `1,000 cUSDC`, `60 / 40` and `900 cUSDC`; clip 2 (`123454`,
+121.1 s) has losing seller #0 decrypting their own bid (`950 cUSDC / 20 days`) and then getting
+`NOT_ENTITLED` on the winning amount. Clip 2 also exposed a wallet-switch display bug: the
+previous wallet's plaintext and refusal banner stayed visible after switching accounts (seller
+#1, winner and buyer views after the switch are stale state, not fresh decrypts; no
+wrong-wallet decrypt succeeded and no ACL was bypassed). `RfqDetail.tsx` now scopes private-view
+state to the connected account, drops late async results after an account change, and only
+offers `Try a losing bid` for another seller's losing bid; deployed to production and confirmed
+in `prod-decrypt-fix-2026-12-26.log`. The same day, the web app was hardened against transient
+testnet-relayer failures: encrypt, user decrypt and public decrypt retry twice more, and the
+error message says the relayer was unavailable and nothing was sent on-chain.
 
 **One honest caveat.** The agent harness that built this has no EIP-1193 wallet, so it did not
 click through the wallet flows itself; the runs above were performed by the owner. Full GATE C
-still needs a take with a stranger operator, an under-90-second active-work measurement, the
-losing-seller `NOT_ENTITLED` refusal and a winner/buyer DECRYPT click. The same SDK calls those
-buttons wrap are exercised live by `scripts/sotto-testnet.mjs`, `scripts/nym/rfq-e2e.mjs` and
-`scripts/verify-settled-rfq.mjs`.
+still needs a clean post-fix take without stale wallet-switch state, a stranger operator, an
+under-90-second active-work measurement, the losing-seller `NOT_ENTITLED` refusal and a
+winner/buyer DECRYPT click. The same SDK calls those buttons wrap are exercised live by
+`scripts/sotto-testnet.mjs`, `scripts/nym/rfq-e2e.mjs` and `scripts/verify-settled-rfq.mjs`.
 
 ---
 
@@ -551,6 +558,7 @@ Notes for reproducing the live mixnet runs:
 | Browser check | `/`, `/observer`, `/rfq/1` render live chain data with zero console errors; ACL table fits without horizontal scroll | PROOF.md section 3 |
 | Live auctions | RFQ #0 (3 bids), #1 (6 bids), #2 (3 bids over the mixnet) funded, closed, revealed and settled | PROOF.md section 2, evidence/live/ |
 | Wallet run + post-settlement audit | RFQ #11 (2026-12-26): 3 bids in a 5-minute window, settled bid #2, ACL truth table, public winner index 2, 49 of 49 relayer checks (3 bidder own-bid checks skipped: keys not in workspace) | `evidence/live/gatec-2026-12-26/` |
+| Decrypt follow-up clips + fix | Buyer DECRYPT clicks return 1,000 cUSDC, 60 / 40 and 900 cUSDC; losing seller #0 decrypts own bid (950 cUSDC / 20 days) then gets `NOT_ENTITLED`; pre-fix wallet-switch stale-state bug fixed and deployed | `evidence/live/gatec-2026-12-26/` README + stills 07-12, `prod-decrypt-fix-2026-12-26.log` |
 | Blindness | ACL views agree and the real relayer returns `NOT_ENTITLED` for owner, losing sellers, buyer on losing bids, and owner on the budget | PROOF.md section 2, PRIVACY.md |
 | Nym offline tests | `bypass.test.mjs` 5 of 5, `fhe-key.test.mjs` 2 of 2 | `node --test scripts/nym/bypass.test.mjs scripts/nym/fhe-key.test.mjs` |
 | Nym live smoke test | 1 of 1, 0 bypasses, 3 mixnet calls, tunnel setup 11.8 s | `evidence/nym/mixnet-test.log` |
@@ -560,10 +568,15 @@ Notes for reproducing the live mixnet runs:
 refusal and decrypt in under 90 seconds of active work excluding the programmed deadline wait,
 minimum window 5 minutes). RFQ #11 on 2026-12-26 covered three bids inside a 5-minute window,
 close, reveal and settlement through MetaMask, with post-settlement read-only ACL and relayer
-checks; its recording did not include a DECRYPT click or a losing-seller `NOT_ENTITLED` refusal,
-and the operator was the owner. RFQ #10 on 2026-12-25 covered create, attest, two bids, close,
-reveal and settlement through MetaMask. Also not yet proven: mainnet deployment, an external
-audit, and the browser app routing through the mixnet. The full claim-to-evidence map is
+checks. Follow-up owner clips show buyer DECRYPT clicks returning 1,000 cUSDC, 60 / 40 and
+900 cUSDC, and losing seller #0 decrypting their own bid (950 cUSDC / 20 days) then getting
+`NOT_ENTITLED` on the winning amount. Both clips predate the wallet-switch state fix, and clip
+2's views after switching wallets show stale plaintext and banners from earlier wallets (no
+wrong-wallet decrypt succeeded). Still open: a clean post-fix take of the refusal and decrypt
+clicks, a stranger operator, and active-work measurement. RFQ #10 on 2026-12-25 covered create,
+attest, two bids, close, reveal and settlement through MetaMask. Also not yet proven: mainnet
+deployment, an external audit, and the browser app routing through the mixnet. The full
+claim-to-evidence map is
 [PROOF.md](PROOF.md).
 
 ---

@@ -95,6 +95,92 @@ owner are the same address), budget 1,000 cUSDCMock, weights 60/40, window
 - The three bidder keys are not in the workspace: `.sotto-wallets.json` holds a different buyer
   and six non-bidding sellers. The winner's own-bid and own-days decryptions therefore could
   not be replayed from a script.
+- Two follow-up clips recorded by the owner the same day show the DECRYPT clicks and the
+  losing-seller `NOT_ENTITLED` refusal, and expose a wallet-switch state bug (see the next
+  section).
+
+## Follow-up decrypt clips (2026-12-26, before the state fix)
+
+Two more owner recordings on the same settled RFQ #11, made later the same morning. They show
+the DECRYPT buttons and losing-seller refusal that the main recording did not, and they
+exposed a wallet-switch display bug that was fixed and deployed the same day. Both clips
+predate that fix.
+
+### Clip 1: buyer decrypts budget, weights and winning amount
+
+- Source: `C:\Users\user\Videos\Screen Recordings\Screen Recording 2026-12-26 123148.mp4`
+  (67.3 s, 2,019 frames, 1418x958, 30 fps, H.264 + AAC stereo, 49,184,774 bytes, SHA-256
+  `ba0b2640957576c9fbe96426385ee6f98c8a39f302d1156fe6bd47bb2d172595`); MP4 creation
+  timestamp `2026-12-26T11:30:41Z`.
+- Wallet: buyer `0x65D3...F227` on RFQ #11 (`SETTLED, WINNER PAID`). At the start the three
+  `Your private view` rows show ciphertext handles.
+- ~0:17 budget DECRYPT clicked (spinner at 0:18 to 0:20); `1,000 cUSDC / DECRYPTED BY YOU`
+  shown by ~0:26.
+- ~0:27 scoring-weights DECRYPT clicked (spinner at 0:28 to 0:34); `60 / 40 / DECRYPTED BY
+  YOU` shown by ~0:40 while the winning amount is still encrypted.
+- ~0:47 winning-amount DECRYPT clicked (spinner at 0:48 to 0:56); `900 cUSDC / DECRYPTED BY
+  YOU` shown by ~1:00. The ACL truth table below shows the platform owner/buyer allowed on
+  the budget and bid #2, denied on bids #0 and #1, and the winning seller allowed on bid #2
+  only.
+- What it shows: the buyer wallet's own DECRYPT clicks succeed through the app and return
+  1,000 cUSDC, 60 / 40 and 900 cUSDC. What it does not show: the losing-seller refusal or any
+  bidder own-bid decrypt.
+
+### Clip 2: losing seller decrypts own bid and is refused the winning amount
+
+- Source: `C:\Users\user\Videos\Screen Recordings\Screen Recording 2026-12-26 123454.mp4`
+  (121.1 s, 3,632 frames, 1424x956, 30 fps, H.264 + AAC stereo, 88,725,309 bytes, SHA-256
+  `8e2ff21ca6796f963d740217b6582e6e079529be74345449f5b31b703a88200c`); MP4 creation
+  timestamp `2026-12-26T11:32:53Z`.
+- 0:00 to ~0:50: losing seller #0 `0xBe48...C9a6` (bid #0, 950 cUSDC / 20 days).
+  - Bid price DECRYPT clicked ~0:13; `950 cUSDC / DECRYPTED BY YOU` shown by ~0:24.
+  - Bid delivery-time DECRYPT clicked ~0:35; `20 days / DECRYPTED BY YOU` shown by ~0:42.
+  - `Try to decrypt it anyway` clicked ~0:43 (spinner at 0:43 to 0:49); at ~0:50 the app
+    shows `The on-chain ACL does not allow this wallet to decrypt that value (NOT_ENTITLED).`
+    while the seller's own bid stays decrypted.
+- ~0:55 to 2:01: the operator switches wallets (seller #1 `0xb36C...B477`, winner
+  `0xE609...CDD4`, buyer, back to seller #0, and so on). No new decrypt value is produced
+  for these wallets. Instead the previous wallet's plaintext and `NOT_ENTITLED` banner stay
+  on screen under the new wallet:
+  - Seller #1 `0xb36C...B477` sees `YOUR BID: PRICE 950 cUSDC` and `20 days` plus the
+    `NOT_ENTITLED` banner inherited from seller #0. Bid #1 is actually 980 cUSDC / 5 days.
+  - Winner `0xE609...CDD4` sees `YOUR BID: PRICE 950 cUSDC`, `20 days`,
+    `YOU WON: AMOUNT PAID TO YOU 900 cUSDC` (the last inherited from the buyer's earlier
+    session) and the `NOT_ENTITLED` banner. Bid #2 is actually 900 cUSDC / 30 days.
+  - Buyer `0x65D3...F227` sees the 1,000 / 60 / 40 / 900 values from clip 1 with the
+    `NOT_ENTITLED` banner still showing.
+  - Near 1:36 seller #1 clicks `Try a losing bid`; the banner clears briefly, the spinner
+    runs, and the banner returns with no new value.
+- Root cause (app code, not the contracts or relayer): `RfqDetail.tsx` kept the private-view
+  `revealed` values, `viewError` and `viewBusy` in component state that was not tied to the
+  connected account. Switching MetaMask accounts kept the page mounted, so the next wallet
+  rendered the previous wallet's plaintext and error. `tryDecryptLosing` also picked the
+  first losing bid regardless of who owned it: for seller #0 that is their own bid, and for
+  seller #1 it picked bid #0 (still denied, so no leak). No ciphertext was decrypted for a
+  wrong wallet and no ACL was bypassed; the screen was wrong, not the chain.
+- Fix deployed 2026-12-26: `web/src/components/RfqDetail.tsx` now tags private-view state
+  with the lowercase account, shows values/busy/error only for the current account, drops
+  late results from a request started under a previous account, resets action and notice on
+  account change, and renders `Try a losing bid` only when a losing bid owned by another
+  seller exists. Production probe `prod-decrypt-fix-2026-12-26.log` shows the new chunk
+  `/_next/static/immutable/chunks/1038fxnr7jv57.js` contains `No losing bid from another
+  seller on this RFQ.` and no chunk contains the old `No losing bid on this RFQ.` string.
+
+### Follow-up clip stills
+
+- `07-buyer-budget-decrypted-weights-loading.jpg`: clip 1, buyer budget decrypted to
+  1,000 cUSDC while scoring weights are decrypting.
+- `08-buyer-private-view-decrypted.jpg`: clip 1, buyer private view with 1,000 cUSDC,
+  60 / 40 and 900 cUSDC all marked `DECRYPTED BY YOU`.
+- `09-losing-seller-own-bid-decrypted.jpg`: clip 2, seller #0 `0xBe48...C9a6` with own bid
+  price 950 cUSDC and delivery time 20 days `DECRYPTED BY YOU`, cursor on
+  `Try to decrypt it anyway`.
+- `10-losing-seller-not-entitled.jpg`: clip 2, seller #0 after the refusal click, with the
+  `NOT_ENTITLED` banner under the still-decrypted own bid.
+- `11-account-switch-stale-before-fix.jpg`: clip 2 (pre-fix), winner `0xE609...CDD4`
+  showing seller #0's 950 cUSDC / 20 days plus the inherited `NOT_ENTITLED` banner.
+- `12-account-switch-seller-b-stale-before-fix.jpg`: clip 2 (pre-fix), seller #1
+  `0xb36C...B477` showing seller #0's 950 cUSDC / 20 days plus the inherited banner.
 
 ## Independent post-settlement verification (read-only, script)
 
@@ -159,10 +245,18 @@ appeared during the RFQ #11 run.
   landing inside a 5-minute window with the 60 s buffer, `close()`, KMS public decryption of
   the winner index, `finalizeReveal()` paying the winner and refunding encrypted change,
   settled record and ledger list, at 0.1 gwei gas.
+- **Proven in the follow-up decrypt clips (pre-fix build):** buyer wallet clicks DECRYPT for
+  budget, scoring weights and winning amount and gets `1,000 cUSDC`, `60 / 40` and
+  `900 cUSDC` (clip 1); losing seller #0 clicks DECRYPT for their own bid and gets
+  `950 cUSDC` and `20 days`, then clicks `Try to decrypt it anyway` and gets the
+  `NOT_ENTITLED` banner (clip 2). Clip 2's later wallet views are stale state from the
+  wallet-switch bug and are not fresh decrypt evidence for seller #1, the winner or the
+  buyer.
 - **Verified read-only against RFQ #11:** post-settlement ACL truth table, public decryption of
   the winner index, buyer decryption of budget, weights and winning price, and `NOT_ENTITLED`
   denials for the buyer on the winning days handle and all four losing-bid handles, and for
   every non-party key on the budget, winning price and all three bid price handles.
-- **Still open in the recording:** the losing-seller `NOT_ENTITLED` refusal and the winner or
-  buyer DECRYPT click, and a stranger-run under-90-second active-work measurement. The old
-  Dec 25 folder `evidence/live/gatec-2026-12-25/` remains for RFQ #10.
+- **Still open for full GATE C:** a clean post-fix take (without stale wallet-switch values)
+  showing the losing-seller refusal and a buyer or winner DECRYPT click; a stranger as
+  operator; and measured active work under 90 seconds excluding the programmed deadline wait.
+  The old Dec 25 folder `evidence/live/gatec-2026-12-25/` remains for RFQ #10.

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { zeroAddress, type Hash } from 'viem';
 
 import { EXPLORER, MAX_DAYS, MAX_PRICE, NO_WINNER, SOTTO_ESCROW, SOTTO_RFQ } from '@/lib/chain';
@@ -38,17 +38,18 @@ import { AddressLink, Card, Field, Note, Sealed, Spinner, TxLink } from './ui';
 
 type Notice = { tone: 'ok' | 'info' | 'warn'; text: string; hash?: Hash };
 
+/** Plaintext from the private-view decrypt buttons. It belongs to the single wallet in `account`. */
+type ViewState = { account?: string; busy?: string; error?: string; values: Record<string, string> };
+
 export function RfqDetail({ id }: { id: number }) {
   const { data, loading, error, refresh } = useRfqDetail(id);
   const { account, sdk, walletClient, publicClient, connect, onRightChain, switchToBsc } = useWallet();
   const now = useNow();
 
   const [busy, setBusy] = useState<string>();
-  const [viewBusy, setViewBusy] = useState<string>();
   const [actionError, setActionError] = useState<string>();
-  const [viewError, setViewError] = useState<string>();
   const [notice, setNotice] = useState<Notice>();
-  const [revealed, setRevealed] = useState<Record<string, string>>({});
+  const [view, setView] = useState<ViewState>({ values: {} });
   const [priceInput, setPriceInput] = useState('');
   const [daysInput, setDaysInput] = useState('');
 
@@ -59,6 +60,32 @@ export function RfqDetail({ id }: { id: number }) {
   const isBuyer = Boolean(account && rfq && account.toLowerCase() === rfq.buyer.toLowerCase());
   const isWinner = Boolean(account && rfq?.revealed && rfq.winner !== zeroAddress && account.toLowerCase() === rfq.winner.toLowerCase());
   const ready = Boolean(sdk && walletClient && account && onRightChain);
+
+  // A decryption result or refusal belongs to the wallet that asked for it. Tag the state with
+  // the account so a freshly connected wallet never renders the previous wallet's plaintext or
+  // error, and drop late results from a request that was issued for another account.
+  const accountKey = account?.toLowerCase();
+  const activeAccount = useRef(accountKey);
+  activeAccount.current = accountKey;
+  const revealed = view.account === accountKey ? view.values : {};
+  const viewBusy = view.account === accountKey ? view.busy : undefined;
+  const viewError = view.account === accountKey ? view.error : undefined;
+
+  useEffect(() => {
+    setView((prev) => (prev.account === accountKey ? prev : { values: {} }));
+    setActionError(undefined);
+    setNotice(undefined);
+  }, [accountKey]);
+
+  // Probe a losing bid that belongs to somebody else. A losing seller's own bid is readable by
+  // them, so probing it would look like a leak when the ACL is working as designed.
+  const losingProbe = useMemo(
+    () =>
+      accountKey
+        ? bids.find((b) => b.index !== rfq?.winnerIndex && b.seller.toLowerCase() !== accountKey)
+        : undefined,
+    [bids, rfq?.winnerIndex, accountKey],
+  );
 
   const waitOk = async (hash: Hash) => {
     const receipt = await publicClient.waitForTransactionReceipt({ hash, timeout: 180_000 });
@@ -82,16 +109,37 @@ export function RfqDetail({ id }: { id: number }) {
   };
 
   /** Decryption attempts from the "private view" card have their own busy slot, so a
-   *  decryption click can never clear the busy state of an in-flight transaction. */
-  const runView = async (key: string, fn: () => Promise<void>) => {
-    setViewBusy(key);
-    setViewError(undefined);
+   *  decryption click can never clear the busy state of an in-flight transaction. The result
+   *  is written only while the wallet that asked for it is still connected. */
+  const runView = async (
+    key: string,
+    fn: (apply: (valueKey: string, value: string) => void) => Promise<void>,
+  ) => {
+    const forAccount = accountKey;
+    if (!forAccount) return;
+    setView((prev) => ({
+      account: forAccount,
+      busy: key,
+      error: undefined,
+      values: prev.account === forAccount ? prev.values : {},
+    }));
+    const apply = (valueKey: string, value: string) => {
+      if (activeAccount.current !== forAccount) return;
+      setView((prev) =>
+        prev.account === forAccount ? { ...prev, values: { ...prev.values, [valueKey]: value } } : prev,
+      );
+    };
     try {
-      await fn();
+      await fn(apply);
+      if (activeAccount.current === forAccount) {
+        setView((prev) => (prev.account === forAccount ? { ...prev, busy: undefined } : prev));
+      }
     } catch (e) {
-      setViewError(errorMessage(e));
-    } finally {
-      setViewBusy(undefined);
+      if (activeAccount.current === forAccount) {
+        setView((prev) =>
+          prev.account === forAccount ? { ...prev, busy: undefined, error: errorMessage(e) } : prev,
+        );
+      }
     }
   };
 
@@ -221,40 +269,39 @@ export function RfqDetail({ id }: { id: number }) {
   };
 
   const decryptMine = (key: string, handle: Hash, format: (v: bigint) => string) =>
-    runView(`dec-${key}`, async () => {
+    runView(`dec-${key}`, async (apply) => {
       const value = await decryptOwn(sdk!, handle, SOTTO_RFQ);
-      setRevealed((prev) => ({ ...prev, [key]: format(value) }));
+      apply(key, format(value));
     });
 
   const decryptWeights = () =>
-    runView('dec-weights', async () => {
+    runView('dec-weights', async (apply) => {
       const [wp, ws] = await Promise.all([
         decryptOwn(sdk!, rfq.wPriceHandle, SOTTO_RFQ),
         decryptOwn(sdk!, rfq.wSpeedHandle, SOTTO_RFQ),
       ]);
-      setRevealed((prev) => ({ ...prev, weights: `${wp} / ${ws}` }));
+      apply('weights', `${wp} / ${ws}`);
     });
 
   const decryptWinning = () =>
-    runView('dec-winning', async () => {
+    runView('dec-winning', async (apply) => {
       const handle = await readWinnerPriceHandle(publicClient, id);
       const value = await decryptOwn(sdk!, handle, SOTTO_RFQ);
-      setRevealed((prev) => ({ ...prev, winning: `${fmtUnits(value)} cUSDC` }));
+      apply('winning', `${fmtUnits(value)} cUSDC`);
     });
 
   const tryDecryptWinning = () =>
-    runView('try', async () => {
+    runView('try', async (apply) => {
       const handle = await readWinnerPriceHandle(publicClient, id);
       const value = await decryptOwn(sdk!, handle, SOTTO_RFQ);
-      setRevealed((prev) => ({ ...prev, try: `${fmtUnits(value)} cUSDC` }));
+      apply('try', `${fmtUnits(value)} cUSDC`);
     });
 
   const tryDecryptLosing = () =>
-    runView('try-losing', async () => {
-      const losing = data?.bids.find((b) => b.index !== rfq.winnerIndex) ?? data?.bids[0];
-      if (!losing) throw new Error('No losing bid on this RFQ.');
-      const value = await decryptOwn(sdk!, losing.priceHandle, SOTTO_RFQ);
-      setRevealed((prev) => ({ ...prev, try: `${fmtUnits(value)} cUSDC` }));
+    runView('try-losing', async (apply) => {
+      if (!losingProbe) throw new Error('No losing bid from another seller on this RFQ.');
+      const value = await decryptOwn(sdk!, losingProbe.priceHandle, SOTTO_RFQ);
+      apply('try', `${fmtUnits(value)} cUSDC`);
     });
 
   // ── render ─────────────────────────────────────────────────────────────
@@ -507,7 +554,7 @@ export function RfqDetail({ id }: { id: number }) {
                           {viewBusy === 'try' ? <Spinner /> : null}
                           Try to decrypt it anyway
                         </button>
-                        {bids.length > 1 ? (
+                        {losingProbe ? (
                           <button
                             className="btn btn-sm btn-ghost"
                             type="button"

@@ -1,0 +1,5 @@
+GET /rfq/11 status 200 cache MISS id lhr1::iad1::gpmlr-1798287714202-fe0f54020ba6
+js urls in /rfq/11 html: 15
+checked 15/15 chunks, hits 1, old losing-bid string present in 0 chunk(s)
+HIT "No losing bid from another seller on this RFQ.": /_next/static/immutable/chunks/1038fxnr7jv57.js (25584 B)
+HIT "Try a losing bid": /_next/static/immutable/chunks/1038fxnr7jv57.js (25584 B)
