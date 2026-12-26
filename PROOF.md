@@ -202,6 +202,33 @@ one winner index per RFQ.
   ACL table, public winner index 2, buyer decryption of budget/weights/winning price and 49 of
   49 live relayer checks; losing bid handles and non-party keys were denied `NOT_ENTITLED`.
   Bidder own-bid decryptions were skipped because those keys are not in the workspace.
+- Wallet-connected run (2026-12-26, RFQ #12, `evidence/live/gatec-2026-12-26-rfq12/`): first full
+  run on the deployed build containing the `RfqDetail.tsx` account-scoped private-view fix. The
+  owner rotated roles: a fresh buyer `0xb36C...b477` created RFQ #12 at 13:20:27 UTC (budget 1,000
+  cUSDCMock, weights 60/40, 5-minute window) and attested funding at 13:21:17. Sellers
+  `0xBe48...C9a6` (950, 20 days) at 13:22:37, `0xe609...CDD4` (980, 5 days) at 13:23:53 and
+  `0x65D3...F227` (900, 30 days; the owner wallet, which is also the SottoRFQ owner) at 13:25:03
+  bid inside the window. `close()` landed at 13:27:59 and `finalizeReveal()` at 13:28:31 (both sent
+  from the permissionless seller B wallet): KMS public decrypt returned winner index 2, bid #2 was
+  paid from escrow and the deposit is Settled. On camera, seller A's own-bid DECRYPT returned
+  950 cUSDC / 20 days, seller B's returned 980 cUSDC / 5 days, seller C's returned 900 cUSDC / 30
+  days and the winner's `YOU WON: AMOUNT PAID TO YOU` returned 900 cUSDC. Two wallet switches with
+  plaintext on screen (seller A to seller B; losing seller B to winner) showed only the new
+  account's ciphertext handles and fresh DECRYPT buttons, with no stale plaintext and no
+  `NOT_ENTITLED` banner. The buyer's DECRYPT buttons were visible but not clicked. Losing seller B
+  was shown the `WINNING AMOUNT` probe and the cursor moved over `TRY TO DECRYPT IT ANYWAY` around
+  video t 643 to 644, but no click registered and no refusal banner appeared; a post-fix refusal
+  click is still not on camera. Read-only post-settlement audit (`scripts/verify-settled-rfq.mjs
+  12 --expect-file evidence/live/gatec-2026-12-26-rfq12/rfq12-expected.json --save`, block
+  150739294): public winner index 2, ACL table, and 46 of 46 live relayer checks. The owner key
+  (bidder #2/winner) decrypts its own price handle to 900,000,000 raw units (900 cUSDCMock), its
+  own delivery days to 30 and `winnerPriceHandle` to 900,000,000 raw units; it is denied
+  `NOT_ENTITLED` on the budget handle and the other two bids, and every non-party key is denied on
+  the budget, `winnerPriceHandle` and all three bid price handles. Buyer `0xb36C...b477` and
+  bidders #0/#1 keys are not in the workspace, so their replays were skipped (on-chain ACL rows
+  show the expected allowances; own-bid decrypts for #0 and #1 appear in the recording). Video
+  times and chain UTC times diverge by about 40 s after the deadline (likely a recorder pause or
+  capture gap, not proven); active work was not measured, and the operator was the owner.
 - Relayer hardening (2026-12-26, deployed): `relayerTransientFailure` / `errorMessage` in
   `web/src/lib/format.ts` surface a plain testnet-relayer-unavailable message for dropped
   relayer fetches, 429/5xx relayer responses and unparseable edge responses; `withRelayerRetry`
@@ -245,8 +272,11 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
   their own bid (950 cUSDC / 20 days) then getting `NOT_ENTITLED` on the winning amount
   (clip 2). Both clips predate the wallet-switch state fix, and clip 2's views after switching
   wallets are stale plaintext/banner from earlier wallets (not fresh decrypts; no wrong-wallet
-  decrypt succeeded). Still open: a clean post-fix take of the refusal and decrypt clicks, a
-  stranger as operator, and active work measured under 90 seconds.
+  decrypt succeeded). RFQ #12 (2026-12-26, post-fix build) shows on-camera own-bid DECRYPT clicks
+  for sellers A, B and C/winner and the winner payout, and clean private-view resets on the
+  observed wallet switches, plus read-only audit 46 of 46 checks. Still open: a post-fix
+  on-camera `NOT_ENTITLED` refusal click (offered in RFQ #12 but not clicked), a post-fix buyer
+  DECRYPT click, a stranger as operator, and active work measured under 90 seconds.
 - Mainnet deployment and an external audit.
 - The browser app routing through the mixnet (the Node reference client is the tested path).
 

@@ -204,12 +204,28 @@ in `prod-decrypt-fix-2026-12-26.log`. The same day, the web app was hardened aga
 testnet-relayer failures: encrypt, user decrypt and public decrypt retry twice more, and the
 error message says the relayer was unavailable and nothing was sent on-chain.
 
+**Third wallet-driven run (2026-12-26, RFQ #12, post-fix build).** On the deployed build that
+includes the wallet-switch fix, the owner rotated roles: fresh buyer `0xb36C...b477` created
+RFQ #12 (budget 1,000, weights 60/40, 5-minute window); sellers `0xBe48...C9a6` (950, 20 days),
+`0xE609...CDD4` (980, 5 days) and `0x65D3...F227` (900, 30 days, the owner wallet) bid inside the
+window; `close()` and `finalizeReveal()` (sent from the permissionless seller B wallet) settled
+bid #2/winner `0x65D3...F227` at 13:28:31 UTC. On camera the seller wallets' own-bid DECRYPT
+clicks returned `950 cUSDC / 20 days`, `980 cUSDC / 5 days` and `900 cUSDC / 30 days`, and the
+winner's payout returned `900 cUSDC`. Wallet switches from seller A (with plaintext on screen) to
+seller B, and from losing seller B to the winner, showed only the new account's ciphertext
+handles and fresh DECRYPT buttons, with no stale plaintext or `NOT_ENTITLED` banner. The buyer's
+DECRYPT buttons were not clicked, and the losing-seller refusal probe (`TRY TO DECRYPT IT
+ANYWAY`) was offered but not clicked, so a post-fix refusal banner is not shown. Stills, full
+hashes, timing caveats and a read-only post-settlement audit (ACL table, public winner index 2,
+46 of 46 relayer checks) are in `evidence/live/gatec-2026-12-26-rfq12/`.
+
 **One honest caveat.** The agent harness that built this has no EIP-1193 wallet, so it did not
 click through the wallet flows itself; the runs above were performed by the owner. Full GATE C
-still needs a clean post-fix take without stale wallet-switch state, a stranger operator, an
-under-90-second active-work measurement, the losing-seller `NOT_ENTITLED` refusal and a
-winner/buyer DECRYPT click. The same SDK calls those buttons wrap are exercised live by
-`scripts/sotto-testnet.mjs`, `scripts/nym/rfq-e2e.mjs` and `scripts/verify-settled-rfq.mjs`.
+still needs a post-fix on-camera losing-seller `NOT_ENTITLED` refusal click (offered in RFQ #12
+but not clicked) and a post-fix buyer DECRYPT click (RFQ #11 clip 1 is pre-fix), a stranger
+operator, and measured active work under 90 seconds. The same SDK calls those buttons wrap are
+exercised live by `scripts/sotto-testnet.mjs`, `scripts/nym/rfq-e2e.mjs` and
+`scripts/verify-settled-rfq.mjs`.
 
 ---
 
@@ -231,6 +247,7 @@ Live RFQs on that deployment:
 | #2 | 3 | 1,000 cUSDCMock | Seller C wins at 900. Buyer 5,000 to 4,100; C 160,900 to 161,800; losing seller handle `0x0`. 223 mixnet calls, 0 bypasses. | GATE D: complete RFQ over the Nym mixnet, 13 of 13 checks `[ok]`, seven live `NOT_ENTITLED` denials. |
 | #10 | 2 | 1,000 cUSDCMock | Seller A (`0xBe48...C9a6`) wins at 950. The third bid was mined 3 s after the 3-minute deadline and reverted. | First MetaMask wallet run (2026-12-25): create, attest, two bids, close, reveal, settlement; exposed lost pre-mining time and 1 gwei gas. |
 | #11 | 3 | 1,000 cUSDCMock | Seller C (`0xE609...CDD4`, bid #2) wins at 900. All three bids landed inside the 5-minute window; buyer gas 0.000395 tBNB at 0.1 gwei. | Second MetaMask wallet run (2026-12-26) with the 60 s buffer live; close, reveal and settlement; read-only post-settlement audit, 49 of 49 relayer checks. |
+| #12 | 3 | 1,000 cUSDCMock | Seller C (`0x65D3...F227`, bid #2) wins at 900. All three bids landed inside the 5-minute window (bid #2 64 s before the deadline). | Third MetaMask wallet run (2026-12-26), first on the post-fix build: role rotation by the owner; on-camera own-bid DECRYPT clicks for all three sellers and the winner payout; clean private-view resets on observed wallet switches; read-only post-settlement audit, 46 of 46 relayer checks. Refusal probe offered but not clicked. |
 
 Amounts in the table come from the run logs. On chain they exist only as ciphertext handles; the
 only publicly decrypted values per RFQ are the funding bit and the winner index. Tx hashes (as
@@ -559,6 +576,7 @@ Notes for reproducing the live mixnet runs:
 | Live auctions | RFQ #0 (3 bids), #1 (6 bids), #2 (3 bids over the mixnet) funded, closed, revealed and settled | PROOF.md section 2, evidence/live/ |
 | Wallet run + post-settlement audit | RFQ #11 (2026-12-26): 3 bids in a 5-minute window, settled bid #2, ACL truth table, public winner index 2, 49 of 49 relayer checks (3 bidder own-bid checks skipped: keys not in workspace) | `evidence/live/gatec-2026-12-26/` |
 | Decrypt follow-up clips + fix | Buyer DECRYPT clicks return 1,000 cUSDC, 60 / 40 and 900 cUSDC; losing seller #0 decrypts own bid (950 cUSDC / 20 days) then gets `NOT_ENTITLED`; pre-fix wallet-switch stale-state bug fixed and deployed | `evidence/live/gatec-2026-12-26/` README + stills 07-12, `prod-decrypt-fix-2026-12-26.log` |
+| Post-fix wallet run + audit | RFQ #12 (2026-12-26): 3 bids in a 5-minute window, settled bid #2, on-camera own-bid DECRYPT clicks (950 / 20d, 980 / 5d, 900 / 30d) and winner payout 900 cUSDC, clean private-view resets on observed wallet switches, ACL table, public winner index 2, 46 of 46 relayer checks; refusal probe offered but not clicked | `evidence/live/gatec-2026-12-26-rfq12/` |
 | Blindness | ACL views agree and the real relayer returns `NOT_ENTITLED` for owner, losing sellers, buyer on losing bids, and owner on the budget | PROOF.md section 2, PRIVACY.md |
 | Nym offline tests | `bypass.test.mjs` 5 of 5, `fhe-key.test.mjs` 2 of 2 | `node --test scripts/nym/bypass.test.mjs scripts/nym/fhe-key.test.mjs` |
 | Nym live smoke test | 1 of 1, 0 bypasses, 3 mixnet calls, tunnel setup 11.8 s | `evidence/nym/mixnet-test.log` |
@@ -572,10 +590,14 @@ checks. Follow-up owner clips show buyer DECRYPT clicks returning 1,000 cUSDC, 6
 900 cUSDC, and losing seller #0 decrypting their own bid (950 cUSDC / 20 days) then getting
 `NOT_ENTITLED` on the winning amount. Both clips predate the wallet-switch state fix, and clip
 2's views after switching wallets show stale plaintext and banners from earlier wallets (no
-wrong-wallet decrypt succeeded). Still open: a clean post-fix take of the refusal and decrypt
-clicks, a stranger operator, and active-work measurement. RFQ #10 on 2026-12-25 covered create,
-attest, two bids, close, reveal and settlement through MetaMask. Also not yet proven: mainnet
-deployment, an external audit, and the browser app routing through the mixnet. The full
+wrong-wallet decrypt succeeded). RFQ #12 on 2026-12-26, recorded on the post-fix build, shows
+on-camera own-bid DECRYPT clicks for all three sellers and the winner payout, with clean
+private-view resets on the observed wallet switches; its losing-seller refusal probe was offered
+but not clicked, and the buyer DECRYPT buttons were not clicked. Still open: a post-fix
+on-camera `NOT_ENTITLED` refusal click, a post-fix buyer DECRYPT click, a stranger operator, and
+active-work measurement. RFQ #10 on 2026-12-25 covered create, attest, two bids, close, reveal
+and settlement through MetaMask. Also not yet proven: mainnet deployment, an external audit, and
+the browser app routing through the mixnet. The full
 claim-to-evidence map is
 [PROOF.md](PROOF.md).
 

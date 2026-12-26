@@ -1,0 +1,96 @@
+# Post-settlement verification (read-only), 2026-12-26T14:02:11.935Z
+chain 97, block 150739294, SottoRFQ 0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3, SottoEscrow 0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE, RFQ #12
+expected inputs: evidence\live\gatec-2026-12-26-rfq12\rfq12-expected.json
+buyer 0xb36C5b2a6c2861C92078f917B19b329c7118b477 deadline 2026-12-26T13:26:07.000Z bids 3 funding 1 closed true revealed true winnerIndex 2 winner 0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227
+deposit state Settled (4)
+handles: budget 0x6012b058b5f3af86bf8c3f69a8515332ea36a7367e0000000000000000610500; wPrice 0x4b96e97e6ec5ebd000f8963e4c80aa26bca0ef52140100000000000000610500; wSpeed 0x06e8a21e202694a3781db6c2471ea248bc5fb5029b0200000000000000610500; winnerIdx 0xca81bd93938a23a269d53f7af30b8e418b4a1254e8ff00000000000000610200; fundingOk 0xe44190db6f7d29781e4d8d1214b80c988aa37fc25bff00000000000000610000; winnerPrice 0x9f79c01f025fb3c8d7b54567354ed40c3da69e952d0000000000000000610500
+bid[0] seller 0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6 priceHandle 0xdf030b874bbe5182dc6111ec27d09f6ec4a9b3bbbc0000000000000000610500 daysHandle 0x874c551540b0ecd0e63cb69ffc7e4b340a0bf29b340100000000000000610500
+bid[1] seller 0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4 priceHandle 0x340baba9a64bc2382ad044ad813bb8b7b15a948d890000000000000000610500 daysHandle 0xde1fb9eda883c6a218c433f783412886d17e95a7890100000000000000610500
+bid[2] seller 0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227 priceHandle 0x9f79c01f025fb3c8d7b54567354ed40c3da69e952d0000000000000000610500 daysHandle 0x9641630a6508a8a73f5d62db8a26f3d9ba0318697a0100000000000000610500
+
+## Local keys and their on-chain roles for this RFQ
+owner .env key         0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227 0.01429489064042663 tBNB roles: SottoRFQ owner + bidder #2
+book buyer key         0xe31D258140673614EC0195b1F2d20EB12EDE2b2A 0.00048370620390354 tBNB roles: none (not a party)
+book seller A key      0xCBc3024df96442Ea595800D6d9c7FB76F61406e4 0.00078622526508587 tBNB roles: none (not a party)
+book seller B key      0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f 0.00079792722855421 tBNB roles: none (not a party)
+book seller C key      0x92EE01D6ED54E8cf532B8BEEC36319e884444108 0.00079589227605955 tBNB roles: none (not a party)
+book seller D key      0xa62997A69945Dcd4C410959296188538Bc90eDf7 0.0003834591 tBNB roles: none (not a party)
+book seller E key      0xf317dE0d405749F7BFc7d69F40fCE82926a517E9 0.0003829559 tBNB roles: none (not a party)
+book seller F key      0xF23E874D463e720fe66bF4A7BfF8610687487572 0.0003824515 tBNB roles: none (not a party)
+random stranger key    0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A 0 tBNB roles: none (not a party)
+
+owner .env key is the buyer of this RFQ: no
+owner .env key is a bidder of this RFQ: YES, bidder #2 (winner)
+keys held for bidders: #0 none; #1 none; #2 owner .env key
+
+PUBLIC winnerIdxHandle decrypt -> 2 (on-chain winnerIndex 2) PASS
+
+## On-chain ACL (isBudgetReadable / isPriceReadable), one row per unique address
+SottoRFQ owner + bidder #2 + owner .env key    0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227 budget=deny  #0=deny  #1=deny  #2=ALLOW
+buyer                                          0xb36C5b2a6c2861C92078f917B19b329c7118b477 budget=ALLOW #0=deny  #1=deny  #2=ALLOW
+bidder #0                                      0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6 budget=deny  #0=ALLOW #1=deny  #2=deny 
+bidder #1                                      0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4 budget=deny  #0=deny  #1=ALLOW #2=deny 
+book buyer key                                 0xe31D258140673614EC0195b1F2d20EB12EDE2b2A budget=deny  #0=deny  #1=deny  #2=deny 
+book seller A key                              0xCBc3024df96442Ea595800D6d9c7FB76F61406e4 budget=deny  #0=deny  #1=deny  #2=deny 
+book seller B key                              0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f budget=deny  #0=deny  #1=deny  #2=deny 
+book seller C key                              0x92EE01D6ED54E8cf532B8BEEC36319e884444108 budget=deny  #0=deny  #1=deny  #2=deny 
+book seller D key                              0xa62997A69945Dcd4C410959296188538Bc90eDf7 budget=deny  #0=deny  #1=deny  #2=deny 
+book seller E key                              0xf317dE0d405749F7BFc7d69F40fCE82926a517E9 budget=deny  #0=deny  #1=deny  #2=deny 
+book seller F key                              0xF23E874D463e720fe66bF4A7BfF8610687487572 budget=deny  #0=deny  #1=deny  #2=deny 
+random stranger key                            0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A budget=deny  #0=deny  #1=deny  #2=deny 
+stranger shown in app                          0x000000000000000000000000000000000000dEaD budget=deny  #0=deny  #1=deny  #2=deny 
+
+## Live relayer decryptions / denials (user decryption via https://relayer.testnet.zama.org)
+PASS bidder #2 (owner .env key) decrypts own priceHandle: decrypted 900000000 (expected 900000000)
+PASS bidder #2 (owner .env key) decrypts own daysHandle: decrypted 30 (expected 30)
+PASS bidder #2 (owner .env key, winning seller) decrypts winnerPriceHandle: decrypted 900000000 (expected 900000000)
+PASS bidder #2 (owner .env key) decrypts budget handle: DENIED (NOT_ENTITLED)
+PASS bidder #2 (owner .env key) decrypts other bid[0] priceHandle: DENIED (NOT_ENTITLED)
+PASS bidder #2 (owner .env key) decrypts other bid[1] priceHandle: DENIED (NOT_ENTITLED)
+owner-role checks: owner key is bidder #2 (winner); ownership adds no reads beyond its bidder block above (budget denied; other bids denied; own bid and winnerPriceHandle allowed as winning seller)
+PASS book buyer key (not a party) decrypts budget handle: DENIED (NOT_ENTITLED)
+PASS book buyer key (not a party) decrypts winnerPriceHandle: DENIED (NOT_ENTITLED)
+PASS book buyer key (not a party) decrypts bid[0] priceHandle: DENIED (NOT_ENTITLED)
+PASS book buyer key (not a party) decrypts bid[1] priceHandle: DENIED (NOT_ENTITLED)
+PASS book buyer key (not a party) decrypts bid[2] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller A key (not a party) decrypts budget handle: DENIED (NOT_ENTITLED)
+PASS book seller A key (not a party) decrypts winnerPriceHandle: DENIED (NOT_ENTITLED)
+PASS book seller A key (not a party) decrypts bid[0] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller A key (not a party) decrypts bid[1] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller A key (not a party) decrypts bid[2] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller B key (not a party) decrypts budget handle: DENIED (NOT_ENTITLED)
+PASS book seller B key (not a party) decrypts winnerPriceHandle: DENIED (NOT_ENTITLED)
+PASS book seller B key (not a party) decrypts bid[0] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller B key (not a party) decrypts bid[1] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller B key (not a party) decrypts bid[2] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller C key (not a party) decrypts budget handle: DENIED (NOT_ENTITLED)
+PASS book seller C key (not a party) decrypts winnerPriceHandle: DENIED (NOT_ENTITLED)
+PASS book seller C key (not a party) decrypts bid[0] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller C key (not a party) decrypts bid[1] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller C key (not a party) decrypts bid[2] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller D key (not a party) decrypts budget handle: DENIED (NOT_ENTITLED)
+PASS book seller D key (not a party) decrypts winnerPriceHandle: DENIED (NOT_ENTITLED)
+PASS book seller D key (not a party) decrypts bid[0] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller D key (not a party) decrypts bid[1] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller D key (not a party) decrypts bid[2] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller E key (not a party) decrypts budget handle: DENIED (NOT_ENTITLED)
+PASS book seller E key (not a party) decrypts winnerPriceHandle: DENIED (NOT_ENTITLED)
+PASS book seller E key (not a party) decrypts bid[0] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller E key (not a party) decrypts bid[1] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller E key (not a party) decrypts bid[2] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller F key (not a party) decrypts budget handle: DENIED (NOT_ENTITLED)
+PASS book seller F key (not a party) decrypts winnerPriceHandle: DENIED (NOT_ENTITLED)
+PASS book seller F key (not a party) decrypts bid[0] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller F key (not a party) decrypts bid[1] priceHandle: DENIED (NOT_ENTITLED)
+PASS book seller F key (not a party) decrypts bid[2] priceHandle: DENIED (NOT_ENTITLED)
+PASS random stranger key (not a party) decrypts budget handle: DENIED (NOT_ENTITLED)
+PASS random stranger key (not a party) decrypts winnerPriceHandle: DENIED (NOT_ENTITLED)
+PASS random stranger key (not a party) decrypts bid[0] priceHandle: DENIED (NOT_ENTITLED)
+PASS random stranger key (not a party) decrypts bid[1] priceHandle: DENIED (NOT_ENTITLED)
+PASS random stranger key (not a party) decrypts bid[2] priceHandle: DENIED (NOT_ENTITLED)
+
+relay checks passed: 46/46
+SKIPPED buyer 0xb36C5b2a6c2861C92078f917B19b329c7118b477: key not in workspace
+SKIPPED bidder #0 0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6 own-bid decrypt: key not in workspace (on-chain ACL for #0: ALLOW)
+SKIPPED bidder #1 0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4 own-bid decrypt: key not in workspace (on-chain ACL for #1: ALLOW)
+RESULT PASS (all checkable checks passed; bidder own-bid checks skipped where keys are not held)

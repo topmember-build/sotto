@@ -116,7 +116,9 @@ const keyFor = (addr) => keyring.find((k) => same(k.account.address, addr)) ?? n
 const buyerKey = keyFor(r.buyer);
 const bidderKeys = bids.map((b) => keyFor(b.seller));
 const ownerIsBuyer = same(keyring[0].account.address, r.buyer);
+const ownerBidIndex = bids.findIndex((b) => same(b.seller, keyring[0].account.address));
 log(`\nowner .env key is the buyer of this RFQ: ${ownerIsBuyer ? 'YES (same address holds both roles)' : 'no'}`);
+log(`owner .env key is a bidder of this RFQ: ${ownerBidIndex >= 0 ? `YES, bidder #${ownerBidIndex}${ownerBidIndex === winnerIndex ? ' (winner)' : ''}` : 'no'}`);
 log(`keys held for bidders: ${bidderKeys.map((k, i) => `#${i} ${k ? k.label : 'none'}`).join('; ')}`);
 
 // 1. Public decryption of the winner index, as the app does.
@@ -199,6 +201,9 @@ if (expect) {
     }
     await attempt(`bidder #${i} (${k.label}) decrypts own priceHandle`, k, bids[i].priceHandle, usd(expBid(i).price));
     await attempt(`bidder #${i} (${k.label}) decrypts own daysHandle`, k, bids[i].deliveryDaysHandle, BigInt(expBid(i).days));
+    if (i === winnerIndex) {
+      await attempt(`bidder #${i} (${k.label}, winning seller) decrypts winnerPriceHandle`, k, winnerPriceHandle, usd(expBid(i).price));
+    }
     await attempt(`bidder #${i} (${k.label}) decrypts budget handle`, k, r.budgetHandle, 'denied');
     for (let j = 0; j < n; j++) {
       if (j === i) continue;
@@ -207,12 +212,17 @@ if (expect) {
     }
   }
 
-  // Platform owner if it is a different address from the buyer.
+  // Platform owner if it is a different address from the buyer. When the owner key is also a
+  // bidder, the owner role's handles are already checked exactly in that bidder's block above.
   if (!ownerIsBuyer) {
     const o = keyring[0];
-    await attempt(`SottoRFQ owner (${o.label}) decrypts budget handle`, o, r.budgetHandle, 'denied');
-    await attempt(`SottoRFQ owner (${o.label}) decrypts winnerPriceHandle`, o, winnerPriceHandle, 'denied');
-    for (let i = 0; i < n; i++) await attempt(`SottoRFQ owner (${o.label}) decrypts bid[${i}] priceHandle`, o, bids[i].priceHandle, 'denied');
+    if (ownerBidIndex >= 0) {
+      log(`owner-role checks: owner key is bidder #${ownerBidIndex} (${ownerBidIndex === winnerIndex ? 'winner' : 'losing bidder'}); ownership adds no reads beyond its bidder block above (budget denied; other bids denied; ${ownerBidIndex === winnerIndex ? 'own bid and winnerPriceHandle allowed as winning seller' : 'viewer/winner price handles denied'})`);
+    } else {
+      await attempt(`SottoRFQ owner (${o.label}) decrypts budget handle`, o, r.budgetHandle, 'denied');
+      await attempt(`SottoRFQ owner (${o.label}) decrypts winnerPriceHandle`, o, winnerPriceHandle, 'denied');
+      for (let i = 0; i < n; i++) await attempt(`SottoRFQ owner (${o.label}) decrypts bid[${i}] priceHandle`, o, bids[i].priceHandle, 'denied');
+    }
   }
 
   // Every other local key (book buyer, book sellers that did not bid, random stranger): not a party.
@@ -229,7 +239,7 @@ log(`\nrelay checks passed: ${checks.filter(Boolean).length}/${checks.length}`);
 for (const s of skipped) log(`SKIPPED ${s}`);
 log(`RESULT ${passed ? 'PASS' : 'FAIL'}${skipped.length ? ' (all checkable checks passed; bidder own-bid checks skipped where keys are not held)' : ''}`);
 
-const dir = `evidence/live/gatec-2026-12-26`;
+const dir = arg('save-dir', 'evidence/live/gatec-2026-12-26');
 if (process.argv.includes('--save')) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(`${dir}/post-settlement-verify-rfq${id}.log`, out.join('\n') + '\n');
