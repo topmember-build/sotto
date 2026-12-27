@@ -22,11 +22,11 @@ from video times; see "Timing: video clock vs chain clock" below.
 
 ## Roles in RFQ #12
 
-| Role | Address | Note |
-|---|---|---|
-| Buyer | `0xb36C5b2a6c2861C92078f917B19b329c7118b477` | Fresh wallet, no prior cUSDC balance; key not in the workspace |
-| Bidder #0 (seller A) | `0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6` | Bid 950 cUSDC, 20 days |
-| Bidder #1 (seller B) | `0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4` | Bid 980 cUSDC, 5 days |
+| Role                 | Address                                      | Note                                                                                        |
+| -------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Buyer                | `0xb36C5b2a6c2861C92078f917B19b329c7118b477` | Fresh wallet, no prior cUSDC balance; key not in the workspace                              |
+| Bidder #0 (seller A) | `0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6` | Bid 950 cUSDC, 20 days                                                                      |
+| Bidder #1 (seller B) | `0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4` | Bid 980 cUSDC, 5 days                                                                       |
 | Bidder #2 (seller C) | `0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227` | Bid 900 cUSDC, 30 days; winner index 2; same key as the SottoRFQ owner (`sotto-spike/.env`) |
 
 RFQ #12 rotated roles relative to RFQ #11: the address that was the buyer in RFQ #11
@@ -72,7 +72,7 @@ keys.
 - **t about 610 to 634, reveal and settlement:** the reveal button is clicked; the action
   panel shows `VERIFYING KMS PROOF...` (still 08). At about t 632 to 634 the notice reads
   `Reveal finalized and settled atomically: bid #2 won, was paid from escrow, and the buyer's
-  encrypted change was refunded. 0x7be2254b...293d918`. The page then shows
+encrypted change was refunded. 0x7be2254b...293d918`. The page then shows
   `SETTLED, WINNER PAID`, escrow `SETTLED`, winner `0x65D3...F227 bid #2` (still 09).
 - **t about 636 to 654, losing seller B `0xE609...CDD4` still connected:** private view keeps
   seller B's own decrypted bid (`980 cUSDC`, `5 days`, `DECRYPTED BY YOU`) and now shows the
@@ -96,7 +96,7 @@ keys.
 - On the deployed build containing the `RfqDetail.tsx` account-scoped private-view fix, the
   app's own DECRYPT buttons work for three different seller wallets through the Zama relayer:
   seller A own bid returns `950 cUSDC / 20 days`, seller B own bid returns `980 cUSDC / 5
-  days`, seller C/winner own bid returns `900 cUSDC / 30 days`, and the winner's
+days`, seller C/winner own bid returns `900 cUSDC / 30 days`, and the winner's
   `YOU WON: AMOUNT PAID TO YOU` row returns `900 cUSDC`.
 - The wallet-switch stale-state bug fixed in `RfqDetail.tsx` stayed fixed on the two observed
   switches where a previous wallet had plaintext on screen:
@@ -105,8 +105,8 @@ keys.
   - losing seller B to winner (after seller B had decrypted `980 cUSDC / 5 days` and was
     shown the refusal probe): the page shows bid #2 handles with a fresh DECRYPT button, no
     leftover `980 cUSDC / 5 days`, no `NOT_ENTITLED` banner.
-  The earlier buyer to seller A switch (t about 258) also renders the fresh observer view
-  ("Your wallet is an observer on this RFQ") with no leftover buyer budget handles (still 03).
+    The earlier buyer to seller A switch (t about 258) also renders the fresh observer view
+    ("Your wallet is an observer on this RFQ") with no leftover buyer budget handles (still 03).
 - The full on-chain lifecycle on RFQ #12: `createRfq`, `attestFunding` (KMS funding bit
   `true`), three sealed bids inside the deadline, `close()`, KMS public decryption of the
   winner index (2), and `finalizeReveal()` settling bid #2 atomically, all initiated through
@@ -140,21 +140,21 @@ keys.
 Pre-deadline video beats line up with chain timestamps if video t=0 is taken as the MP4
 creation time `13:17:19Z`:
 
-| Event | Chain UTC | Video time if t0 = 13:17:19Z | Observed video time |
-|---|---|---|---|
-| `RfqCreated` | 13:20:27 | 188 s | detail page loaded by about 246 s; form visible before that |
-| `RfqFunded` | 13:21:17 | 244 s | funding proof completes by about 244 s |
-| Bid #0 | 13:22:37 | 318 s | sealed bid form/submit around 318 s |
-| Bid #1 | 13:23:53 | 394 s | sealed bid form/submit around 394 s |
-| Bid #2 | 13:25:03 | 464 s | bid submitted, `3/6` by 516 s; own bid decrypted at 516 s |
-| Deadline | 13:26:07 | 528 s | deadline passes before close action appears |
+| Event        | Chain UTC | Video time if t0 = 13:17:19Z | Observed video time                                         |
+| ------------ | --------- | ---------------------------- | ----------------------------------------------------------- |
+| `RfqCreated` | 13:20:27  | 188 s                        | detail page loaded by about 246 s; form visible before that |
+| `RfqFunded`  | 13:21:17  | 244 s                        | funding proof completes by about 244 s                      |
+| Bid #0       | 13:22:37  | 318 s                        | sealed bid form/submit around 318 s                         |
+| Bid #1       | 13:23:53  | 394 s                        | sealed bid form/submit around 394 s                         |
+| Bid #2       | 13:25:03  | 464 s                        | bid submitted, `3/6` by 516 s; own bid decrypted at 516 s   |
+| Deadline     | 13:26:07  | 528 s                        | deadline passes before close action appears                 |
 
 After the deadline the video runs ahead of the chain clock by roughly 40 seconds:
 
-| Event | Chain UTC | Offset from t0 | Observed video time |
-|---|---|---|---|
-| `RfqClosed` | 13:27:59 | 640 s | close clicked about 584 s, notice by 600 s |
-| `RfqRevealed` | 13:28:31 | 672 s | verify shown 618 to 630 s, settled notice 632 to 634 s |
+| Event         | Chain UTC | Offset from t0 | Observed video time                                    |
+| ------------- | --------- | -------------- | ------------------------------------------------------ |
+| `RfqClosed`   | 13:27:59  | 640 s          | close clicked about 584 s, notice by 600 s             |
+| `RfqRevealed` | 13:28:31  | 672 s          | verify shown 618 to 630 s, settled notice 632 to 634 s |
 
 The most likely explanation is that the recorder paused or the capture has a gap during the
 post-deadline wait, but this is not proven. Video times and chain UTC timestamps are therefore
@@ -167,15 +167,15 @@ Contracts: `SottoRFQ` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3`, `SottoEscrow
 `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE`. Public inputs typed on screen: buyer budget
 1,000 cUSDCMock, weights 60/40; bids 950/20, 980/5, 900/30.
 
-| Event | Block | UTC (2026-12-26) | Transaction | Gas | Fee (tBNB) | From |
-|---|---|---|---|---|---|---|
-| `RfqCreated` | 150733746 | 13:20:27 | `0x4609083b2e09ac4a70f43b9f0c521b1f8d774deacee863af74bcdfc4ae33ffcd` | 1,263,852 | 0.00013902372 | buyer |
-| `RfqFunded` | 150733857 | 13:21:17 | `0xd5193861cdbc26c804e312630ae28777deb706bc8c5c136e3c7dbc4f926e7e5d` | 398,449 | 0.0000398449 | buyer |
-| Bid #0 `0xBe48...C9a6` | 150734034 | 13:22:37 | `0x1821b346392746390bad01023d10bf8ea7a659879797a6f73df2d24343ef1070` | 705,161 | 0.0000705161 | seller A |
-| Bid #1 `0xe609...CDD4` | 150734200 | 13:23:53 | `0xf10a34b14e84542a4583b154406e34d427c99a190434506e510562eb03d9d026` | 690,583 | 0.0000690583 | seller B |
-| Bid #2 `0x65D3...F227` | 150734356 | 13:25:03 | `0x00265c51bcef1d9eecdda1f6859174a88125b367d0405801b92e28a012708a98` | 693,081 | 0.0000693081 | seller C |
-| `RfqClosed` | 150734744 | 13:27:59 | `0x03c94368db0e6ccbb5a44add478a28b587d71d2ec969b69f8b0cd4d7d3921719` | 1,046,558 | 0.0001046558 | seller B wallet `0xe609...CDD4` (permissionless) |
-| `RfqRevealed` | 150734816 | 13:28:31 | `0x7be2254bd55073d35b9c345f3305aa185cf76dec688197aa6ee212d78293d918` | 1,216,698 | 0.0001216698 | seller B wallet `0xe609...CDD4` (permissionless) |
+| Event                  | Block     | UTC (2026-12-26) | Transaction                                                          | Gas       | Fee (tBNB)    | From                                             |
+| ---------------------- | --------- | ---------------- | -------------------------------------------------------------------- | --------- | ------------- | ------------------------------------------------ |
+| `RfqCreated`           | 150733746 | 13:20:27         | `0x4609083b2e09ac4a70f43b9f0c521b1f8d774deacee863af74bcdfc4ae33ffcd` | 1,263,852 | 0.00013902372 | buyer                                            |
+| `RfqFunded`            | 150733857 | 13:21:17         | `0xd5193861cdbc26c804e312630ae28777deb706bc8c5c136e3c7dbc4f926e7e5d` | 398,449   | 0.0000398449  | buyer                                            |
+| Bid #0 `0xBe48...C9a6` | 150734034 | 13:22:37         | `0x1821b346392746390bad01023d10bf8ea7a659879797a6f73df2d24343ef1070` | 705,161   | 0.0000705161  | seller A                                         |
+| Bid #1 `0xe609...CDD4` | 150734200 | 13:23:53         | `0xf10a34b14e84542a4583b154406e34d427c99a190434506e510562eb03d9d026` | 690,583   | 0.0000690583  | seller B                                         |
+| Bid #2 `0x65D3...F227` | 150734356 | 13:25:03         | `0x00265c51bcef1d9eecdda1f6859174a88125b367d0405801b92e28a012708a98` | 693,081   | 0.0000693081  | seller C                                         |
+| `RfqClosed`            | 150734744 | 13:27:59         | `0x03c94368db0e6ccbb5a44add478a28b587d71d2ec969b69f8b0cd4d7d3921719` | 1,046,558 | 0.0001046558  | seller B wallet `0xe609...CDD4` (permissionless) |
+| `RfqRevealed`          | 150734816 | 13:28:31         | `0x7be2254bd55073d35b9c345f3305aa185cf76dec688197aa6ee212d78293d918` | 1,216,698 | 0.0001216698  | seller B wallet `0xe609...CDD4` (permissionless) |
 
 `createRfq` was sent at 0.11 gwei effective gas price; `attestFunding`, all three bids, `close`
 and `finalizeReveal` were sent at 0.1 gwei. Bid #2 landed 64 s before the deadline `1798291567` = `2026-12-26T13:26:07Z`. Winner index 2,
@@ -194,13 +194,13 @@ Public decryption: `winnerIdxHandle` returned **2**, matching on-chain `winnerIn
 
 On-chain ACL (`isBudgetReadable` / `isPriceReadable`), one row per unique address:
 
-| Address | Role | Budget | #0 | #1 | #2 |
-|---|---|---|---|---|---|
-| `0x65D3...F227` | SottoRFQ owner + bidder #2 (winner), `.env` key | deny | deny | deny | ALLOW |
-| `0xb36C...B477` | buyer | ALLOW | deny | deny | ALLOW |
-| `0xBe48...C9a6` | bidder #0 | deny | ALLOW | deny | deny |
-| `0xe609...CDD4` | bidder #1 | deny | deny | ALLOW | deny |
-| book buyer, book sellers A to F, random stranger, `0x0000...dEaD` | not parties | deny | deny | deny | deny |
+| Address                                                           | Role                                            | Budget | #0    | #1    | #2    |
+| ----------------------------------------------------------------- | ----------------------------------------------- | ------ | ----- | ----- | ----- |
+| `0x65D3...F227`                                                   | SottoRFQ owner + bidder #2 (winner), `.env` key | deny   | deny  | deny  | ALLOW |
+| `0xb36C...B477`                                                   | buyer                                           | ALLOW  | deny  | deny  | ALLOW |
+| `0xBe48...C9a6`                                                   | bidder #0                                       | deny   | ALLOW | deny  | deny  |
+| `0xe609...CDD4`                                                   | bidder #1                                       | deny   | deny  | ALLOW | deny  |
+| book buyer, book sellers A to F, random stranger, `0x0000...dEaD` | not parties                                     | deny   | deny  | deny  | deny  |
 
 Live relayer checks through https://relayer.testnet.zama.org: **46 of 46 passed**.
 

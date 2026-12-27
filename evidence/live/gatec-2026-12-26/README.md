@@ -17,16 +17,16 @@ Buyer `0x65D3...F227` (the owner wallet, which is also the SottoRFQ deployer; bu
 owner are the same address), budget 1,000 cUSDCMock, weights 60/40, window
 **5 minutes (GATE C / walkthrough)**. Three seller wallets bid; all three sealed bids landed.
 
-| Step | Time (UTC) | Tx | Gas (at 0.1 gwei) |
-|---|---|---|---:|
-| `createRfq` + escrow deposit (1,000 cUSDCMock) | 11:00:02 | `0xe032bd01dfbde43b270ca27dc966dd37790e4387bd418713329a83de988b7bc6` | 1,263,900 |
-| `attestFunding` (funding bit public-decrypts to `true`) | 11:00:30 | `0x8266b2a4c6fff15b2c3f0364d57b4b419b0bf9c3ceebddae3ef4a687a34d5504` | 398,497 |
-| Bid #0, `0xBe48...C9a6` (price 950, days 20) | 11:01:39 | `0x17d2ed3fe3e30017ce1df597f9f180ca973dea60dd3fd4be8f20b588887ba150` | 705,149 |
-| Bid #1, `0xb36C...b477` (price 980, days 5) | 11:02:44 | `0x2773cddea91f0eacb2cbd35490e6aa3b8aef956eb752eb177ba8915abed0eba9` | 690,583 |
-| Bid #2, `0xE609...CDD4` (price 900, days 30) | 11:03:48 | `0x3c9f46662740be2857e753f5dea9ef64131bb8b3481f5cc77eb7afcaa47515e1` | 693,105 |
-| Deadline | 11:05:34 | | |
-| `close()` (SCORING UNDER FHE) | 11:06:14 | `0x19814b50a83e4be99e85a3734d4919d446ceeaf99b8d789f2b4fc5cae55dba04` | 1,046,558 |
-| `finalizeReveal()` (VERIFYING KMS PROOF, then SETTLED, WINNER PAID) | 11:06:49 | `0xf29489bd95fe55c98685ad95978895ca5029bd744a2816360c65a793d698bb67` | 1,242,123 |
+| Step                                                                | Time (UTC) | Tx                                                                   | Gas (at 0.1 gwei) |
+| ------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------- | ----------------: |
+| `createRfq` + escrow deposit (1,000 cUSDCMock)                      | 11:00:02   | `0xe032bd01dfbde43b270ca27dc966dd37790e4387bd418713329a83de988b7bc6` |         1,263,900 |
+| `attestFunding` (funding bit public-decrypts to `true`)             | 11:00:30   | `0x8266b2a4c6fff15b2c3f0364d57b4b419b0bf9c3ceebddae3ef4a687a34d5504` |           398,497 |
+| Bid #0, `0xBe48...C9a6` (price 950, days 20)                        | 11:01:39   | `0x17d2ed3fe3e30017ce1df597f9f180ca973dea60dd3fd4be8f20b588887ba150` |           705,149 |
+| Bid #1, `0xb36C...b477` (price 980, days 5)                         | 11:02:44   | `0x2773cddea91f0eacb2cbd35490e6aa3b8aef956eb752eb177ba8915abed0eba9` |           690,583 |
+| Bid #2, `0xE609...CDD4` (price 900, days 30)                        | 11:03:48   | `0x3c9f46662740be2857e753f5dea9ef64131bb8b3481f5cc77eb7afcaa47515e1` |           693,105 |
+| Deadline                                                            | 11:05:34   |                                                                      |                   |
+| `close()` (SCORING UNDER FHE)                                       | 11:06:14   | `0x19814b50a83e4be99e85a3734d4919d446ceeaf99b8d789f2b4fc5cae55dba04` |         1,046,558 |
+| `finalizeReveal()` (VERIFYING KMS PROOF, then SETTLED, WINNER PAID) | 11:06:49   | `0xf29489bd95fe55c98685ad95978895ca5029bd744a2816360c65a793d698bb67` |         1,242,123 |
 
 - `RfqCreated` deadline `1798283134` (11:05:34 UTC), 5 min 32 s after the create transaction was
   mined. The deadline was computed as block time + 5 min + 60 s from a block read before the
@@ -63,7 +63,7 @@ owner are the same address), budget 1,000 cUSDCMock, weights 60/40, window
   private-view DECRYPT buttons; after the deadline the action shows `CLOSE & REVEAL BIDS`.
 - 6:26: `SCORING UNDER FHE...` (close in flight). 6:44: `VERIFYING KMS PROOF...` (reveal in
   flight). 7:04: `Settled. Winner 0xE609...cdd4 (bid #2) was paid from escrow, and the buyer's
-  encrypted change was refunded in the same transaction. Every losing bid stays sealed forever.`
+encrypted change was refunded in the same transaction. Every losing bid stays sealed forever.`
   Escrow badge `SETTLED`, bid #2 tagged `WINNER`.
 - 7:08 to 7:38: settled record and the buyer's `Your private view` (budget, weights and
   `WINNING AMOUNT PAID FROM ESCROW` with DECRYPT buttons); Leak Lens is opened briefly.
@@ -117,9 +117,9 @@ predate that fix.
 - ~0:17 budget DECRYPT clicked (spinner at 0:18 to 0:20); `1,000 cUSDC / DECRYPTED BY YOU`
   shown by ~0:26.
 - ~0:27 scoring-weights DECRYPT clicked (spinner at 0:28 to 0:34); `60 / 40 / DECRYPTED BY
-  YOU` shown by ~0:40 while the winning amount is still encrypted.
+YOU` shown by ~0:40 while the winning amount is still encrypted.
 - ~0:47 winning-amount DECRYPT clicked (spinner at 0:48 to 0:56); `900 cUSDC / DECRYPTED BY
-  YOU` shown by ~1:00. The ACL truth table below shows the platform owner/buyer allowed on
+YOU` shown by ~1:00. The ACL truth table below shows the platform owner/buyer allowed on
   the budget and bid #2, denied on bids #0 and #1, and the winning seller allowed on bid #2
   only.
 - What it shows: the buyer wallet's own DECRYPT clicks succeed through the app and return
@@ -164,7 +164,7 @@ predate that fix.
   account change, and renders `Try a losing bid` only when a losing bid owned by another
   seller exists. Production probe `prod-decrypt-fix-2026-12-26.log` shows the new chunk
   `/_next/static/immutable/chunks/1038fxnr7jv57.js` contains `No losing bid from another
-  seller on this RFQ.` and no chunk contains the old `No losing bid on this RFQ.` string.
+seller on this RFQ.` and no chunk contains the old `No losing bid on this RFQ.` string.
 
 ### Follow-up clip stills
 
@@ -185,8 +185,7 @@ predate that fix.
 ## Independent post-settlement verification (read-only, script)
 
 `node scripts/verify-settled-rfq.mjs 11 --expect-file
-evidence/live/gatec-2026-12-26/rfq11-expected.json --save` at 2026-12-26T11:45:54Z, block
-150721174. It sends no transactions. Full output: `post-settlement-verify-rfq11.log` and
+evidence/live/gatec-2026-12-26/rfq11-expected.json --save` at 2026-12-26T11:45:54Z, block 150721174. It sends no transactions. Full output: `post-settlement-verify-rfq11.log` and
 `post-settlement-verify-rfq11.json`; expected inputs (typed on screen in the recording) are in
 `rfq11-expected.json`.
 
@@ -194,14 +193,14 @@ Public decryption: `winnerIdxHandle` returned **2**, matching on-chain `winnerIn
 
 On-chain ACL (`isBudgetReadable` / `isPriceReadable`), one row per unique address:
 
-| Address | Role | Budget | #0 | #1 | #2 |
-|---|---|---|---|---|---|
-| `0x65D3...F227` | SottoRFQ owner + buyer (same address) | ALLOW | deny | deny | ALLOW |
-| `0xBe48...C9a6` | bidder #0 | deny | ALLOW | deny | deny |
-| `0xb36C...b477` | bidder #1 | deny | ALLOW | deny | deny |
-| `0xE609...CDD4` | bidder #2 (winner) | deny | deny | deny | ALLOW |
-| `0xe31D...2b2A` | `.sotto-wallets.json` buyer, not a party here | deny | deny | deny | deny |
-| book sellers A to F, random stranger, `0x0000...dEaD` | not parties | deny | deny | deny | deny |
+| Address                                               | Role                                          | Budget | #0    | #1   | #2    |
+| ----------------------------------------------------- | --------------------------------------------- | ------ | ----- | ---- | ----- |
+| `0x65D3...F227`                                       | SottoRFQ owner + buyer (same address)         | ALLOW  | deny  | deny | ALLOW |
+| `0xBe48...C9a6`                                       | bidder #0                                     | deny   | ALLOW | deny | deny  |
+| `0xb36C...b477`                                       | bidder #1                                     | deny   | ALLOW | deny | deny  |
+| `0xE609...CDD4`                                       | bidder #2 (winner)                            | deny   | deny  | deny | ALLOW |
+| `0xe31D...2b2A`                                       | `.sotto-wallets.json` buyer, not a party here | deny   | deny  | deny | deny  |
+| book sellers A to F, random stranger, `0x0000...dEaD` | not parties                                   | deny   | deny  | deny | deny  |
 
 Live relayer checks through https://relayer.testnet.zama.org (49 of 49 passed):
 

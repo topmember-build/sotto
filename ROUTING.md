@@ -17,12 +17,12 @@ measures what the mixnet costs.
 
 ## Nym rubric map
 
-| Criterion | Weight | Where it is answered | Evidence |
-|---|---:|---|---|
-| Flow coverage and clearnet exceptions | 30 | Section 2 lists every outbound flow (15 rows); only the 3 tunnel-setup rows are clearnet, before the application phase. Section 1 states the fail-closed allowlist and the 4 allowlisted hosts. Section 3 proves the socket-level bypass detector catches a planted direct leak. | Section 2 table; `scripts/nym/transport.mjs`; `scripts/nym/bypass-detector.mjs`; `bypass.test.mjs` 5 of 5; `fhe-key.test.mjs` 2 of 2. |
-| Routing report | 25 | Section 4 source-IP diff; section 5 latency for 3 real flows with and without the mixnet, 5 runs per cell, median and p95; section 6 cold FHE key and CRS fetch; section 7 GATE D; section 10 honest limits. | `evidence/nym/ip-diff.txt`, `echo-ip.log`; `latency.json`, `latency.md`; `fhe-key-cold.log`; `e2e-rfq.json`, `e2e-rfq.log`. |
-| BNB Chain functionality over the mixnet | 25 | Section 7 GATE D: a complete funded RFQ on BSC testnet (create, funding bit, attest, 3 sealed bids, close, reveal, atomic settlement, ACL denials) executed over the mixnet. | `evidence/nym/e2e-rfq.json`: RFQ #2 on `SottoRFQ` `0x088a1c5d...42d3`, 223 mixnet calls, 13 of 13 checks `[ok]`, 0 bypasses, 7 live `NOT_ENTITLED` denials. |
-| BNB stack usage | 20 | Section 8 maps each BNB component and its route: chain 97, `SottoRFQ`, `SottoEscrow`, cUSDCMock and USDCMock, BSC JSON-RPC, Zama FHEVM on BSC testnet with the relayer and Sepolia key check. | Section 8 table; deployed addresses at the top of this report; `PROOF.md` section 2. |
+| Criterion                               | Weight | Where it is answered                                                                                                                                                                                                                                                             | Evidence                                                                                                                                                    |
+| --------------------------------------- | -----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flow coverage and clearnet exceptions   |     30 | Section 2 lists every outbound flow (15 rows); only the 3 tunnel-setup rows are clearnet, before the application phase. Section 1 states the fail-closed allowlist and the 4 allowlisted hosts. Section 3 proves the socket-level bypass detector catches a planted direct leak. | Section 2 table; `scripts/nym/transport.mjs`; `scripts/nym/bypass-detector.mjs`; `bypass.test.mjs` 5 of 5; `fhe-key.test.mjs` 2 of 2.                       |
+| Routing report                          |     25 | Section 4 source-IP diff; section 5 latency for 3 real flows with and without the mixnet, 5 runs per cell, median and p95; section 6 cold FHE key and CRS fetch; section 7 GATE D; section 10 honest limits.                                                                     | `evidence/nym/ip-diff.txt`, `echo-ip.log`; `latency.json`, `latency.md`; `fhe-key-cold.log`; `e2e-rfq.json`, `e2e-rfq.log`.                                 |
+| BNB Chain functionality over the mixnet |     25 | Section 7 GATE D: a complete funded RFQ on BSC testnet (create, funding bit, attest, 3 sealed bids, close, reveal, atomic settlement, ACL denials) executed over the mixnet.                                                                                                     | `evidence/nym/e2e-rfq.json`: RFQ #2 on `SottoRFQ` `0x088a1c5d...42d3`, 223 mixnet calls, 13 of 13 checks `[ok]`, 0 bypasses, 7 live `NOT_ENTITLED` denials. |
+| BNB stack usage                         |     20 | Section 8 maps each BNB component and its route: chain 97, `SottoRFQ`, `SottoEscrow`, cUSDCMock and USDCMock, BSC JSON-RPC, Zama FHEVM on BSC testnet with the relayer and Sepolia key check.                                                                                    | Section 8 table; deployed addresses at the top of this report; `PROOF.md` section 2.                                                                        |
 
 ## 1. The transport rule
 
@@ -44,17 +44,17 @@ measures what the mixnet costs.
    - allowlisted HTTPS hosts go to `mixFetch(...)`, i.e. through the mixnet;
    - `data:` URLs pass through to the real fetch (SDK feature probe, no network);
    - every other URL throws `ClearnetBlockedError` before any I/O.
-   Each mixnet attempt is bounded at 40 s and retried up to 3 times by `createResilientFetch`
-   (same allowlist, still only `mixFetch`; the first live GATE D run lost 2 minutes to one
-   viem request that the public mixnet left unanswered after its transaction had already been
-   mined). Repeated JSON-RPC reads and receipt polls are idempotent. A raw transaction broadcast
-   is repeated with the identical signed bytes; if the node then answers "already known" or
-   "already imported", the wrapper returns `keccak256(rawTx)` as the hash, because that exact
-   transaction is already on the node. A bare "nonce too low" is not treated as success (it only
-   proves the nonce was consumed, possibly by another transaction). A caller's own abort signal
-   (for example the SDK's 10 s key-check timeout) is never overridden.
+     Each mixnet attempt is bounded at 40 s and retried up to 3 times by `createResilientFetch`
+     (same allowlist, still only `mixFetch`; the first live GATE D run lost 2 minutes to one
+     viem request that the public mixnet left unanswered after its transaction had already been
+     mined). Repeated JSON-RPC reads and receipt polls are idempotent. A raw transaction broadcast
+     is repeated with the identical signed bytes; if the node then answers "already known" or
+     "already imported", the wrapper returns `keccak256(rawTx)` as the hash, because that exact
+     transaction is already on the node. A bare "nonce too low" is not treated as success (it only
+     proves the nonce was consumed, possibly by another transaction). A caller's own abort signal
+     (for example the SDK's 10 s key-check timeout) is never overridden.
 5. `app.transport(url)` returns `viem`'s `http(url, { fetchFn: resilient, timeout: 150_000,
-   retryCount: 0 })`, so every JSON-RPC call, receipt poll and log read rides the tunnel.
+retryCount: 0 })`, so every JSON-RPC call, receipt poll and log read rides the tunnel.
 
 Because the wrapper owns `globalThis.fetch`, libraries that fetch internally (the Zama SDK relayer
 client for input proofs and decryptions) are routed through the mixnet without patching the SDK.
@@ -81,23 +81,23 @@ back to a direct socket.
 
 ## 2. Flow inventory
 
-| # | Flow | Where it goes | Route | Why this route |
-|---|------|---------------|-------|----------------|
-| 1 | Tunnel setup: topology / geo / network refresh | Nym topology service (HTTPS) | **clearnet (setup only)** | The tunnel cannot exist before it knows which gateways exist. Unavoidable; runs once per process before the app phase. |
-| 2 | Tunnel setup: entry gateway registration | Entry gateway (`wss://<gateway>:9001`) | **clearnet WebSocket (setup only)** | The smolmix tunnel is a WebSocket to the entry gateway; all Sphinx packets are framed inside it. This is the mixnet transport itself, not an application leak. |
-| 3 | Tunnel setup: mixnode / IPR discovery and handshake | Nym directory / IPR | **clearnet (setup only)** | Part of `setupMixTunnel`; auto-discovery of ~640 IPR candidates, then one IPR connect handshake. |
-| 4 | FHE key URL (`GET /v2/keyurl`) | relayer.testnet.zama.org | **mixnet** | Tells us which public key and CRS the KMS currently signs with. |
-| 5 | FHE public key (`GET /PUB-p1/PublicKey/...`, 33,018 B) | Zama S3 bucket | **mixnet** | Needed by the client to encrypt inputs. |
-| 6 | FHE CRS (`GET /PUB-p1/CRS/...`, 4,571,368 B) | Zama S3 bucket | **mixnet, ranged** | Needed to build input proofs. Fetched as 70 ranged requests (`Range: bytes=...`, 64 KiB each, `206 Partial Content`) because one 4.57 MB response stalls in the WASM tunnel buffer; see section 6. |
-| 7 | Input encryption + input proof (`sdk.encrypt`) | relayer.testnet.zama.org | **mixnet** | Uploads ciphertexts and gets the KMS-signed input proof. This is the most sensitive flow: the request carries the plaintext values in encrypted form to the relayer, and the metadata would reveal seller identity and timing on clearnet. |
-| 8 | FHE key verification before encrypt (`KMSGeneration` key id and materials, CRS id and materials) | Sepolia RPC (`SEPOLIA_RPC_URL`, default `sepolia.drpc.org`) | **mixnet** | The SDK checks the supplied key and CRS digests against the on-chain `KMSGeneration` contract on Sepolia. On clearnet this would tell Sepolia RPC (and anyone watching it) which client is about to encrypt for which chain, at what time. |
-| 9 | Contract read (`createRfq`, `getRfq`, `rfqCount`, `getDeposit`, `winnerPriceHandle`, `getBid`, `isPriceReadable`, `isBudgetReadable`, `escrow`, `rfqCount`) | BSC testnet RPC (`BSC_TESTNET_RPC_URL`) | **mixnet** | Every state read. A clearnet read would link the wallet IP to the RFQ being inspected. |
-| 10 | Contract write (`setOperator`, `createRfq`, `attestFunding`, `submitBid`, `close`, `finalizeReveal`, `mint`, `shield`) | BSC testnet RPC (`BSC_TESTNET_RPC_URL`) | **mixnet** | Transaction submission and receipt polling. This is the flow that would otherwise tie a bid address to an IP at the exact block. |
-| 11 | Confirming reads done by the SDK during encrypt/decrypt (`eth_call`, `eth_chainId`, nonce, gas, receipts) | BSC testnet RPC (`BSC_TESTNET_RPC_URL`) | **mixnet** | The SDK's viem clients are constructed on the mixnet transport, so the SDK's own reads are covered too. |
-| 12 | User decryption (`sdk.decryption.decryptValues`, for buyer, winner and owner-denial checks) | relayer.testnet.zama.org | **mixnet** | Reveals to the relayer, at most, which ciphertext handle a wallet is asking about. Routing it over the mixnet removes the IP-to-handle link. |
-| 13 | Public decryption (`sdk.decryption.decryptPublicValues`, funding bit and winner index) | relayer.testnet.zama.org | **mixnet** | Public results, but still a wallet-linked request on clearnet; goes through the tunnel like everything else. |
-| 14 | Token operations (`setOperator`, `mint`, `shield`, `balanceOf`) | BSC testnet RPC + relayer | **mixnet** | Same RPC/relayer paths as 7 to 13. |
-| 15 | Stalled or failed tunnel request (40 s with no reply, dropped connection, HTTP 408/425/429/500/502/503/504) | same host as the original request | **mixnet, same host** | `createResilientFetch`: each attempt has a 40 s timeout and is retried up to 3 times through `mixFetch` to the same allowlisted host; there is no clearnet fallback. Reads and receipt polls are idempotent; a duplicate raw transaction broadcast is recognised ("already known" / "already imported") and mapped to its own hash. Scripts additionally retry "txpool is full" / rate-limit rejections, which happen before broadcast. |
+| #   | Flow                                                                                                                                                        | Where it goes                                               | Route                               | Why this route                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Tunnel setup: topology / geo / network refresh                                                                                                              | Nym topology service (HTTPS)                                | **clearnet (setup only)**           | The tunnel cannot exist before it knows which gateways exist. Unavoidable; runs once per process before the app phase.                                                                                                                                                                                                                                                                                                                  |
+| 2   | Tunnel setup: entry gateway registration                                                                                                                    | Entry gateway (`wss://<gateway>:9001`)                      | **clearnet WebSocket (setup only)** | The smolmix tunnel is a WebSocket to the entry gateway; all Sphinx packets are framed inside it. This is the mixnet transport itself, not an application leak.                                                                                                                                                                                                                                                                          |
+| 3   | Tunnel setup: mixnode / IPR discovery and handshake                                                                                                         | Nym directory / IPR                                         | **clearnet (setup only)**           | Part of `setupMixTunnel`; auto-discovery of ~640 IPR candidates, then one IPR connect handshake.                                                                                                                                                                                                                                                                                                                                        |
+| 4   | FHE key URL (`GET /v2/keyurl`)                                                                                                                              | relayer.testnet.zama.org                                    | **mixnet**                          | Tells us which public key and CRS the KMS currently signs with.                                                                                                                                                                                                                                                                                                                                                                         |
+| 5   | FHE public key (`GET /PUB-p1/PublicKey/...`, 33,018 B)                                                                                                      | Zama S3 bucket                                              | **mixnet**                          | Needed by the client to encrypt inputs.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 6   | FHE CRS (`GET /PUB-p1/CRS/...`, 4,571,368 B)                                                                                                                | Zama S3 bucket                                              | **mixnet, ranged**                  | Needed to build input proofs. Fetched as 70 ranged requests (`Range: bytes=...`, 64 KiB each, `206 Partial Content`) because one 4.57 MB response stalls in the WASM tunnel buffer; see section 6.                                                                                                                                                                                                                                      |
+| 7   | Input encryption + input proof (`sdk.encrypt`)                                                                                                              | relayer.testnet.zama.org                                    | **mixnet**                          | Uploads ciphertexts and gets the KMS-signed input proof. This is the most sensitive flow: the request carries the plaintext values in encrypted form to the relayer, and the metadata would reveal seller identity and timing on clearnet.                                                                                                                                                                                              |
+| 8   | FHE key verification before encrypt (`KMSGeneration` key id and materials, CRS id and materials)                                                            | Sepolia RPC (`SEPOLIA_RPC_URL`, default `sepolia.drpc.org`) | **mixnet**                          | The SDK checks the supplied key and CRS digests against the on-chain `KMSGeneration` contract on Sepolia. On clearnet this would tell Sepolia RPC (and anyone watching it) which client is about to encrypt for which chain, at what time.                                                                                                                                                                                              |
+| 9   | Contract read (`createRfq`, `getRfq`, `rfqCount`, `getDeposit`, `winnerPriceHandle`, `getBid`, `isPriceReadable`, `isBudgetReadable`, `escrow`, `rfqCount`) | BSC testnet RPC (`BSC_TESTNET_RPC_URL`)                     | **mixnet**                          | Every state read. A clearnet read would link the wallet IP to the RFQ being inspected.                                                                                                                                                                                                                                                                                                                                                  |
+| 10  | Contract write (`setOperator`, `createRfq`, `attestFunding`, `submitBid`, `close`, `finalizeReveal`, `mint`, `shield`)                                      | BSC testnet RPC (`BSC_TESTNET_RPC_URL`)                     | **mixnet**                          | Transaction submission and receipt polling. This is the flow that would otherwise tie a bid address to an IP at the exact block.                                                                                                                                                                                                                                                                                                        |
+| 11  | Confirming reads done by the SDK during encrypt/decrypt (`eth_call`, `eth_chainId`, nonce, gas, receipts)                                                   | BSC testnet RPC (`BSC_TESTNET_RPC_URL`)                     | **mixnet**                          | The SDK's viem clients are constructed on the mixnet transport, so the SDK's own reads are covered too.                                                                                                                                                                                                                                                                                                                                 |
+| 12  | User decryption (`sdk.decryption.decryptValues`, for buyer, winner and owner-denial checks)                                                                 | relayer.testnet.zama.org                                    | **mixnet**                          | Reveals to the relayer, at most, which ciphertext handle a wallet is asking about. Routing it over the mixnet removes the IP-to-handle link.                                                                                                                                                                                                                                                                                            |
+| 13  | Public decryption (`sdk.decryption.decryptPublicValues`, funding bit and winner index)                                                                      | relayer.testnet.zama.org                                    | **mixnet**                          | Public results, but still a wallet-linked request on clearnet; goes through the tunnel like everything else.                                                                                                                                                                                                                                                                                                                            |
+| 14  | Token operations (`setOperator`, `mint`, `shield`, `balanceOf`)                                                                                             | BSC testnet RPC + relayer                                   | **mixnet**                          | Same RPC/relayer paths as 7 to 13.                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 15  | Stalled or failed tunnel request (40 s with no reply, dropped connection, HTTP 408/425/429/500/502/503/504)                                                 | same host as the original request                           | **mixnet, same host**               | `createResilientFetch`: each attempt has a 40 s timeout and is retried up to 3 times through `mixFetch` to the same allowlisted host; there is no clearnet fallback. Reads and receipt polls are idempotent; a duplicate raw transaction broadcast is recognised ("already known" / "already imported") and mapped to its own hash. Scripts additionally retry "txpool is full" / rate-limit rejections, which happen before broadcast. |
 
 No application flow goes direct. The only clearnet sockets in the entire run are rows 1 to 3, before
 the app phase begins.
@@ -172,10 +172,10 @@ first directly, then through the tunnel using the guarded app-phase fetch (which
 `[nym] TUNNEL_READY`, so the script can be wrapped in `supervise.mjs`). Raw output:
 `evidence/nym/echo-ip.log`; summary: `evidence/nym/ip-diff.txt`.
 
-| Service | Direct | Through Nym mixnet |
-|---|---|---|
+| Service       | Direct                  | Through Nym mixnet         |
+| ------------- | ----------------------- | -------------------------- |
 | api.ipify.org | `102.91.4.240` (753 ms) | `89.36.161.169` (7,383 ms) |
-| ifconfig.me | `102.91.4.240` (487 ms) | `89.36.161.169` (9,120 ms) |
+| ifconfig.me   | `102.91.4.240` (487 ms) | `89.36.161.169` (9,120 ms) |
 
 Direct source IP: `102.91.4.240`. Mixnet exit IP: `89.36.161.169`. **Changed: YES.** Recorded
 2026-12-20. The current script also requires HTTP 200 and a valid IP from each service before it
@@ -189,11 +189,11 @@ Measured by
 the live deployment on 2026-12-22. Each cell is 5 real calls; median and p95 in milliseconds. Raw
 samples: `evidence/nym/latency.json`; log: `evidence/nym/latency-run.log`.
 
-| Flow | What one call does | Direct median | Direct p95 | Mixnet median | Mixnet p95 | Ratio (median) |
-|---|---|---:|---:|---:|---:|---:|
-| `rpc-read` | viem `readContract` to `SottoRFQ.getRfq(0)` | 245 ms | 1,388 ms | 1,029 ms | 14,569 ms | 4.2x |
-| `relayer-decrypt` | `sdk.decryption.decryptPublicValues` for the winner index of RFQ #1 (KMS public decrypt) | 3,461 ms | 4,680 ms | 5,131 ms | 14,961 ms | 1.5x |
-| `tx-submit` | `walletClient.sendTransaction`, a 0-value self-transfer from the owner wallet, accepted and mined (receipt polled) | 1,227 ms | 4,816 ms | 1,883 ms | 8,449 ms | 1.5x |
+| Flow              | What one call does                                                                                                 | Direct median | Direct p95 | Mixnet median | Mixnet p95 | Ratio (median) |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ | ------------: | ---------: | ------------: | ---------: | -------------: |
+| `rpc-read`        | viem `readContract` to `SottoRFQ.getRfq(0)`                                                                        |        245 ms |   1,388 ms |      1,029 ms |  14,569 ms |           4.2x |
+| `relayer-decrypt` | `sdk.decryption.decryptPublicValues` for the winner index of RFQ #1 (KMS public decrypt)                           |      3,461 ms |   4,680 ms |      5,131 ms |  14,961 ms |           1.5x |
+| `tx-submit`       | `walletClient.sendTransaction`, a 0-value self-transfer from the owner wallet, accepted and mined (receipt polled) |      1,227 ms |   4,816 ms |      1,883 ms |   8,449 ms |           1.5x |
 
 Run details: tunnel setup 11.1 s (first attempt), 32 mixnet fetch calls, detector **CLEAN** (0
 app-phase bypasses, 0 blocked requests), RPC
@@ -229,10 +229,10 @@ fresh process 10.5 to 14.3 s). Through the mixnet it works, but the SDK gives ea
 to Sepolia 10 s, so the choice of Sepolia endpoint matters. `scripts/nym/encrypt-probe.mjs` runs
 one direct encrypt as a control, then one traced mixnet encrypt with a wall-clock timeout:
 
-| Probe | Direct control | Mixnet encrypt | Sepolia key-check POSTs | Result |
-|---|---|---|---|---|
-| `encrypt-probe.log` (publicnode Sepolia) | OK in 11.5 s | ERROR in 41.2 s, `The request took too long to respond` | 4 POSTs, each aborted at 10.0 to 10.1 s | failed |
-| `encrypt-probe-drpc.log` (drpc Sepolia) | OK in 14.3 s | **OK in 57.3 s**, two handles | 13 POSTs: one aborted at 10.0 s and was retried; 12 answered in 0.77 to 6.42 s | passed, 0 bypasses |
+| Probe                                    | Direct control | Mixnet encrypt                                          | Sepolia key-check POSTs                                                        | Result             |
+| ---------------------------------------- | -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------ |
+| `encrypt-probe.log` (publicnode Sepolia) | OK in 11.5 s   | ERROR in 41.2 s, `The request took too long to respond` | 4 POSTs, each aborted at 10.0 to 10.1 s                                        | failed             |
+| `encrypt-probe-drpc.log` (drpc Sepolia)  | OK in 14.3 s   | **OK in 57.3 s**, two handles                           | 13 POSTs: one aborted at 10.0 s and was retried; 12 answered in 0.77 to 6.42 s | passed, 0 bypasses |
 
 In the passing drpc probe, the 15 fetch calls made during encrypt were 13 `KMSGeneration` POSTs to
 `sepolia.drpc.org` and one `POST` plus one `GET` to `relayer.testnet.zama.org/v2/input-proof`; the
@@ -276,12 +276,12 @@ not trusted on its own.
 
 Cold fetch of the key and CRS over the mixnet (`evidence/nym/fhe-key-cold.log`):
 
-| Step | Bytes | Time |
-|---|---:|---:|
-| Key URL (`GET /v2/keyurl`) | small JSON | 12.5 s |
-| Public key, one response | 33,018 | 26.8 s |
-| CRS, 70 ranged chunks of 64 KiB | 4,571,368 | 911.6 s (4.9 KiB/s) |
-| Whole cold run, tunnel setup to cache written | 4,604,386 | 956.9 s (about 16 minutes; about 5 KiB/s effective) |
+| Step                                          |      Bytes |                                                Time |
+| --------------------------------------------- | ---------: | --------------------------------------------------: |
+| Key URL (`GET /v2/keyurl`)                    | small JSON |                                              12.5 s |
+| Public key, one response                      |     33,018 |                                              26.8 s |
+| CRS, 70 ranged chunks of 64 KiB               |  4,571,368 |                                 911.6 s (4.9 KiB/s) |
+| Whole cold run, tunnel setup to cache written |  4,604,386 | 956.9 s (about 16 minutes; about 5 KiB/s effective) |
 
 The cache (`.cache/nym/fhe-key-97.{json,pub,crs}`) is reused on every later run, so the
 latency and GATE D runs in sections 5 and 7 pay only the on-chain verification of the cached
@@ -305,17 +305,17 @@ was filled over the mixnet, BSC RPC `https://data-seed-prebsc-1-s1.bnbchain.org:
 detector CLEAN** (0 app-phase bypasses, 0 app sockets, 5 sockets observed, setup endpoints
 `87.106.222.6:9001` and `92.39.63.14:443`), 508.4 s total including the 210 s bid window.
 
-| Step | Tx | Gas / result |
-|---|---|---|
-| Buyer `createRfq` (encrypted budget 1,000 cUSDCMock, weights 60/40; escrow pulls the budget) | `0x2a1ab014...3836` | 1,263,900; RFQ #2, budget handle == escrow amount handle |
-| KMS public-decrypts the funding bit | n/a | `true`, 4.6 s |
-| Owner `attestFunding` | `0x6da47b80...925b` | 398,497 |
-| Seller A `submitBid` (950, 20 d) | `0x9bed486d...cdf5` | 705,161 |
-| Seller B `submitBid` (980, 5 d) | `0xd6720f6a...2e2e` | 690,567 |
-| Seller C `submitBid` (900, 30 d) | `0x1d6994ef...80f2` | 693,105 |
-| Owner `close()`: scores A 57,800, B 59,000, C 55,200 | `0xcb32bc60...9946` | 1,046,558 |
-| KMS public-decrypts the winner index only | n/a | index 2 (seller C) |
-| Owner `finalizeReveal()`: pays the winner, refunds encrypted change | `0x6428f6ca...f90f` | 1,216,722; deposit state 4 (Settled), `RfqRevealed` + `WinnerPaid` |
+| Step                                                                                         | Tx                  | Gas / result                                                       |
+| -------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------ |
+| Buyer `createRfq` (encrypted budget 1,000 cUSDCMock, weights 60/40; escrow pulls the budget) | `0x2a1ab014...3836` | 1,263,900; RFQ #2, budget handle == escrow amount handle           |
+| KMS public-decrypts the funding bit                                                          | n/a                 | `true`, 4.6 s                                                      |
+| Owner `attestFunding`                                                                        | `0x6da47b80...925b` | 398,497                                                            |
+| Seller A `submitBid` (950, 20 d)                                                             | `0x9bed486d...cdf5` | 705,161                                                            |
+| Seller B `submitBid` (980, 5 d)                                                              | `0xd6720f6a...2e2e` | 690,567                                                            |
+| Seller C `submitBid` (900, 30 d)                                                             | `0x1d6994ef...80f2` | 693,105                                                            |
+| Owner `close()`: scores A 57,800, B 59,000, C 55,200                                         | `0xcb32bc60...9946` | 1,046,558                                                          |
+| KMS public-decrypts the winner index only                                                    | n/a                 | index 2 (seller C)                                                 |
+| Owner `finalizeReveal()`: pays the winner, refunds encrypted change                          | `0x6428f6ca...f90f` | 1,216,722; deposit state 4 (Settled), `RfqRevealed` + `WinnerPaid` |
 
 Verified over the mixnet after settlement: buyer confidential balance 5,000 to 4,100 (paid 900),
 winner 160,900 to 161,800 (received 900), losing seller A balance handle `0x0`. ACL view: winning
@@ -350,13 +350,13 @@ Notes for the reader:
 
 ## 8. BNB stack usage
 
-| BNB / BSC component | How Sotto uses it | Route |
-|---|---|---|
-| BNB Smart Chain testnet (chain 97) | All protocol state: `SottoRFQ`, `SottoEscrow`, RFQs, bids, settlement. | Every read and write over the mixnet (rows 9 to 11, 14). |
-| cUSDCMock (`0xbD875FBC...e78`, ERC-7984 confidential token) | The settlement asset. The buyer's budget is shielded, pulled into escrow as the same ciphertext the auction compares against, and the winner is paid plus encrypted change refunded. | `mint`, `shield`, `setOperator`, `createRfq`, `finalizeReveal` signs over the mixnet. |
-| USDCMock (`0xF468c93b...4DC`) | Public faucet token behind cUSDCMock; `mint` then `shield`. | Mixnet. |
-| BSC testnet JSON-RPC | Transport for viem clients and the FHE SDK's chain reads. | Mixnet, allowlisted per host. |
-| Zama FHEVM on BSC testnet | FHE scoring, budget gate, argmin and ACLs execute on BSC testnet contracts; the Zama relayer and KMS serve input proofs and decryptions, and the key is verified against `KMSGeneration` on Sepolia. | Relayer, S3 and Sepolia RPC all over the mixnet (rows 4 to 8, 12, 13). |
+| BNB / BSC component                                         | How Sotto uses it                                                                                                                                                                                    | Route                                                                                 |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| BNB Smart Chain testnet (chain 97)                          | All protocol state: `SottoRFQ`, `SottoEscrow`, RFQs, bids, settlement.                                                                                                                               | Every read and write over the mixnet (rows 9 to 11, 14).                              |
+| cUSDCMock (`0xbD875FBC...e78`, ERC-7984 confidential token) | The settlement asset. The buyer's budget is shielded, pulled into escrow as the same ciphertext the auction compares against, and the winner is paid plus encrypted change refunded.                 | `mint`, `shield`, `setOperator`, `createRfq`, `finalizeReveal` signs over the mixnet. |
+| USDCMock (`0xF468c93b...4DC`)                               | Public faucet token behind cUSDCMock; `mint` then `shield`.                                                                                                                                          | Mixnet.                                                                               |
+| BSC testnet JSON-RPC                                        | Transport for viem clients and the FHE SDK's chain reads.                                                                                                                                            | Mixnet, allowlisted per host.                                                         |
+| Zama FHEVM on BSC testnet                                   | FHE scoring, budget gate, argmin and ACLs execute on BSC testnet contracts; the Zama relayer and KMS serve input proofs and decryptions, and the key is verified against `KMSGeneration` on Sepolia. | Relayer, S3 and Sepolia RPC all over the mixnet (rows 4 to 8, 12, 13).                |
 
 The chain itself is public, as on any EVM chain. What BSC observers see in Sotto is a list of
 contracts, ciphertext handles and two public bits per RFQ (the funding bit and the winner index).

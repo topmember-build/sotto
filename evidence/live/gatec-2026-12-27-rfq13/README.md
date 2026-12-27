@@ -35,13 +35,13 @@ see "Timing: video clock vs chain clock".
 
 ## Roles in RFQ #13
 
-| Role | Address | Note |
-|---|---|---|
-| Buyer | `0x298378cec837ED7cfE489d40ACc4651FdE1e465f` | Not in `.sotto-wallets.json`, `.env`, or project files; only create and fund txs on chain, signed by this wallet; owner reports independent buyer created it from a phone; attested, not on camera |
-| Bidder #0 | `0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6` | Bid 950 cUSDC, 20 days; key not in workspace |
-| Bidder #1 | `0xb36C5b2a6c2861C92078f917B19b329c7118b477` | Bid 980 cUSDC, 5 days; key not in workspace |
-| Bidder #2 (winner) | `0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4` | Bid 900 cUSDC, 30 days; winner index 2; key not in workspace |
-| Bidder #3 | `0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227` | Bid 920 cUSDC, 13 days; same key as the SottoRFQ owner (`sotto-spike/.env`) |
+| Role               | Address                                      | Note                                                                                                                                                                                               |
+| ------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buyer              | `0x298378cec837ED7cfE489d40ACc4651FdE1e465f` | Not in `.sotto-wallets.json`, `.env`, or project files; only create and fund txs on chain, signed by this wallet; owner reports independent buyer created it from a phone; attested, not on camera |
+| Bidder #0          | `0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6` | Bid 950 cUSDC, 20 days; key not in workspace                                                                                                                                                       |
+| Bidder #1          | `0xb36C5b2a6c2861C92078f917B19b329c7118b477` | Bid 980 cUSDC, 5 days; key not in workspace                                                                                                                                                        |
+| Bidder #2 (winner) | `0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4` | Bid 900 cUSDC, 30 days; winner index 2; key not in workspace                                                                                                                                       |
+| Bidder #3          | `0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227` | Bid 920 cUSDC, 13 days; same key as the SottoRFQ owner (`sotto-spike/.env`)                                                                                                                        |
 
 Only the bidder #3 / owner private key is in the workspace. The buyer and the other three
 seller keys are not held here, so the post-settlement script cannot replay their app-level
@@ -60,7 +60,7 @@ browser and decrypting its private view for RFQ #13.
   bid form opens (still 04). No amount is decrypted.
 - **t about 45 to 84, bid #0 (seller `0xBE48...C9A6`):** the form shows `950` cUSDC and `20`
   days, then `ENCRYPTING & SEALING...` (still 05). The notice reads `Bid sealed and submitted.
-  Only you can decrypt it, unless you win. 0x98dd1d43...a42669`; the row `#0 0xBe48...C9a6`
+Only you can decrypt it, unless you win. 0x98dd1d43...a42669`; the row `#0 0xBe48...C9a6`
   shows only price and days ciphertext handles (still 06).
 - **t about 95 to 137, bid #1 (seller `0xB36C...b477`):** fresh bid form `980` and `5`,
   `ENCRYPTING & SEALING...` (still 07), then row `#1` and notice tx
@@ -84,12 +84,12 @@ browser and decrypting its private view for RFQ #13.
   the 1 fps samples through t about 359. At t about 360 the action button shows
   `REVEAL WINNER & SETTLE` again, and by t about 361 the page shows `SETTLED, WINNER PAID`,
   `WINNER` on row `#2 0xe609...cdd4`, escrow `SETTLED`, and `Winner paid 0xe609...cdd4; buyer
-  refunded budget - price (encrypted), atomically in the reveal tx` (still 17). No error banner
+refunded budget - price (encrypted), atomically in the reveal tx` (still 17). No error banner
   appears in the 1 fps frames; the recording does not show whether the first KMS verification
   was retried or completed on the next poll.
 - **t about 372 to 384, on-camera refusal click:** with wallet `0x65D3...F227` (platform owner
   and losing bidder #3), the operator clicks `TRY TO DECRYPT IT ANYWAY` on the `WINNING
-  AMOUNT` panel. The button shows a spinner (still 18 shows the resulting banner) and the app
+AMOUNT` panel. The button shows a spinner (still 18 shows the resulting banner) and the app
   displays `The on-chain ACL does not allow this wallet to decrypt that value (NOT_ENTITLED).`
   The `TRY A LOSING BID` button is hovered but not clicked. The owner's own bid remains
   readable as `920 cUSDC` and `13 days` (`DECRYPTED BY YOU`); the winning amount stays hidden.
@@ -169,17 +169,17 @@ The file system `LastWriteTime` `07:45:39Z` minus the 422.4 s duration suggests 
 capture start near `07:38:37Z`, which is consistent with the on-screen `20s left` at t about
 279 s (deadline near t about 299 s) and the settled screen at t about 360 s.
 
-| Event | Chain UTC (2026-12-27) | Video time (1 fps review) | Offset if capture start is 07:38:37Z |
-|---|---|---|---|
-| `RfqCreated` | 07:37:49 | before recording starts (already in ledger at t about 4) | before start |
-| `RfqFunded` | 07:38:22 | pending at t about 14, funded by t about 31 | about -15 s |
-| Bid #0 | 07:39:21 | submitted by t about 84 | about -16 s |
-| Bid #1 | 07:40:26 | submitted by t about 137 | about -28 s |
-| Bid #2 | 07:41:32 | submitted by t about 191 | about -34 s |
-| Bid #3 | 07:42:36 | submitted by t about 244 | about -35 s |
-| Deadline | 07:43:35 | `20s left` at about 279, `DEADLINE REACHED` at about 309 | about 0 s |
-| `RfqClosed` | 07:44:01 | close clicked after deadline, verifying shown by about 334 | about +7 s |
-| `RfqRevealed` | 07:44:34 | verifying through about 359, settled at about 361 | about -6 s |
+| Event         | Chain UTC (2026-12-27) | Video time (1 fps review)                                  | Offset if capture start is 07:38:37Z |
+| ------------- | ---------------------- | ---------------------------------------------------------- | ------------------------------------ |
+| `RfqCreated`  | 07:37:49               | before recording starts (already in ledger at t about 4)   | before start                         |
+| `RfqFunded`   | 07:38:22               | pending at t about 14, funded by t about 31                | about -15 s                          |
+| Bid #0        | 07:39:21               | submitted by t about 84                                    | about -16 s                          |
+| Bid #1        | 07:40:26               | submitted by t about 137                                   | about -28 s                          |
+| Bid #2        | 07:41:32               | submitted by t about 191                                   | about -34 s                          |
+| Bid #3        | 07:42:36               | submitted by t about 244                                   | about -35 s                          |
+| Deadline      | 07:43:35               | `20s left` at about 279, `DEADLINE REACHED` at about 309   | about 0 s                            |
+| `RfqClosed`   | 07:44:01               | close clicked after deadline, verifying shown by about 334 | about +7 s                           |
+| `RfqRevealed` | 07:44:34               | verifying through about 359, settled at about 361          | about -6 s                           |
 
 The offset between chain UTC and video time is not constant: the video timeline appears
 compressed by up to roughly 35 seconds across the four bid submissions relative to chain
@@ -195,16 +195,16 @@ Contracts: `SottoRFQ` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3`, `SottoEscrow
 `0x6ce3f44522c5d0800ce3f209615ffb6dab9c3dbe` (checksum form
 `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE`).
 
-| Event | Block | UTC (2026-12-27) | Transaction | Gas | Fee (tBNB) | From |
-|---|---|---|---|---|---|---|
-| `RfqCreated` + escrow `Deposited` | 150879780 | 07:37:49 | `0x1d23d5cc5a53cd4d06288fc98a52714e8b693648be266c9cdba47337fd8c034c` | 1,263,900 | 0.000151668 | buyer `0x2983...465f` |
-| `RfqFunded` + escrow `FundingResolved(true)` | 150879853 | 07:38:22 | `0x3c61f19cd8d9a088ec6a36a0611036c5f57ba66209def4291d2d01f962b3acea` | 398,485 | 0.0000478182 | buyer `0x2983...465f` |
-| Bid #0 `0xBe48...C9a6` | 150879984 | 07:39:21 | `0x98dd1d43c51d3b011ca8c3e89e5cfac2cb856e40f059431ac16fc38a9ca42669` | 705,149 | 0.0000705149 | bidder #0 |
-| Bid #1 `0xb36C...b477` | 150880128 | 07:40:26 | `0xe2d66f96dbf6a18e7ded2289835f09e02186264995420a9f51de735de36d768c` | 690,583 | 0.0000690583 | bidder #1 |
-| Bid #2 `0xe609...CDD4` | 150880275 | 07:41:32 | `0xc1e4a3e38333233d458c6b135dcce5cd73ab5dcd237c2ac8c953d900b8172d91` | 693,105 | 0.0000693105 | bidder #2 |
-| Bid #3 `0x65D3...F227` | 150880417 | 07:42:36 | `0x7d6f33d4294ec63efccdc00f51bb418f5388f486338fa6aac8f74b54dc156fd4` | 695,627 | 0.0000695627 | bidder #3 (owner key) |
-| `RfqClosed` | 150880605 | 07:44:01 | `0x182867f808a57f11572f2b379a72bc74bd819fe4e4cac40ac1e347240216fadb` | 1,314,488 | 0.0001314488 | bidder #3 (owner key) |
-| `RfqRevealed` + `PublicDecryptionVerified(2)` + escrow `WinnerPaid` | 150880678 | 07:44:34 | `0x6498c6bbf06072d495d1b0ca4f6467319fbdf2e7e219d8edfd0815717b7a651a` | 1,216,722 | 0.0001216722 | bidder #3 (owner key) |
+| Event                                                               | Block     | UTC (2026-12-27) | Transaction                                                          | Gas       | Fee (tBNB)   | From                  |
+| ------------------------------------------------------------------- | --------- | ---------------- | -------------------------------------------------------------------- | --------- | ------------ | --------------------- |
+| `RfqCreated` + escrow `Deposited`                                   | 150879780 | 07:37:49         | `0x1d23d5cc5a53cd4d06288fc98a52714e8b693648be266c9cdba47337fd8c034c` | 1,263,900 | 0.000151668  | buyer `0x2983...465f` |
+| `RfqFunded` + escrow `FundingResolved(true)`                        | 150879853 | 07:38:22         | `0x3c61f19cd8d9a088ec6a36a0611036c5f57ba66209def4291d2d01f962b3acea` | 398,485   | 0.0000478182 | buyer `0x2983...465f` |
+| Bid #0 `0xBe48...C9a6`                                              | 150879984 | 07:39:21         | `0x98dd1d43c51d3b011ca8c3e89e5cfac2cb856e40f059431ac16fc38a9ca42669` | 705,149   | 0.0000705149 | bidder #0             |
+| Bid #1 `0xb36C...b477`                                              | 150880128 | 07:40:26         | `0xe2d66f96dbf6a18e7ded2289835f09e02186264995420a9f51de735de36d768c` | 690,583   | 0.0000690583 | bidder #1             |
+| Bid #2 `0xe609...CDD4`                                              | 150880275 | 07:41:32         | `0xc1e4a3e38333233d458c6b135dcce5cd73ab5dcd237c2ac8c953d900b8172d91` | 693,105   | 0.0000693105 | bidder #2             |
+| Bid #3 `0x65D3...F227`                                              | 150880417 | 07:42:36         | `0x7d6f33d4294ec63efccdc00f51bb418f5388f486338fa6aac8f74b54dc156fd4` | 695,627   | 0.0000695627 | bidder #3 (owner key) |
+| `RfqClosed`                                                         | 150880605 | 07:44:01         | `0x182867f808a57f11572f2b379a72bc74bd819fe4e4cac40ac1e347240216fadb` | 1,314,488 | 0.0001314488 | bidder #3 (owner key) |
+| `RfqRevealed` + `PublicDecryptionVerified(2)` + escrow `WinnerPaid` | 150880678 | 07:44:34         | `0x6498c6bbf06072d495d1b0ca4f6467319fbdf2e7e219d8edfd0815717b7a651a` | 1,216,722 | 0.0001216722 | bidder #3 (owner key) |
 
 `RfqCreated` and its funding tx used 0.12 gwei effective gas price; bids, close and reveal
 used 0.1 gwei. Deadline `1798357415` = `2026-12-27T07:43:35Z`. Bid count 4, funding 1, closed
@@ -234,14 +234,14 @@ the handles shown on the phone screen (table in `mobile-recording/README.md`).
 - Relayer checks through https://relayer.testnet.zama.org: **55 of 55 passed**.
 - On-chain ACL (`isBudgetReadable` / `isPriceReadable`):
 
-| Address | Role | Budget | #0 | #1 | #2 | #3 |
-|---|---|---|---|---|---|---|
-| `0x65D3...F227` | SottoRFQ owner + bidder #3, `.env` key | deny | deny | deny | deny | ALLOW |
-| `0x2983...465f` | buyer | ALLOW | deny | deny | ALLOW | deny |
-| `0xBe48...C9a6` | bidder #0 | deny | ALLOW | deny | deny | deny |
-| `0xb36C...b477` | bidder #1 | deny | deny | ALLOW | deny | deny |
-| `0xe609...cdd4` | bidder #2 (winner) | deny | deny | deny | ALLOW | deny |
-| book keys, random stranger, `0x0000...dEaD` | not parties | deny | deny | deny | deny | deny |
+| Address                                     | Role                                   | Budget | #0    | #1    | #2    | #3    |
+| ------------------------------------------- | -------------------------------------- | ------ | ----- | ----- | ----- | ----- |
+| `0x65D3...F227`                             | SottoRFQ owner + bidder #3, `.env` key | deny   | deny  | deny  | deny  | ALLOW |
+| `0x2983...465f`                             | buyer                                  | ALLOW  | deny  | deny  | ALLOW | deny  |
+| `0xBe48...C9a6`                             | bidder #0                              | deny   | ALLOW | deny  | deny  | deny  |
+| `0xb36C...b477`                             | bidder #1                              | deny   | deny  | ALLOW | deny  | deny  |
+| `0xe609...cdd4`                             | bidder #2 (winner)                     | deny   | deny  | deny  | ALLOW | deny  |
+| book keys, random stranger, `0x0000...dEaD` | not parties                            | deny   | deny  | deny  | deny  | deny  |
 
 - Owner / bidder #3 key `0x65D3...F227` decrypts its own bid price handle = 920,000,000 raw
   units (920 cUSDCMock) and own delivery-days handle = 13. It is denied (`NOT_ENTITLED`) on
@@ -414,7 +414,7 @@ The 23 stills from the companion phone recording are listed in `mobile-recording
 - `01-ledger-rfq13-proving-funds.jpg` (t 4): observer ledger with RFQ #13 `PROVING FUNDS`,
   0/6 bids, buyer `0x2983...465f`, budget handle, pending funding.
 - `02-rfq13-detail-before-funding.jpg` (t 14): observer view before funding, `Sealed bids
-  (0/6)`, escrow `PENDING`, `VERIFY PROOF OF FUNDS`.
+(0/6)`, escrow `PENDING`, `VERIFY PROOF OF FUNDS`.
 - `03-observer-verify-proof-of-funds.jpg` (t 24): `VERIFY PROOF OF FUNDS` action and budget
   ACL row (owner denied, buyer allowed, stranger denied).
 - `04-funded-form-ready.jpg` (t 31): escrow `FUNDED`, `FUNDED = TRUE` public KMS attestation,
@@ -443,7 +443,7 @@ The 23 stills from the companion phone recording are listed in `mobile-recording
   escrow `SETTLED`, winner paid notice, owner own bid still `920 cUSDC` / `13 days`.
 - `18-not-entitled-refusal.jpg` (t 380): `TRY TO DECRYPT IT ANYWAY` clicked on the winning
   amount and the on-chain refusal banner: `The on-chain ACL does not allow this wallet to
-  decrypt that value (NOT_ENTITLED).`
+decrypt that value (NOT_ENTITLED).`
 - `19-acl-truth-table-settled.jpg` (t 419): full live ACL truth table on settled RFQ #13 and
   the "What the public learns" card (funding bit true, winner index #2).
 - `20-ledger-rfq13-settled.jpg` (t 409): public ledger with RFQ #13 `SETTLED, WINNER PAID`,

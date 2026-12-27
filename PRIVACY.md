@@ -12,7 +12,9 @@ During and after an auction:
 - During the auction, every bid's price and delivery time are readable only by the seller who
   submitted it.
 - After settlement, the winning bid's price becomes readable by the buyer and the winning seller,
-  in addition to the winning seller's own access. It is never publicly decryptable.
+  in addition to the winning seller's own access. The escrow contract holds persistent ciphertext
+  access after reveal, but it has no decryption call or key. The winning price is never publicly
+  decryptable.
 - Losing bids never become readable by anyone except the seller who wrote them.
 - Encrypted range checks (`eligible` per bid, `paramsOk` per RFQ) are computed under FHE and are
   readable only by the contract. They never become public and never block a transaction; they only
@@ -25,36 +27,37 @@ The live runs verify this two ways: by reading the on-chain ACL (`isBudgetReadab
 
 ## 2. Disclosure matrix
 
-| Data | Buyer | Winning seller | Losing seller | Owner / platform | Escrow contract | Public |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Budget | yes | no | no | no | ciphertext access only | no |
-| Weights | yes | no | no | no | no | no |
-| Own bid | n/a | yes | yes | no | no | no |
-| Winning bid price | after reveal | after reveal | no | no | ciphertext access for settlement only | no |
-| Losing bid | no | no | own bid only | no | no | no |
-| Funding bit | yes | yes | yes | yes | n/a | yes |
-| Winner index and winner address | yes | yes | yes | yes | n/a | yes |
-| Bidder addresses and bid count | yes | yes | yes | yes | n/a | yes |
+| Data                            |    Buyer     | Winning seller | Losing seller | Owner / platform |                Escrow contract                 | Public |
+| ------------------------------- | :----------: | :------------: | :-----------: | :--------------: | :--------------------------------------------: | :----: |
+| Budget                          |     yes      |       no       |      no       |        no        |             ciphertext access only             |   no   |
+| Weights                         |     yes      |       no       |      no       |        no        |                       no                       |   no   |
+| Own bid                         |     n/a      |      yes       |      yes      |        no        |                       no                       |   no   |
+| Winning bid price               | after reveal |  after reveal  |      no       |        no        | persistent ciphertext access (no decrypt path) |   no   |
+| Losing bid                      |      no      |       no       | own bid only  |        no        |                       no                       |   no   |
+| Funding bit                     |     yes      |      yes       |      yes      |       yes        |                      n/a                       |  yes   |
+| Winner index and winner address |     yes      |      yes       |      yes      |       yes        |                      n/a                       |  yes   |
+| Bidder addresses and bid count  |     yes      |      yes       |      yes      |       yes        |                      n/a                       |  yes   |
 
-"Escrow contract" means `SottoEscrow` holds ACL on the budget ciphertext and, at reveal, on the
-winning price ciphertext, so the token contract can compute transfers. The escrow is code; it has
-no key and no decrypt call.
+"Escrow contract" means `SottoEscrow` holds ACL on the budget ciphertext and, from reveal onward, on
+the winning price ciphertext, so the token contract can compute transfers. That winning-price ACL is
+persistent and is not revoked after settlement; the escrow is code with no key and no decrypt call,
+so the right is never exercised.
 
 ## 3. Decryption rights, right by right
 
 Every FHEVM ciphertext has an on-chain ACL. A decryption request to the relayer succeeds only if
 the requesting wallet is on that ACL (or the handle was made publicly decryptable).
 
-| Value | ACL granted by | Granted to | Mechanism |
-|---|---|---|---|
-| Budget | `createRfq` | RFQ contract, buyer, escrow | User decryption by buyer. Never public. |
-| Weights (`wPrice`, `wSpeed`) | `createRfq` | RFQ contract, buyer | User decryption by buyer. Never public. |
-| Bid price and delivery days | `submitBid` | RFQ contract, the bidding seller | User decryption by that seller. |
-| Winning price | `finalizeReveal` | buyer, winning seller, escrow (added to existing grants) | User decryption by buyer and winning seller after reveal. |
-| Intermediate scores, `bestScore`, `withinBudget`, `better`, `eligible`, `paramsOk` | internal to `close()` / creation / bid | RFQ contract only (`allowThis`) | Never decryptable by anyone. |
-| `fundingOk` | `SottoEscrow.deposit` | the escrow contract (`allowThis`), and `makePubliclyDecryptable` | KMS public decryption; the proof is checked on-chain in `attestFunding`. The RFQ carries the handle but holds no ACL on the bit. |
-| `winnerIdx` | `SottoRFQ.close` | RFQ contract, and `makePubliclyDecryptable` | KMS public decryption; the proof is checked on-chain in `finalizeReveal`. |
-| `change` (budget minus winning price) | `SottoEscrow.settle` | escrow contract (persistent `allowThis`) and transient token access | Never decryptable. Paid to the buyer as a confidential transfer. |
+| Value                                                                              | ACL granted by                         | Granted to                                                          | Mechanism                                                                                                                        |
+| ---------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Budget                                                                             | `createRfq`                            | RFQ contract, buyer, escrow                                         | User decryption by buyer. Never public.                                                                                          |
+| Weights (`wPrice`, `wSpeed`)                                                       | `createRfq`                            | RFQ contract, buyer                                                 | User decryption by buyer. Never public.                                                                                          |
+| Bid price and delivery days                                                        | `submitBid`                            | RFQ contract, the bidding seller                                    | User decryption by that seller.                                                                                                  |
+| Winning price                                                                      | `finalizeReveal`                       | buyer, winning seller, escrow (added to existing grants)            | User decryption by buyer and winning seller after reveal. The escrow grant is persistent but unused (no decrypt path).           |
+| Intermediate scores, `bestScore`, `withinBudget`, `better`, `eligible`, `paramsOk` | internal to `close()` / creation / bid | RFQ contract only (`allowThis`)                                     | Never decryptable by anyone.                                                                                                     |
+| `fundingOk`                                                                        | `SottoEscrow.deposit`                  | the escrow contract (`allowThis`), and `makePubliclyDecryptable`    | KMS public decryption; the proof is checked on-chain in `attestFunding`. The RFQ carries the handle but holds no ACL on the bit. |
+| `winnerIdx`                                                                        | `SottoRFQ.close`                       | RFQ contract, and `makePubliclyDecryptable`                         | KMS public decryption; the proof is checked on-chain in `finalizeReveal`.                                                        |
+| `change` (budget minus winning price)                                              | `SottoEscrow.settle`                   | escrow contract (persistent `allowThis`) and transient token access | Never decryptable. Paid to the buyer as a confidential transfer.                                                                 |
 
 Notes:
 

@@ -33,12 +33,12 @@ Out of scope:
 
 ## Deployments (BSC testnet, chain 97)
 
-| Contract | Address |
-|---|---|
-| `SottoRFQ(cUSDCMock)` | `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` |
-| `SottoEscrow` | `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` |
+| Contract                     | Address                                      |
+| ---------------------------- | -------------------------------------------- |
+| `SottoRFQ(cUSDCMock)`        | `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` |
+| `SottoEscrow`                | `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` |
 | cUSDCMock (settlement asset) | `0xbD875FBC6048461f703691793049Da082CeF9e78` |
-| USDCMock (faucet token) | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` |
+| USDCMock (faucet token)      | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` |
 
 ## Core invariants
 
@@ -56,7 +56,8 @@ Out of scope:
 6. **Only the RFQ touches escrow funds.** Every escrow mutator is `onlyRfq`; deposit state moves
    only forward (`None -> Pending -> Funded/Unfunded -> Settled`).
 7. **Zero-bid funds are recoverable.** `reclaimEmpty` returns the full budget to the buyer after
-   the deadline and only when there are no bids.
+   the deadline and only when there are no bids. The RFQ must be `Funded`, so the one-time funding
+   attestation is still required.
 8. **The owner has no special power.** No ACL entry, no privileged mutator, no upgrade path.
 9. **Bids: one per address, at most six, never the buyer, never after the deadline.**
 10. **Privacy by default.** Only `fundingOk` and `winnerIdx` are made publicly decryptable.
@@ -105,5 +106,9 @@ See [LIMITATIONS.md](LIMITATIONS.md) for the full list. The most important for a
 
 Pinned in `package.json` and `package-lock.json`: `@fhevm/solidity` 0.14.9, `@zama-fhe/sdk` 3.9.2,
 `@nymproject/mix-fetch` 3.1.2, Hardhat 3 with `@fhevm/hardhat-plugin-v3`, solc 0.8.27, viem
-2.55.19, Next.js 16.5.3, React 19.3.1. Review advisories with `npm audit` before any production
-use.
+2.55.19, Next.js 16.5.3, React 19.3.1, with a root and web `ws` override to 8.23.4. Review
+advisories with `npm audit` before any production use. As of 2026-12-27, `web` reports 0
+vulnerabilities; the root Hardhat toolchain still reports the `zod` advisory (GHSA-mrhx-c7xc-m3w5)
+because Hardhat requires `zod ^3.23.8` and no patched 3.x exists. That code path is local CLI/tooling
+only, not the web app or contracts, and is tracked as an accepted dev-only risk in
+[AUDIT.md](AUDIT.md).

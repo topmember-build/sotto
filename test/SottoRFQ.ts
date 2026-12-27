@@ -29,7 +29,11 @@ void describe('SottoRFQ', async function () {
     return viem.deployContract('SottoRFQ', [token.address]);
   }
 
-  async function encryptFor(wallet: typeof owner, contractAddress: `0x${string}`, values: readonly { type: 'euint64'; value: bigint }[]) {
+  async function encryptFor(
+    wallet: typeof owner,
+    contractAddress: `0x${string}`,
+    values: readonly { type: 'euint64'; value: bigint }[],
+  ) {
     const { encryptedValues, inputProof } = await encryptValues(fhevm.client, {
       values: values.map((v) => ({ type: v.type, value: v.value })),
       contractAddress,
@@ -39,7 +43,7 @@ void describe('SottoRFQ', async function () {
   }
 
   async function send(
-    wallet: (typeof owner),
+    wallet: typeof owner,
     contract: { address: `0x${string}`; abi: readonly unknown[] },
     functionName: string,
     args: readonly unknown[],
@@ -69,7 +73,7 @@ void describe('SottoRFQ', async function () {
 
   async function createRfq(
     contract: Awaited<ReturnType<typeof deploy>>,
-    signer: (typeof owner),
+    signer: typeof owner,
     budget: bigint,
     wPrice: bigint,
     wSpeed: bigint,
@@ -112,7 +116,7 @@ void describe('SottoRFQ', async function () {
 
   async function bid(
     contract: Awaited<ReturnType<typeof deploy>>,
-    signer: (typeof owner),
+    signer: typeof owner,
     id: bigint,
     price: bigint,
     days: bigint,
@@ -174,7 +178,13 @@ void describe('SottoRFQ', async function () {
       { type: 'euint64', value: 40n },
     ]);
     await assert.rejects(
-      send(buyer, contract, 'createRfq', [enc.handles[0], enc.handles[1], enc.handles[2], enc.inputProof, block.timestamp]),
+      send(buyer, contract, 'createRfq', [
+        enc.handles[0],
+        enc.handles[1],
+        enc.handles[2],
+        enc.inputProof,
+        block.timestamp,
+      ]),
     );
   });
 
@@ -215,7 +225,10 @@ void describe('SottoRFQ', async function () {
 
     const revealedEvent = parseEventLogs({ abi: contract.abi, logs: revealReceipt.logs, eventName: 'RfqRevealed' })[0];
     assert.ok(revealedEvent, 'RfqRevealed emitted');
-    assert.equal((revealedEvent.args as { winner: string; winnerIndex: number }).winner.toLowerCase(), sellerC.account.address.toLowerCase());
+    assert.equal(
+      (revealedEvent.args as { winner: string; winnerIndex: number }).winner.toLowerCase(),
+      sellerC.account.address.toLowerCase(),
+    );
     assert.equal((revealedEvent.args as { winnerIndex: number }).winnerIndex, 2);
   });
 
@@ -319,23 +332,43 @@ void describe('SottoRFQ', async function () {
     const losingHandle = (await contract.read.getBid([id, 0]))[1];
 
     await assert.rejects(
-      fhevm.helpers.decryptUint64({ euint64: winningHandle, contractAddress: contract.address, userAddress: owner.account.address }),
+      fhevm.helpers.decryptUint64({
+        euint64: winningHandle,
+        contractAddress: contract.address,
+        userAddress: owner.account.address,
+      }),
       'the contract owner and platform operator must not decrypt the winning amount',
     );
     await assert.rejects(
-      fhevm.helpers.decryptUint64({ euint64: winningHandle, contractAddress: contract.address, userAddress: sellerA.account.address }),
+      fhevm.helpers.decryptUint64({
+        euint64: winningHandle,
+        contractAddress: contract.address,
+        userAddress: sellerA.account.address,
+      }),
       'a losing seller must not decrypt the winning amount',
     );
     await assert.rejects(
-      fhevm.helpers.decryptUint64({ euint64: winningHandle, contractAddress: contract.address, userAddress: stranger.account.address }),
+      fhevm.helpers.decryptUint64({
+        euint64: winningHandle,
+        contractAddress: contract.address,
+        userAddress: stranger.account.address,
+      }),
       'a stranger must not decrypt the winning amount',
     );
     await assert.rejects(
-      fhevm.helpers.decryptUint64({ euint64: losingHandle, contractAddress: contract.address, userAddress: buyer.account.address }),
+      fhevm.helpers.decryptUint64({
+        euint64: losingHandle,
+        contractAddress: contract.address,
+        userAddress: buyer.account.address,
+      }),
       'the buyer must never decrypt a losing bid',
     );
     await assert.rejects(
-      fhevm.helpers.decryptUint64({ euint64: losingHandle, contractAddress: contract.address, userAddress: owner.account.address }),
+      fhevm.helpers.decryptUint64({
+        euint64: losingHandle,
+        contractAddress: contract.address,
+        userAddress: owner.account.address,
+      }),
       'the owner must never decrypt any bid',
     );
   });
@@ -538,7 +571,13 @@ void describe('SottoRFQ', async function () {
     assert.equal(publicWinnerIndex, expected, 'winner matches the cleartext argmin');
     assert.equal(expected, 4, 'sanity: seller E (41,000 × 12 days) is the cheapest weighted bid');
 
-    assert.ok(hcu.globalHCU < HCU_TX_LIMIT, `globalHCU ${hcu.globalHCU.toLocaleString()} must stay under the ${HCU_TX_LIMIT.toLocaleString()} per-tx limit`);
-    assert.ok(hcu.maxHCUDepth < HCU_DEPTH_LIMIT, `depth ${hcu.maxHCUDepth.toLocaleString()} must stay under the ${HCU_DEPTH_LIMIT.toLocaleString()} limit`);
+    assert.ok(
+      hcu.globalHCU < HCU_TX_LIMIT,
+      `globalHCU ${hcu.globalHCU.toLocaleString()} must stay under the ${HCU_TX_LIMIT.toLocaleString()} per-tx limit`,
+    );
+    assert.ok(
+      hcu.maxHCUDepth < HCU_DEPTH_LIMIT,
+      `depth ${hcu.maxHCUDepth.toLocaleString()} must stay under the ${HCU_DEPTH_LIMIT.toLocaleString()} limit`,
+    );
   });
 });

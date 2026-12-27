@@ -2,11 +2,11 @@
 
 Sotto is three layers that each hide a different thing:
 
-| Layer | Where it runs | What it hides |
-|---|---|---|
-| Contracts (`SottoRFQ`, `SottoEscrow`) | BNB Smart Chain testnet (chain 97) | The numbers: budget, weights, losing bids, winning amount. |
-| Mixnet client (`scripts/nym/`) | Node reference client | The messenger: which IP address sent which read, encryption, bid or decryption. |
-| Web app (`web/`) | Next.js on Vercel, browser wallet | Presentation: sealed chips, role-aware decryption, an observer view with no wallet. |
+| Layer                                 | Where it runs                      | What it hides                                                                       |
+| ------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
+| Contracts (`SottoRFQ`, `SottoEscrow`) | BNB Smart Chain testnet (chain 97) | The numbers: budget, weights, losing bids, winning amount.                          |
+| Mixnet client (`scripts/nym/`)        | Node reference client              | The messenger: which IP address sent which read, encryption, bid or decryption.     |
+| Web app (`web/`)                      | Next.js on Vercel, browser wallet  | Presentation: sealed chips, role-aware decryption, an observer view with no wallet. |
 
 The web app is a showcase client; the mixnet guarantee is made by the Node reference client
 that drives the same SDK and contracts. See [ROUTING.md](ROUTING.md) for that boundary.
@@ -75,8 +75,8 @@ that drives the same SDK and contracts. See [ROUTING.md](ROUTING.md) for that bo
   - `bestScore = select(better, score, bestScore)`, `winnerIdx = select(better, i, winnerIdx)`.
   - Starts from `bestScore = type(uint64).max` and `winnerIdx = NO_WINNER`. Strict `<` means an
     exact score tie goes to the earlier bid. If no bid is eligible, `NO_WINNER` survives.
-  - `FHE.makePubliclyDecryptable(winnerIdx)` is the only public decryption right the contract ever
-    grants.
+  - `FHE.makePubliclyDecryptable(winnerIdx)` is the only public decryption right `SottoRFQ` ever
+    grants. System-wide the other public value is the escrow's funding bit.
 - `finalizeReveal`: permissionless. Requires `closed`, not yet revealed, and the handle equals the
   `winnerIdx` handle. Verifies the KMS proof, decodes the index:
   - `NO_WINNER` refunds the buyer through `escrow.refund`;
@@ -111,15 +111,15 @@ that drives the same SDK and contracts. See [ROUTING.md](ROUTING.md) for that bo
 
 ### 1.3 Ciphertext ACL summary
 
-| Ciphertext | Contract (this) | Buyer | Winning seller | Any seller (own bid) | Escrow | Owner | Public |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Budget | yes | yes | no | n/a | yes | **no** | no |
-| Weights | yes | yes | no | n/a | no | **no** | no |
-| Bid price, delivery days | yes | no | winner only, after reveal | own bid only | no | **no** | no |
-| `eligible` / `paramsOk` | yes | no | no | no | no | **no** | no |
-| `fundingOk` bit | no (escrow holds it) | no | no | no | yes (escrow computes it) | no | **yes (KMS public decrypt)** |
-| `winnerIdx` | yes | no | no | no | no | no | **yes (KMS public decrypt)** |
-| `change` | escrow | no (paid as a transfer) | no | no | yes (persistent) + transient token access | no | no |
+| Ciphertext               |   Contract (this)    |          Buyer          |      Winning seller       | Any seller (own bid) |                  Escrow                   | Owner  |            Public            |
+| ------------------------ | :------------------: | :---------------------: | :-----------------------: | :------------------: | :---------------------------------------: | :----: | :--------------------------: |
+| Budget                   |         yes          |           yes           |            no             |         n/a          |                    yes                    | **no** |              no              |
+| Weights                  |         yes          |           yes           |            no             |         n/a          |                    no                     | **no** |              no              |
+| Bid price, delivery days |         yes          |           no            | winner only, after reveal |     own bid only     |                    no                     | **no** |              no              |
+| `eligible` / `paramsOk`  |         yes          |           no            |            no             |          no          |                    no                     | **no** |              no              |
+| `fundingOk` bit          | no (escrow holds it) |           no            |            no             |          no          |         yes (escrow computes it)          |   no   | **yes (KMS public decrypt)** |
+| `winnerIdx`              |         yes          |           no            |            no             |          no          |                    no                     |   no   | **yes (KMS public decrypt)** |
+| `change`                 |        escrow        | no (paid as a transfer) |            no             |          no          | yes (persistent) + transient token access |   no   |              no              |
 
 ## 2. Lifecycle
 
@@ -177,7 +177,8 @@ createRfq ──► Pending funding ──attestFunding(true)──► Funded / 
 - Routes: `/` landing, `/buyer` console, `/seller` console, `/observer` public ledger,
   `/rfq/[id]` full RFQ record with role-aware actions, `/api/rpc` stateless JSON-RPC passthrough.
 - COOP `same-origin` and COEP `require-corp` headers are set for the SDK's WASM/SharedArrayBuffer
-  needs.
+  needs. `next.config.ts` also sends `X-Frame-Options: DENY`, `Referrer-Policy`,
+  `Permissions-Policy`, a `frame-ancestors 'none'` CSP, and disables `X-Powered-By`.
 - Chain state comes from `/api/rpc`; the browser app does not route through the mixnet. Stated in
   [ROUTING.md](ROUTING.md) section 2.
 

@@ -51,10 +51,7 @@
   },
   "detector": {
     "phase": "app",
-    "setupEndpoints": [
-      "87.106.222.6:9001",
-      "92.39.63.14:443"
-    ],
+    "setupEndpoints": ["87.106.222.6:9001", "92.39.63.14:443"],
     "bypasses": 0,
     "socketsObserved": 5,
     "appSockets": 0

@@ -8,15 +8,15 @@ ran on two contracts:
 - **NaiveRFQ** `0x7c04c529d9b1dc1c338320ae05afac0b0bb7ef4e` ([deploy](https://testnet.bscscan.com/tx/0xe0b8cc0ee31d6e8b411a8306d736347f633dfb72378a00c29290231aeb08bde6), [create](https://testnet.bscscan.com/tx/0x5e386e42e5c6ce38fd95cbbf6262271ff13bcd2f12d8efb6d8ecbf728e29ed69), [close](https://testnet.bscscan.com/tx/0xe1b62a7cdd1db38fb09412fb738c12c8cda0bfe84a60ffa5af47e75d395c24a3)): a deliberately public baseline.
 - **SottoRFQ** `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` ([contract](https://testnet.bscscan.com/address/0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3)): the hardened deployment, RFQ #0.
 
-| Secret value | NaiveRFQ from public logs | Sotto from public state |
-| --- | --- | --- |
-| Buyer budget | 45000 | not recoverable |
-| Weight for price | 60 | not recoverable |
-| Weight for speed | 40 | not recoverable |
-| Bid A price / days | 42000 / 20 | not recoverable |
-| Bid B price / days | 44000 / 5 | not recoverable |
-| Bid C price / days | 40000 / 30 | not recoverable |
-| **Secret values recovered** | **9 of 9** | **0 of 9** |
+| Secret value                | NaiveRFQ from public logs | Sotto from public state |
+| --------------------------- | ------------------------- | ----------------------- |
+| Buyer budget                | 45000                     | not recoverable         |
+| Weight for price            | 60                        | not recoverable         |
+| Weight for speed            | 40                        | not recoverable         |
+| Bid A price / days          | 42000 / 20                | not recoverable         |
+| Bid B price / days          | 44000 / 5                 | not recoverable         |
+| Bid C price / days          | 40000 / 30                | not recoverable         |
+| **Secret values recovered** | **9 of 9**                | **0 of 9**              |
 
 ## What NaiveRFQ leaks
 

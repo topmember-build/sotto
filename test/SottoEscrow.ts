@@ -38,7 +38,7 @@ void describe('SottoEscrow', async function () {
     return { token, rfq, escrow };
   }
 
-  type Wallet = (typeof owner);
+  type Wallet = typeof owner;
   type ContractLike = { address: `0x${string}`; abi: readonly unknown[] };
 
   async function send(wallet: Wallet, contract: ContractLike, functionName: string, args: readonly unknown[]) {
@@ -55,7 +55,11 @@ void describe('SottoEscrow', async function () {
     return receipt;
   }
 
-  async function encryptFor(wallet: Wallet, contractAddress: `0x${string}`, values: readonly { type: 'euint64'; value: bigint }[]) {
+  async function encryptFor(
+    wallet: Wallet,
+    contractAddress: `0x${string}`,
+    values: readonly { type: 'euint64'; value: bigint }[],
+  ) {
     const { encryptedValues, inputProof } = await encryptValues(fhevm.client, {
       values: values.map((v) => ({ type: v.type, value: v.value })),
       contractAddress,
@@ -64,12 +68,19 @@ void describe('SottoEscrow', async function () {
     return { handles: encryptedValues as readonly `0x${string}`[], inputProof: inputProof as `0x${string}` };
   }
 
-  async function mint(token: Awaited<ReturnType<typeof viem.deployContract<'MockConfidentialUSD'>>>, to: Wallet, amount: bigint) {
+  async function mint(
+    token: Awaited<ReturnType<typeof viem.deployContract<'MockConfidentialUSD'>>>,
+    to: Wallet,
+    amount: bigint,
+  ) {
     return send(owner, token, 'mint', [to.account.address, amount]);
   }
 
   /** Decrypt a holder's own confidential balance (the holder is ACL-allowed on their balance handle). */
-  async function balanceOf(token: Awaited<ReturnType<typeof viem.deployContract<'MockConfidentialUSD'>>>, holder: Wallet) {
+  async function balanceOf(
+    token: Awaited<ReturnType<typeof viem.deployContract<'MockConfidentialUSD'>>>,
+    holder: Wallet,
+  ) {
     const handle = await token.read.confidentialBalanceOf([holder.account.address]);
     if (handle === zeroHash) return 0n;
     return fhevm.helpers.decryptUint64({
@@ -84,7 +95,10 @@ void describe('SottoEscrow', async function () {
    * token has a test-only `exposeBalance` that lends ACL to an observer wallet, because
    * the mock user-decrypt helper can only sign for wallet accounts (not contracts).
    */
-  async function escrowBalance(token: Awaited<ReturnType<typeof viem.deployContract<'MockConfidentialUSD'>>>, escrowAddress: `0x${string}`) {
+  async function escrowBalance(
+    token: Awaited<ReturnType<typeof viem.deployContract<'MockConfidentialUSD'>>>,
+    escrowAddress: `0x${string}`,
+  ) {
     const handle = await token.read.confidentialBalanceOf([escrowAddress]);
     if (handle === zeroHash) return 0n;
     await send(owner, token, 'exposeBalance', [escrowAddress, auditor.account.address]);
@@ -129,11 +143,7 @@ void describe('SottoEscrow', async function () {
     return { id, deadline, receipt };
   }
 
-  async function attestFunding(
-    rfq: Awaited<ReturnType<typeof deployAll>>['rfq'],
-    id: bigint,
-    caller: Wallet = owner,
-  ) {
+  async function attestFunding(rfq: Awaited<ReturnType<typeof deployAll>>['rfq'], id: bigint, caller: Wallet = owner) {
     const view = await rfq.read.getRfq([id]);
     const pub = await fhevm.helpers.decryptPublicBoolWithSignatures({ ebool: view.fundingOkHandle });
     const receipt = await send(caller, rfq, 'attestFunding', [
@@ -145,7 +155,13 @@ void describe('SottoEscrow', async function () {
     return { ok: pub.clearValue, receipt, pub };
   }
 
-  async function bid(rfq: Awaited<ReturnType<typeof deployAll>>['rfq'], signer: Wallet, id: bigint, price: bigint, days: bigint) {
+  async function bid(
+    rfq: Awaited<ReturnType<typeof deployAll>>['rfq'],
+    signer: Wallet,
+    id: bigint,
+    price: bigint,
+    days: bigint,
+  ) {
     const enc = await encryptFor(signer, rfq.address, [
       { type: 'euint64', value: price },
       { type: 'euint64', value: days },
@@ -198,7 +214,11 @@ void describe('SottoEscrow', async function () {
 
     const [depBuyer, depAmount, depFunding, depState] = await escrow.read.getDeposit([id]);
     assert.equal(depBuyer.toLowerCase(), buyer.account.address.toLowerCase());
-    assert.equal(depAmount.toLowerCase(), view.budgetHandle.toLowerCase(), 'escrow holds the very ciphertext the auction compares against');
+    assert.equal(
+      depAmount.toLowerCase(),
+      view.budgetHandle.toLowerCase(),
+      'escrow holds the very ciphertext the auction compares against',
+    );
     assert.equal(depFunding.toLowerCase(), view.fundingOkHandle.toLowerCase());
     assert.equal(depState, DEPOSIT_PENDING);
 
@@ -210,7 +230,11 @@ void describe('SottoEscrow', async function () {
     const escrowBalHandle = await token.read.confidentialBalanceOf([escrow.address]);
     for (const outsider of [owner, buyer, stranger]) {
       await assert.rejects(
-        fhevm.helpers.decryptUint64({ euint64: escrowBalHandle, contractAddress: token.address, userAddress: outsider.account.address }),
+        fhevm.helpers.decryptUint64({
+          euint64: escrowBalHandle,
+          contractAddress: token.address,
+          userAddress: outsider.account.address,
+        }),
         'nobody outside the escrow can read the escrowed budget',
       );
     }
@@ -227,7 +251,10 @@ void describe('SottoEscrow', async function () {
     await mint(token, buyer, 100_000n);
 
     // no operator approval at all
-    await assert.rejects(createRfq(rfq, buyer, 45_000n, 60n, 40n), 'escrow not approved → token reverts UnauthorizedSpender');
+    await assert.rejects(
+      createRfq(rfq, buyer, 45_000n, 60n, 40n),
+      'escrow not approved → token reverts UnauthorizedSpender',
+    );
     assert.equal(await rfq.read.rfqCount(), 0n, 'nothing was created');
 
     // an approval that has already expired is not enough either
@@ -250,7 +277,10 @@ void describe('SottoEscrow', async function () {
     const { ok, receipt } = await attestFunding(rfq, id, stranger);
     assert.equal(ok, true);
     assert.ok(parseEventLogs({ abi: rfq.abi, logs: receipt.logs, eventName: 'RfqFunded' })[0], 'RfqFunded emitted');
-    assert.ok(parseEventLogs({ abi: escrow.abi, logs: receipt.logs, eventName: 'FundingResolved' })[0], 'escrow recorded the attestation');
+    assert.ok(
+      parseEventLogs({ abi: escrow.abi, logs: receipt.logs, eventName: 'FundingResolved' })[0],
+      'escrow recorded the attestation',
+    );
 
     const view = await rfq.read.getRfq([id]);
     assert.equal(view.funding, FUNDING_FUNDED);
@@ -311,7 +341,12 @@ void describe('SottoEscrow', async function () {
     // Claim "funded" using the real proof for false: the KMS signature check rejects it.
     const forgedTrue = `0x${'00'.repeat(31)}01` as `0x${string}`;
     await assert.rejects(
-      send(stranger, rfq, 'attestFunding', [id, pub.checkSignaturesArgs.handlesList, forgedTrue, pub.checkSignaturesArgs.decryptionProof]),
+      send(stranger, rfq, 'attestFunding', [
+        id,
+        pub.checkSignaturesArgs.handlesList,
+        forgedTrue,
+        pub.checkSignaturesArgs.decryptionProof,
+      ]),
       'a tampered cleartext cannot open an unfunded RFQ',
     );
 
@@ -364,17 +399,60 @@ void describe('SottoEscrow', async function () {
     assert.equal(await balanceOf(token, sellerC), 40_000n, 'winner received the winning price');
     assert.equal(await balanceOf(token, buyer), 60_000n, 'buyer received the 5,000 encrypted change');
     assert.equal(await escrowBalance(token, escrow.address), 0n, 'escrow is empty after settlement');
-    assert.equal(await token.read.confidentialBalanceOf([sellerA.account.address]), zeroHash, 'a losing seller has no ciphertext balance at all');
-    assert.equal(await token.read.confidentialBalanceOf([sellerB.account.address]), zeroHash, 'a losing seller has no ciphertext balance at all');
+    assert.equal(
+      await token.read.confidentialBalanceOf([sellerA.account.address]),
+      zeroHash,
+      'a losing seller has no ciphertext balance at all',
+    );
+    assert.equal(
+      await token.read.confidentialBalanceOf([sellerB.account.address]),
+      zeroHash,
+      'a losing seller has no ciphertext balance at all',
+    );
 
     // New balances are readable only by their holder.
     const winnerBalHandle = await token.read.confidentialBalanceOf([sellerC.account.address]);
     const buyerBalHandle = await token.read.confidentialBalanceOf([buyer.account.address]);
-    await assert.rejects(fhevm.helpers.decryptUint64({ euint64: winnerBalHandle, contractAddress: token.address, userAddress: owner.account.address }), 'owner cannot read the winner’s balance');
-    await assert.rejects(fhevm.helpers.decryptUint64({ euint64: winnerBalHandle, contractAddress: token.address, userAddress: sellerA.account.address }), 'a losing seller cannot read the winner’s balance');
-    await assert.rejects(fhevm.helpers.decryptUint64({ euint64: winnerBalHandle, contractAddress: token.address, userAddress: buyer.account.address }), 'the buyer cannot read the winner’s balance');
-    await assert.rejects(fhevm.helpers.decryptUint64({ euint64: buyerBalHandle, contractAddress: token.address, userAddress: owner.account.address }), 'owner cannot read the buyer’s balance');
-    await assert.rejects(fhevm.helpers.decryptUint64({ euint64: buyerBalHandle, contractAddress: token.address, userAddress: sellerC.account.address }), 'the winner cannot read the buyer’s balance');
+    await assert.rejects(
+      fhevm.helpers.decryptUint64({
+        euint64: winnerBalHandle,
+        contractAddress: token.address,
+        userAddress: owner.account.address,
+      }),
+      'owner cannot read the winner’s balance',
+    );
+    await assert.rejects(
+      fhevm.helpers.decryptUint64({
+        euint64: winnerBalHandle,
+        contractAddress: token.address,
+        userAddress: sellerA.account.address,
+      }),
+      'a losing seller cannot read the winner’s balance',
+    );
+    await assert.rejects(
+      fhevm.helpers.decryptUint64({
+        euint64: winnerBalHandle,
+        contractAddress: token.address,
+        userAddress: buyer.account.address,
+      }),
+      'the buyer cannot read the winner’s balance',
+    );
+    await assert.rejects(
+      fhevm.helpers.decryptUint64({
+        euint64: buyerBalHandle,
+        contractAddress: token.address,
+        userAddress: owner.account.address,
+      }),
+      'owner cannot read the buyer’s balance',
+    );
+    await assert.rejects(
+      fhevm.helpers.decryptUint64({
+        euint64: buyerBalHandle,
+        contractAddress: token.address,
+        userAddress: sellerC.account.address,
+      }),
+      'the winner cannot read the buyer’s balance',
+    );
 
     // Blindness is intact after settlement: same ACL as before, plus the escrow (the payer).
     const winningHandle = await rfq.read.winnerPriceHandle([id]);
@@ -389,8 +467,22 @@ void describe('SottoEscrow', async function () {
     assert.equal(await rfq.read.isPriceReadable([id, 0, owner.account.address]), false);
     assert.equal(await rfq.read.isPriceReadable([id, 0, sellerC.account.address]), false);
 
-    assert.equal(await fhevm.helpers.decryptUint64({ euint64: winningHandle, contractAddress: rfq.address, userAddress: buyer.account.address }), 40_000n);
-    assert.equal(await fhevm.helpers.decryptUint64({ euint64: winningHandle, contractAddress: rfq.address, userAddress: sellerC.account.address }), 40_000n);
+    assert.equal(
+      await fhevm.helpers.decryptUint64({
+        euint64: winningHandle,
+        contractAddress: rfq.address,
+        userAddress: buyer.account.address,
+      }),
+      40_000n,
+    );
+    assert.equal(
+      await fhevm.helpers.decryptUint64({
+        euint64: winningHandle,
+        contractAddress: rfq.address,
+        userAddress: sellerC.account.address,
+      }),
+      40_000n,
+    );
     for (const [label, handle, wallet] of [
       ['owner', winningHandle, owner],
       ['losing seller A', winningHandle, sellerA],
@@ -400,15 +492,25 @@ void describe('SottoEscrow', async function () {
       ['winning seller on a losing bid', losingHandle, sellerC],
     ] as const) {
       await assert.rejects(
-        fhevm.helpers.decryptUint64({ euint64: handle, contractAddress: rfq.address, userAddress: wallet.account.address }),
+        fhevm.helpers.decryptUint64({
+          euint64: handle,
+          contractAddress: rfq.address,
+          userAddress: wallet.account.address,
+        }),
         `${label} must stay blind`,
       );
     }
 
     // Nobody can move money directly through the escrow, and the reveal cannot be replayed.
-    await assert.rejects(send(owner, escrow, 'settle', [id, owner.account.address, winningHandle]), 'only SottoRFQ can call settle');
+    await assert.rejects(
+      send(owner, escrow, 'settle', [id, owner.account.address, winningHandle]),
+      'only SottoRFQ can call settle',
+    );
     await assert.rejects(send(buyer, escrow, 'refund', [id]), 'only SottoRFQ can call refund');
-    await assert.rejects(send(stranger, escrow, 'deposit', [999n, stranger.account.address, winningHandle]), 'only SottoRFQ can call deposit');
+    await assert.rejects(
+      send(stranger, escrow, 'deposit', [999n, stranger.account.address, winningHandle]),
+      'only SottoRFQ can call deposit',
+    );
     await assert.rejects(send(stranger, escrow, 'markFunding', [id, true]), 'only SottoRFQ can mark funding');
     await assert.rejects(send(owner, rfq, 'finalizeReveal', [id, ...proofArgs]), 'settlement is one-shot');
     await assert.rejects(send(owner, rfq, 'reclaimEmpty', [id]), 'a settled RFQ cannot be reclaimed');
@@ -418,7 +520,10 @@ void describe('SottoEscrow', async function () {
     console.log(
       `  [HCU] finalizeReveal + escrow settlement → globalHCU=${hcu.globalHCU.toLocaleString()}  maxDepth=${hcu.maxHCUDepth.toLocaleString()}  (tx limit ${HCU_TX_LIMIT.toLocaleString()})`,
     );
-    assert.ok(hcu.globalHCU < HCU_TX_LIMIT, `settlement tx HCU ${hcu.globalHCU.toLocaleString()} must stay under ${HCU_TX_LIMIT.toLocaleString()}`);
+    assert.ok(
+      hcu.globalHCU < HCU_TX_LIMIT,
+      `settlement tx HCU ${hcu.globalHCU.toLocaleString()} must stay under ${HCU_TX_LIMIT.toLocaleString()}`,
+    );
   });
 
   void it('no eligible bid: the full budget is refunded to the buyer under encryption', async function () {
@@ -442,7 +547,11 @@ void describe('SottoEscrow', async function () {
     const refundEv = parseEventLogs({ abi: escrow.abi, logs: revealReceipt.logs, eventName: 'BuyerRefunded' })[0];
     assert.ok(refundEv, 'escrow emitted BuyerRefunded');
     assert.equal((refundEv.args as { buyer: string }).buyer.toLowerCase(), buyer.account.address.toLowerCase());
-    assert.equal(parseEventLogs({ abi: escrow.abi, logs: revealReceipt.logs, eventName: 'WinnerPaid' }).length, 0, 'nobody was paid');
+    assert.equal(
+      parseEventLogs({ abi: escrow.abi, logs: revealReceipt.logs, eventName: 'WinnerPaid' }).length,
+      0,
+      'nobody was paid',
+    );
     assert.equal((await escrow.read.getDeposit([id]))[3], DEPOSIT_SETTLED);
 
     // Full refund: buyer is back to 100,000; escrow is empty; sellers never got a ciphertext balance.
@@ -464,8 +573,14 @@ void describe('SottoEscrow', async function () {
     assert.equal(await escrowBalance(token, escrow.address), 45_000n);
 
     const receipt = await send(buyer, rfq, 'reclaimEmpty', [id]);
-    assert.ok(parseEventLogs({ abi: escrow.abi, logs: receipt.logs, eventName: 'BuyerRefunded' })[0], 'escrow emitted BuyerRefunded');
-    assert.ok(parseEventLogs({ abi: rfq.abi, logs: receipt.logs, eventName: 'RfqRevealed' })[0], 'RfqRevealed(NO_WINNER) emitted');
+    assert.ok(
+      parseEventLogs({ abi: escrow.abi, logs: receipt.logs, eventName: 'BuyerRefunded' })[0],
+      'escrow emitted BuyerRefunded',
+    );
+    assert.ok(
+      parseEventLogs({ abi: rfq.abi, logs: receipt.logs, eventName: 'RfqRevealed' })[0],
+      'RfqRevealed(NO_WINNER) emitted',
+    );
 
     const view = await rfq.read.getRfq([id]);
     assert.equal(view.closed, true);

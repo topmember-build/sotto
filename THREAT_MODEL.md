@@ -6,13 +6,13 @@ leaks is in [LIMITATIONS.md](LIMITATIONS.md).
 
 ## 1. Assets
 
-| Asset | Who should learn it | Who must not |
-|---|---|---|
-| Buyer's budget | Buyer | Sellers, owner, public |
-| Scoring weights | Buyer | Sellers, owner, public |
-| A losing bid (price, delivery days) | The seller who wrote it | Buyer, other sellers, owner, public, forever |
-| The winning bid's price | Buyer, winning seller | Losing sellers, owner, public |
-| Link between a wallet and an IP address | Nobody | RPC providers, relayers, chain observers with network visibility |
+| Asset                                   | Who should learn it     | Who must not                                                     |
+| --------------------------------------- | ----------------------- | ---------------------------------------------------------------- |
+| Buyer's budget                          | Buyer                   | Sellers, owner, public                                           |
+| Scoring weights                         | Buyer                   | Sellers, owner, public                                           |
+| A losing bid (price, delivery days)     | The seller who wrote it | Buyer, other sellers, owner, public, forever                     |
+| The winning bid's price                 | Buyer, winning seller   | Losing sellers, owner, public                                    |
+| Link between a wallet and an IP address | Nobody                  | RPC providers, relayers, chain observers with network visibility |
 
 The winner's address, the bid count, the deadline, the funding bit and the winner index are public
 by design.
@@ -124,29 +124,30 @@ the app's own documentation.
 ### 2.8 Compromised or malicious frontend
 
 The web app is static pages plus the read-only `/api/rpc` and `/api/sepolia` proxies. It holds no
-keys and has no backend state. A modified
+keys and has no database; the only server memory is the per-instance rate-limit bucket table for
+the proxies. A modified
 frontend could lie about what it displays or ask a wallet to sign a different transaction; users
 should verify contract addresses and calldata. The contracts do not trust the frontend: encryption
 is verified by input proofs, decryptions by KMS signatures, and state by the chain.
 
 ## 3. Contract-level attacks and mitigations
 
-| Attack | Mitigation | Evidence |
-|---|---|---|
-| Forged funding or reveal proof | `FHE.checkSignatures` over the KMS proof, plus handle equality with the expected handle | `SottoEscrow.ts`, `SottoRFQ.ts`; live `attestFunding` / `finalizeReveal` |
-| Proof replay (attest twice, reveal twice) | `FundingAlreadyResolved`, `AlreadyRevealed` one-shot flags | tests |
-| Handle substitution (prove a different bit or index) | `handles[0]` must equal `escrow.fundingHandle(id)` or the RFQ's `winnerIdx` handle | tests |
-| Winner index out of range | `idx >= bidCount` reverts; `NO_WINNER` takes the refund path | tests |
-| Settlement underflow on change | Winner is always budget-gated (`price <= budget`), so `amount - price >= 0` | tests |
-| Score overflow via delivery time or weights | Encrypted range checks at creation and bid time (`MAX_WEIGHT`, `MAX_PRICE`, `MAX_DAYS`); ineligible inputs can never win | `SottoRFQ.ts` (overflow construction) |
-| Free zero bid / empty input proof | Zero handles and empty proofs revert `BadHandles`; `price >= 1` and `days >= 1` are enforced under encryption | `SottoRFQ.ts` |
-| Reentrancy during deposit or settlement | Deposit writes `Pending` before the token call; `settle` and `refund` write `Settled` before transfers; non-`Funded` states are rejected | tests (`SottoEscrow.ts`) |
-| Direct escrow calls | `onlyRfq` on every mutating function | tests |
-| Claims on an unfunded RFQ | `Unfunded` block on bid, close, reclaim, settle and refund | tests |
-| Zero-bid lockup | `reclaimEmpty` after deadline, buyer only | tests |
-| Owner front-running or censorship | No privileged function; all settlement steps are permissionless and deterministic or proof-verified | contract review, `SottoRFQ.sol` |
-| Two bids from one wallet | `AlreadyBid` scan (bounded by 6) | tests |
-| Seventh bid | `AuctionFull` at `MAX_BIDS = 6` | tests |
+| Attack                                               | Mitigation                                                                                                                               | Evidence                                                                 |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Forged funding or reveal proof                       | `FHE.checkSignatures` over the KMS proof, plus handle equality with the expected handle                                                  | `SottoEscrow.ts`, `SottoRFQ.ts`; live `attestFunding` / `finalizeReveal` |
+| Proof replay (attest twice, reveal twice)            | `FundingAlreadyResolved`, `AlreadyRevealed` one-shot flags                                                                               | tests                                                                    |
+| Handle substitution (prove a different bit or index) | `handles[0]` must equal `escrow.fundingHandle(id)` or the RFQ's `winnerIdx` handle                                                       | tests                                                                    |
+| Winner index out of range                            | `idx >= bidCount` reverts; `NO_WINNER` takes the refund path                                                                             | tests                                                                    |
+| Settlement underflow on change                       | Winner is always budget-gated (`price <= budget`), so `amount - price >= 0`                                                              | tests                                                                    |
+| Score overflow via delivery time or weights          | Encrypted range checks at creation and bid time (`MAX_WEIGHT`, `MAX_PRICE`, `MAX_DAYS`); ineligible inputs can never win                 | `SottoRFQ.ts` (overflow construction)                                    |
+| Free zero bid / empty input proof                    | Zero handles and empty proofs revert `BadHandles`; `price >= 1` and `days >= 1` are enforced under encryption                            | `SottoRFQ.ts`                                                            |
+| Reentrancy during deposit or settlement              | Deposit writes `Pending` before the token call; `settle` and `refund` write `Settled` before transfers; non-`Funded` states are rejected | tests (`SottoEscrow.ts`)                                                 |
+| Direct escrow calls                                  | `onlyRfq` on every mutating function                                                                                                     | tests                                                                    |
+| Claims on an unfunded RFQ                            | `Unfunded` block on bid, close, reclaim, settle and refund                                                                               | tests                                                                    |
+| Zero-bid lockup                                      | `reclaimEmpty` after deadline, buyer only                                                                                                | tests                                                                    |
+| Owner front-running or censorship                    | No privileged function; all settlement steps are permissionless and deterministic or proof-verified                                      | contract review, `SottoRFQ.sol`                                          |
+| Two bids from one wallet                             | `AlreadyBid` scan (bounded by 6)                                                                                                         | tests                                                                    |
+| Seventh bid                                          | `AuctionFull` at `MAX_BIDS = 6`                                                                                                          | tests                                                                    |
 
 ## 4. Out of scope and trust assumptions
 

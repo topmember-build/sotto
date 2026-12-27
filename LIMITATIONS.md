@@ -7,8 +7,8 @@ This is the honest edge of the privacy claim. If a statement is not here or in
 
 - The buyer's budget and scoring weights.
 - Every bid amount and delivery time, including the losing bids after settlement.
-- The winning amount on-chain (only the winning seller and the buyer can decrypt it, plus the
-  escrow contract at settlement time).
+- The winning amount on-chain (only the winning seller and the buyer can decrypt it; the escrow
+  contract holds persistent ciphertext access after reveal but has no decrypt call or key).
 
 ## What is public
 
@@ -19,8 +19,9 @@ This is the honest edge of the privacy claim. If a statement is not here or in
 - **Bid count.** How many sellers bid is visible and can hint at demand.
 - **The funding bit.** Whether the buyer's escrow funded fully is public by design. That is the
   price of proof of funds without revealing the amount.
-- **The winner index.** The winner is public by design. The contract makes only the encrypted
-  winner index publicly decryptable; nothing else.
+- **The winner index.** The winner is public by design. Within `SottoRFQ`, only the encrypted
+  winner index is made publicly decryptable; system-wide the other public value is the escrow's
+  funding bit.
 - **Ciphertext handles.** Budget, weights and bid ciphertexts are stored on-chain as handles.
   Handles are opaque without KMS decryption rights.
 - **Transaction calldata and gas.** Transaction sizes and gas costs are visible.
@@ -61,7 +62,12 @@ This is the honest edge of the privacy claim. If a statement is not here or in
   no delivery proof or dispute window in the contract; buyers should use it for work they can
   verify.
 - **KMS liveness.** Once any bid exists, closing and refunding need KMS public decryptions. A
-  zero-bid RFQ can be reclaimed by the buyer without the KMS.
+  `Funded` zero-bid RFQ can be reclaimed by the buyer after the deadline without an additional KMS
+  reveal proof; the one-time funding attestation is still required first, so a never-attested
+  `Pending` deposit waits until the KMS is available.
+- **Zero-budget RFQ.** A zero budget passes the funding check (`0 == 0`) and becomes `Funded`, but
+  every valid bid needs `price >= 1`, so no bid can be eligible and the RFQ resolves to `NO_WINNER`
+  with a zero refund. No funds are at risk; it only wastes bidder gas.
 - **Budget probing across rounds.** A winning seller learns their price was at or below budget;
   losing sellers learn nothing about the budget. Repeated wins at different prices can narrow a
   range over time. Rate limits per buyer or fresh buyer addresses mitigate this; it is not

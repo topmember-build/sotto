@@ -60,8 +60,8 @@ over t = 19 to 33 s (frame N is about t = 19 + (N - 1) / 2 s).
   `ESCROW.SOL` note wrapping normally.
 - **t about 11 to 16, public ledger** (`05-ledger-stats-14-26-13-12.jpg`,
   `06-ledger-rfq13-card.jpg`): stats as stacked cards `14 RFQs POSTED`, `26 SEALED BIDS
-  STORED`, `13 / 12 FUNDED / SETTLED`; `All RFQs` shows `#13` as a stacked card (`SETTLED,
-  WINNER PAID`, deadline 27 Dec 08:43:35, buyer `0x2983...465f`, bids 4/6 winner bid #2,
+STORED`, `13 / 12 FUNDED / SETTLED`; `All RFQs` shows `#13` as a stacked card (`SETTLED,
+WINNER PAID`, deadline 27 Dec 08:43:35, buyer `0x2983...465f`, bids 4/6 winner bid #2,
   sealed budget handle, funding bit `TRUE`, outcome `0xe609...cdd4 paid from escrow`) and
   `#12` below. No table is clipped and no horizontal page scroll is needed.
 - **t about 16 to 19, RFQ #13 detail** (`07-rfq13-detail-settled.jpg`): `RFQ #13`, buyer
@@ -70,7 +70,7 @@ over t = 19 to 33 s (frame N is about t = 19 + (N - 1) / 2 s).
   handles and the `WINNER` badge on `#2 0xe609...cdd4` (`08-sealed-bids-handles.jpg` at t
   about 35 shows all four rows together).
 - **t about 19 to 32, buyer private view** (`09` to `15`): below the bid rows the `Your private
-  view` card lists three ciphertext handles with a `DECRYPT` button each. The button state
+view` card lists three ciphertext handles with a `DECRYPT` button each. The button state
   changes to a spinner and then resolves, with no touch indicator visible:
   - Budget: `DECRYPT` at t about 20.0 (`09-private-view-encrypted.jpg`); spinner at t about
     20.5 (`10-budget-decrypting.jpg`); `1,000 cUSDC` with `DECRYPTED BY YOU` by t about 21.0
@@ -95,7 +95,7 @@ over t = 19 to 33 s (frame N is about t = 19 + (N - 1) / 2 s).
     `0x3c8ed8f9c1...610500` "Same handle as the RFQ budget: identical", `FUNDED = TRUE`
     public 1-bit KMS attestation with bit handle `0x2833ca0af2...610000`; settlement note
     `Winner paid 0xe609...cdd4; buyer refunded budget - price (encrypted), atomically in the
-    reveal tx.` Actions card: winner `0xe609...cdd4`, `bid #2`, "Settlement is final and
+reveal tx.` Actions card: winner `0xe609...cdd4`, `bid #2`, "Settlement is final and
     one-shot. There are no further actions on this RFQ."
   - `What the public learns` (`19-what-the-public-learns.jpg`): budget and weights as
     ciphertext handles, funding bit `true`, winner index `#2`; footer.
@@ -112,15 +112,15 @@ The handles on the phone screen match the on-chain handles printed in
 `../post-settlement-verify-rfq13.log` (run `2026-12-27T18:07:29Z`, block 150963572, 55 of 55
 checks passed):
 
-| Item | Phone screen | Audit log handle |
-|---|---|---|
-| Budget | `0x3c8ed8f9c1...610500` | `0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500` |
-| Scoring weights (price) | `0x0d92327ca4...610500` | `0x0d92327ca48393115795a8fc34a550edafb7e6a48f0100000000000000610500` |
-| Winning amount | `0x8368bc9ed5...610500` | `0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500` |
-| Bid #0 price / days | `0x40ce1b187a...610500` / `0xf8da1ad0f7...610500` | `0x40ce1b187af984596af783524244c3a67fb784dc0e...` / `0xf8da1ad0f7d4cede9579ce94a245caef56bb950d5...` |
-| Bid #1 price / days | `0xc67286908d...610500` / `0x1a3a52daa0...610500` | `0xc67286908df413876995f57a2c9ba6ba0b5df8034b...` / `0x1a3a52daa00422592741720bb0793e6631ae71f94b...` |
-| Bid #2 price / days | `0x8368bc9ed5...610500` / `0xc4d33f7da4...610500` | `0x8368bc9ed58737900de9e164550d2f3e4d2057e9f...` / `0xc4d33f7da408db84c29d901df52c673c956db98255...` |
-| Bid #3 price / days | `0x55e6f3c9ee...610500` / `0xa398e2b25b...610500` | `0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c1...` / `0xa398e2b25b78d7a12d1b8cc1a541e77a3b94c556a2...` |
+| Item                    | Phone screen                                      | Audit log handle                                                                                      |
+| ----------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Budget                  | `0x3c8ed8f9c1...610500`                           | `0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500`                                  |
+| Scoring weights (price) | `0x0d92327ca4...610500`                           | `0x0d92327ca48393115795a8fc34a550edafb7e6a48f0100000000000000610500`                                  |
+| Winning amount          | `0x8368bc9ed5...610500`                           | `0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500`                                  |
+| Bid #0 price / days     | `0x40ce1b187a...610500` / `0xf8da1ad0f7...610500` | `0x40ce1b187af984596af783524244c3a67fb784dc0e...` / `0xf8da1ad0f7d4cede9579ce94a245caef56bb950d5...`  |
+| Bid #1 price / days     | `0xc67286908d...610500` / `0x1a3a52daa0...610500` | `0xc67286908df413876995f57a2c9ba6ba0b5df8034b...` / `0x1a3a52daa00422592741720bb0793e6631ae71f94b...` |
+| Bid #2 price / days     | `0x8368bc9ed5...610500` / `0xc4d33f7da4...610500` | `0x8368bc9ed58737900de9e164550d2f3e4d2057e9f...` / `0xc4d33f7da408db84c29d901df52c673c956db98255...`  |
+| Bid #3 price / days     | `0x55e6f3c9ee...610500` / `0xa398e2b25b...610500` | `0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c1...` / `0xa398e2b25b78d7a12d1b8cc1a541e77a3b94c556a2...` |
 
 The values shown on the phone (`1,000 cUSDC`, `60 / 40`, `900 cUSDC`) are now recorded as the
 RFQ #13 inputs in `../rfq13-expected.json` (`budget` 1000, `wPrice` 60, `wSpeed` 40). The
@@ -178,28 +178,28 @@ skipped in the script and the phone recording is the evidence for those three de
 
 ## Stills
 
-| Still | Time (s) | Content |
-|---|---|---|
-| `01-control-center-recording-start.jpg` | 0 | Control Center, MTN NIGERIA 3G, recording indicator |
-| `02-home-wallet-connected.jpg` | 2 | Home, fixed header, buyer wallet chip, single-line nav |
-| `03-home-rfq13-public-card.jpg` | 8 | Home RFQ cards #13 and #12 |
-| `04-leak-lens-truth-table.jpg` | 10 | Leak Lens truth table and escrow note |
-| `05-ledger-stats-14-26-13-12.jpg` | 12 | Ledger stats 14 / 26 / 13 of 12 as stacked cards |
-| `06-ledger-rfq13-card.jpg` | 13 | Ledger `All RFQs` card for #13 |
-| `07-rfq13-detail-settled.jpg` | 17 | RFQ #13 detail top, settled notice, stacked bid rows |
-| `08-sealed-bids-handles.jpg` | 35 | All four sealed bid rows and handles, winner badge on #2 |
-| `09-private-view-encrypted.jpg` | 20.0 | Private view, three handles, three DECRYPT buttons |
-| `10-budget-decrypting.jpg` | 20.5 | Budget button spinner |
-| `11-budget-decrypted.jpg` | 21.0 | Budget `1,000 cUSDC` `DECRYPTED BY YOU` |
-| `12-weights-decrypting.jpg` | 24.5 | Weights button spinner |
-| `13-weights-decrypted.jpg` | 27.5 | Weights `60 / 40` `DECRYPTED BY YOU` |
-| `14-winning-amount-decrypting.jpg` | 30.0 | Winning amount button spinner |
-| `15-private-view-all-decrypted.jpg` | 31.0 | Budget, weights, winning amount all decrypted |
-| `16-acl-owner-and-buyer.jpg` | 37 | ACL cards for platform owner and buyer |
-| `17-acl-winning-losing-stranger.jpg` | 38 | ACL cards for winning seller, losing seller, stranger, legend |
-| `18-escrow-and-actions.jpg` | 40 | Escrow card, funding proof, settlement, actions |
-| `19-what-the-public-learns.jpg` | 41 | Public learns card and footer |
-| `20-leak-lens-scores.jpg` | 48 | Leak Lens 9/9, 0/9, 2 |
-| `21-leak-lens-naiverfq-leak.jpg` | 49 | NaiveRFQ leaked values, 9 of 9 |
-| `22-leak-lens-what-sotto-shows.jpg` | 52 | NaiveRFQ leak list and what Sotto shows |
-| `23-end-home-rfq13-preview.jpg` | 60 | Home page RFQ #13 public card at the end |
+| Still                                   | Time (s) | Content                                                       |
+| --------------------------------------- | -------- | ------------------------------------------------------------- |
+| `01-control-center-recording-start.jpg` | 0        | Control Center, MTN NIGERIA 3G, recording indicator           |
+| `02-home-wallet-connected.jpg`          | 2        | Home, fixed header, buyer wallet chip, single-line nav        |
+| `03-home-rfq13-public-card.jpg`         | 8        | Home RFQ cards #13 and #12                                    |
+| `04-leak-lens-truth-table.jpg`          | 10       | Leak Lens truth table and escrow note                         |
+| `05-ledger-stats-14-26-13-12.jpg`       | 12       | Ledger stats 14 / 26 / 13 of 12 as stacked cards              |
+| `06-ledger-rfq13-card.jpg`              | 13       | Ledger `All RFQs` card for #13                                |
+| `07-rfq13-detail-settled.jpg`           | 17       | RFQ #13 detail top, settled notice, stacked bid rows          |
+| `08-sealed-bids-handles.jpg`            | 35       | All four sealed bid rows and handles, winner badge on #2      |
+| `09-private-view-encrypted.jpg`         | 20.0     | Private view, three handles, three DECRYPT buttons            |
+| `10-budget-decrypting.jpg`              | 20.5     | Budget button spinner                                         |
+| `11-budget-decrypted.jpg`               | 21.0     | Budget `1,000 cUSDC` `DECRYPTED BY YOU`                       |
+| `12-weights-decrypting.jpg`             | 24.5     | Weights button spinner                                        |
+| `13-weights-decrypted.jpg`              | 27.5     | Weights `60 / 40` `DECRYPTED BY YOU`                          |
+| `14-winning-amount-decrypting.jpg`      | 30.0     | Winning amount button spinner                                 |
+| `15-private-view-all-decrypted.jpg`     | 31.0     | Budget, weights, winning amount all decrypted                 |
+| `16-acl-owner-and-buyer.jpg`            | 37       | ACL cards for platform owner and buyer                        |
+| `17-acl-winning-losing-stranger.jpg`    | 38       | ACL cards for winning seller, losing seller, stranger, legend |
+| `18-escrow-and-actions.jpg`             | 40       | Escrow card, funding proof, settlement, actions               |
+| `19-what-the-public-learns.jpg`         | 41       | Public learns card and footer                                 |
+| `20-leak-lens-scores.jpg`               | 48       | Leak Lens 9/9, 0/9, 2                                         |
+| `21-leak-lens-naiverfq-leak.jpg`        | 49       | NaiveRFQ leaked values, 9 of 9                                |
+| `22-leak-lens-what-sotto-shows.jpg`     | 52       | NaiveRFQ leak list and what Sotto shows                       |
+| `23-end-home-rfq13-preview.jpg`         | 60       | Home page RFQ #13 public card at the end                      |

@@ -36,161 +36,81 @@
   "acl": [
     {
       "address": "0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227",
-      "labels": [
-        "SottoRFQ owner",
-        "bidder #2",
-        "owner .env key"
-      ],
+      "labels": ["SottoRFQ owner", "bidder #2", "owner .env key"],
       "budget": false,
-      "bids": [
-        false,
-        false,
-        true
-      ]
+      "bids": [false, false, true]
     },
     {
       "address": "0xb36C5b2a6c2861C92078f917B19b329c7118b477",
-      "labels": [
-        "buyer"
-      ],
+      "labels": ["buyer"],
       "budget": true,
-      "bids": [
-        false,
-        false,
-        true
-      ]
+      "bids": [false, false, true]
     },
     {
       "address": "0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6",
-      "labels": [
-        "bidder #0"
-      ],
+      "labels": ["bidder #0"],
       "budget": false,
-      "bids": [
-        true,
-        false,
-        false
-      ]
+      "bids": [true, false, false]
     },
     {
       "address": "0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4",
-      "labels": [
-        "bidder #1"
-      ],
+      "labels": ["bidder #1"],
       "budget": false,
-      "bids": [
-        false,
-        true,
-        false
-      ]
+      "bids": [false, true, false]
     },
     {
       "address": "0xe31D258140673614EC0195b1F2d20EB12EDE2b2A",
-      "labels": [
-        "book buyer key"
-      ],
+      "labels": ["book buyer key"],
       "budget": false,
-      "bids": [
-        false,
-        false,
-        false
-      ]
+      "bids": [false, false, false]
     },
     {
       "address": "0xCBc3024df96442Ea595800D6d9c7FB76F61406e4",
-      "labels": [
-        "book seller A key"
-      ],
+      "labels": ["book seller A key"],
       "budget": false,
-      "bids": [
-        false,
-        false,
-        false
-      ]
+      "bids": [false, false, false]
     },
     {
       "address": "0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f",
-      "labels": [
-        "book seller B key"
-      ],
+      "labels": ["book seller B key"],
       "budget": false,
-      "bids": [
-        false,
-        false,
-        false
-      ]
+      "bids": [false, false, false]
     },
     {
       "address": "0x92EE01D6ED54E8cf532B8BEEC36319e884444108",
-      "labels": [
-        "book seller C key"
-      ],
+      "labels": ["book seller C key"],
       "budget": false,
-      "bids": [
-        false,
-        false,
-        false
-      ]
+      "bids": [false, false, false]
     },
     {
       "address": "0xa62997A69945Dcd4C410959296188538Bc90eDf7",
-      "labels": [
-        "book seller D key"
-      ],
+      "labels": ["book seller D key"],
       "budget": false,
-      "bids": [
-        false,
-        false,
-        false
-      ]
+      "bids": [false, false, false]
     },
     {
       "address": "0xf317dE0d405749F7BFc7d69F40fCE82926a517E9",
-      "labels": [
-        "book seller E key"
-      ],
+      "labels": ["book seller E key"],
       "budget": false,
-      "bids": [
-        false,
-        false,
-        false
-      ]
+      "bids": [false, false, false]
     },
     {
       "address": "0xF23E874D463e720fe66bF4A7BfF8610687487572",
-      "labels": [
-        "book seller F key"
-      ],
+      "labels": ["book seller F key"],
       "budget": false,
-      "bids": [
-        false,
-        false,
-        false
-      ]
+      "bids": [false, false, false]
     },
     {
       "address": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
-      "labels": [
-        "random stranger key"
-      ],
+      "labels": ["random stranger key"],
       "budget": false,
-      "bids": [
-        false,
-        false,
-        false
-      ]
+      "bids": [false, false, false]
     },
     {
       "address": "0x000000000000000000000000000000000000dEaD",
-      "labels": [
-        "stranger shown in app"
-      ],
+      "labels": ["stranger shown in app"],
       "budget": false,
-      "bids": [
-        false,
-        false,
-        false
-      ]
+      "bids": [false, false, false]
     }
   ],
   "relay": [

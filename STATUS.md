@@ -161,36 +161,36 @@ _Note: the addresses and numbers in this section are from the 2026-12-20 deploym
 
 ### RFQ #0: funded auction with 3 bids (`node scripts/sotto-testnet.mjs`)
 
-| Step | Tx | Gas / result |
-|---|---|---|
-| Buyer `USDCMock.mint(buyer, 45,000e6)` | `0xaf3ea6a2…098e` | 52,587 |
-| Buyer shield 45,000 USDCMock → cUSDCMock (SDK `wrapped.shield`) | `0x66224d92…725a` | 10.2 s |
-| Buyer `cUSDCMock.setOperator(escrow, uint48.max)` | `0x932b3080…44c3` | 51,234: `isOperator(buyer, escrow) == true` |
-| Buyer `createRfq` (enc. budget 45,000e6, weights 60/40) | `0x370a0a80…b0d7` | 1,188,499: budget pulled into escrow; **RFQ budget handle == escrow amount handle** `0x87fb5a02…610500` |
-| KMS public-decrypt of the **funding bit** (`ebool`) | (3.3 s) | **`true` → FUNDED** |
-| Owner (permissionless) `attestFunding()`: `checkSignatures` on-chain | `0x40309dca…6826` | 398,415: `RfqFunded`, RFQ `funding=1`, escrow deposit `state=2 (Funded)` |
-| Seller A `submitBid` (42,000 · 20 d) | `0x05206fb2…fbed` | 479,304 |
-| Seller B `submitBid` (44,000 · 5 d) | `0x3bdd3a18…c8c3` | 464,726 |
-| Seller C `submitBid` (40,000 · 30 d) | `0xf102db98…bc01` | 467,248 |
-| Owner `close()`: FHE scoring + budget gate + argmin | `0x07f43d5d…3c5a` | 919,855 |
-| KMS public-decrypt of the **winner index** only | (13.4 s) | **index 2** |
-| Owner `finalizeReveal()`: proof verified, **atomic settlement in escrow** | `0x88565372…5ced` | 1,242,089: `RfqRevealed(winner=C, idx 2)` + escrow `WinnerPaid(winner=C)`; deposit `state=4 (Settled)` |
+| Step                                                                      | Tx                | Gas / result                                                                                            |
+| ------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------- |
+| Buyer `USDCMock.mint(buyer, 45,000e6)`                                    | `0xaf3ea6a2…098e` | 52,587                                                                                                  |
+| Buyer shield 45,000 USDCMock → cUSDCMock (SDK `wrapped.shield`)           | `0x66224d92…725a` | 10.2 s                                                                                                  |
+| Buyer `cUSDCMock.setOperator(escrow, uint48.max)`                         | `0x932b3080…44c3` | 51,234: `isOperator(buyer, escrow) == true`                                                             |
+| Buyer `createRfq` (enc. budget 45,000e6, weights 60/40)                   | `0x370a0a80…b0d7` | 1,188,499: budget pulled into escrow; **RFQ budget handle == escrow amount handle** `0x87fb5a02…610500` |
+| KMS public-decrypt of the **funding bit** (`ebool`)                       | (3.3 s)           | **`true` → FUNDED**                                                                                     |
+| Owner (permissionless) `attestFunding()`: `checkSignatures` on-chain      | `0x40309dca…6826` | 398,415: `RfqFunded`, RFQ `funding=1`, escrow deposit `state=2 (Funded)`                                |
+| Seller A `submitBid` (42,000 · 20 d)                                      | `0x05206fb2…fbed` | 479,304                                                                                                 |
+| Seller B `submitBid` (44,000 · 5 d)                                       | `0x3bdd3a18…c8c3` | 464,726                                                                                                 |
+| Seller C `submitBid` (40,000 · 30 d)                                      | `0xf102db98…bc01` | 467,248                                                                                                 |
+| Owner `close()`: FHE scoring + budget gate + argmin                       | `0x07f43d5d…3c5a` | 919,855                                                                                                 |
+| KMS public-decrypt of the **winner index** only                           | (13.4 s)          | **index 2**                                                                                             |
+| Owner `finalizeReveal()`: proof verified, **atomic settlement in escrow** | `0x88565372…5ced` | 1,242,089: `RfqRevealed(winner=C, idx 2)` + escrow `WinnerPaid(winner=C)`; deposit `state=4 (Settled)`  |
 
 **Settlement verified under encryption (live):** buyer confidential balance after = **5,000** (45,000 − 45,000 escrowed + 5,000 change) · winner C balance = **40,000** · losing seller A balance handle = `0x0` (never paid).
 
 ### RFQ #1: 6 bids, the contract maximum (same SottoRFQ + escrow, `--sellers 6`)
 
-| Step | Tx | Gas / result |
-|---|---|---|
-| Buyer mint 40,000 USDCMock → shield (5,000 → 45,000 cUSDCMock) | `0x4f631728…ce78` / `0x9f07dfa2…6408` | 52,587 / 11.5 s |
-| Buyer `setOperator(escrow, uint48.max)` | `0x3cede687…a542` | 31,334 |
-| Buyer `createRfq` | `0xcf35bd47…65a5` | 1,145,998: budget handle == escrow amount handle `0x3f6df9b9…610500` |
-| KMS public-decrypt funding bit | (4.9 s) | **`true` → FUNDED** |
-| Owner `attestFunding()` | `0x6b3a6f9c…170f` | 398,427: `RfqFunded` |
-| Bids A-F (A 42k/20d · B 44k/5d · C 40k/30d · D 46k/1d · E 41k/35d · F 43k/10d) | `0x48ece4e0…68d2`, `0x064b90f8…504d`, `0xed83cf67…813f`, `0xfb744d1f…a810`, `0x1493f97b…b0e6`, `0x99578d8d…863f` | 464,738 - 479,304 each |
-| Owner `close()`: **first live 6-bid close**, accepted under the 20M HCU limit | `0x82dc3f85…f4a` | **1,601,104** |
-| KMS public-decrypt winner index | (14.1 s) | **index 2** (C: 2,401,200 beats E 2,461,400 · A 2,520,800 · F 2,580,400 · B 2,640,200; D 46,000 > budget 45,000 excluded by the encrypted gate) |
-| Owner `finalizeReveal()` + escrow settlement | `0x934d1557…c449` | 1,216,676: `RfqRevealed(C, 2)` + `WinnerPaid(C)`; deposit `state=4 (Settled)` |
+| Step                                                                           | Tx                                                                                                               | Gas / result                                                                                                                                    |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buyer mint 40,000 USDCMock → shield (5,000 → 45,000 cUSDCMock)                 | `0x4f631728…ce78` / `0x9f07dfa2…6408`                                                                            | 52,587 / 11.5 s                                                                                                                                 |
+| Buyer `setOperator(escrow, uint48.max)`                                        | `0x3cede687…a542`                                                                                                | 31,334                                                                                                                                          |
+| Buyer `createRfq`                                                              | `0xcf35bd47…65a5`                                                                                                | 1,145,998: budget handle == escrow amount handle `0x3f6df9b9…610500`                                                                            |
+| KMS public-decrypt funding bit                                                 | (4.9 s)                                                                                                          | **`true` → FUNDED**                                                                                                                             |
+| Owner `attestFunding()`                                                        | `0x6b3a6f9c…170f`                                                                                                | 398,427: `RfqFunded`                                                                                                                            |
+| Bids A-F (A 42k/20d · B 44k/5d · C 40k/30d · D 46k/1d · E 41k/35d · F 43k/10d) | `0x48ece4e0…68d2`, `0x064b90f8…504d`, `0xed83cf67…813f`, `0xfb744d1f…a810`, `0x1493f97b…b0e6`, `0x99578d8d…863f` | 464,738 - 479,304 each                                                                                                                          |
+| Owner `close()`: **first live 6-bid close**, accepted under the 20M HCU limit  | `0x82dc3f85…f4a`                                                                                                 | **1,601,104**                                                                                                                                   |
+| KMS public-decrypt winner index                                                | (14.1 s)                                                                                                         | **index 2** (C: 2,401,200 beats E 2,461,400 · A 2,520,800 · F 2,580,400 · B 2,640,200; D 46,000 > budget 45,000 excluded by the encrypted gate) |
+| Owner `finalizeReveal()` + escrow settlement                                   | `0x934d1557…c449`                                                                                                | 1,216,676: `RfqRevealed(C, 2)` + `WinnerPaid(C)`; deposit `state=4 (Settled)`                                                                   |
 
 **Settlement verified under encryption (live):** buyer 45,000 → **5,000** (−45,000 escrowed + 5,000 change) · seller C 40,000 → **80,000** (received **+40,000**) · losing seller A balance handle `0x0`.
 
@@ -198,17 +198,17 @@ _Note: the addresses and numbers in this section are from the 2026-12-20 deploym
 
 ### Blindness on the live chain (RFQ #0 and RFQ #1, ACL view + real relayer user-decrypt)
 
-| Check | RFQ #0 | RFQ #1 |
-|---|---|---|
-| Winning amount readable by buyer | ALLOW: **40,000** | ALLOW: **40,000** |
-| Winning amount readable by winning seller | ALLOW: **40,000** | ALLOW: **40,000** |
-| Winning amount readable by escrow (the payer) | - | ALLOW (ACL only; escrow is a contract, it never decrypts) |
-| Winning amount readable by owner | **DENY: `NOT_ENTITLED`** | **DENY: `NOT_ENTITLED`** |
-| Winning amount readable by losing seller A | **DENY: `NOT_ENTITLED`** | **DENY: `NOT_ENTITLED`** |
-| Losing bid (idx 0) readable by buyer | **DENY: `NOT_ENTITLED`** | **DENY: `NOT_ENTITLED`** |
-| Losing bid (idx 0) readable by owner | **DENY: `NOT_ENTITLED`** | **DENY: `NOT_ENTITLED`** |
-| Losing bid (idx 0) readable by winning seller C | **DENY: `NOT_ENTITLED`** | **DENY: `NOT_ENTITLED`** |
-| Budget readable by owner | - | **DENY: `NOT_ENTITLED`** (ACL view `false`) |
+| Check                                           | RFQ #0                   | RFQ #1                                                    |
+| ----------------------------------------------- | ------------------------ | --------------------------------------------------------- |
+| Winning amount readable by buyer                | ALLOW: **40,000**        | ALLOW: **40,000**                                         |
+| Winning amount readable by winning seller       | ALLOW: **40,000**        | ALLOW: **40,000**                                         |
+| Winning amount readable by escrow (the payer)   | -                        | ALLOW (ACL only; escrow is a contract, it never decrypts) |
+| Winning amount readable by owner                | **DENY: `NOT_ENTITLED`** | **DENY: `NOT_ENTITLED`**                                  |
+| Winning amount readable by losing seller A      | **DENY: `NOT_ENTITLED`** | **DENY: `NOT_ENTITLED`**                                  |
+| Losing bid (idx 0) readable by buyer            | **DENY: `NOT_ENTITLED`** | **DENY: `NOT_ENTITLED`**                                  |
+| Losing bid (idx 0) readable by owner            | **DENY: `NOT_ENTITLED`** | **DENY: `NOT_ENTITLED`**                                  |
+| Losing bid (idx 0) readable by winning seller C | **DENY: `NOT_ENTITLED`** | **DENY: `NOT_ENTITLED`**                                  |
+| Budget readable by owner                        | -                        | **DENY: `NOT_ENTITLED`** (ACL view `false`)               |
 
 **What was publicly decrypted across the whole system, live:** the funding bit (1 bit per RFQ) and the winner index. Nothing else, ever.
 
@@ -236,13 +236,13 @@ _Note: the addresses and numbers in this section are from the 2026-12-20 deploym
 
 ## Scripts
 
-| Script | What it does | Status |
-|---|---|---|
-| `scripts/spike.mjs` | Gate A: FHECounter encrypt → increment → decrypt | ✅ passed live |
-| `scripts/token-spike.mjs` | USDCMock mint → shield → cUSDCMock transfer → decrypt checks | ✅ passed live |
-| `scripts/sotto-testnet.mjs` | Full funded auction: mint → shield → `setOperator` → `createRfq` → public-decrypt funding bit → `attestFunding` → N bids → `close` → public-decrypt winner index → `finalizeReveal` (atomic escrow settlement) → balance + ACL + live-decryption-denial checks. Flags: `--sellers 3..6`, `--reuse <addr>`, `--resume <id> [--reveal-tx <hash>] [--buyer-before N] [--winner-before N]` | ✅ passed live (3 bids, 6 bids) |
-| `scripts/artifact-size.mjs` | Runtime/creation bytecode sizes vs EIP-170 | ✅ |
-| `scripts/balance.mjs`, `scripts/read-count.mjs`, `scripts/probe-tokens.mjs`, `scripts/probe-wrapper.mjs` | Wallet balance, FHECounter read, token probe, ERC-1967 implementation probe | ✅ |
+| Script                                                                                                   | What it does                                                                                                                                                                                                                                                                                                                                                                           | Status                          |
+| -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `scripts/spike.mjs`                                                                                      | Gate A: FHECounter encrypt → increment → decrypt                                                                                                                                                                                                                                                                                                                                       | ✅ passed live                  |
+| `scripts/token-spike.mjs`                                                                                | USDCMock mint → shield → cUSDCMock transfer → decrypt checks                                                                                                                                                                                                                                                                                                                           | ✅ passed live                  |
+| `scripts/sotto-testnet.mjs`                                                                              | Full funded auction: mint → shield → `setOperator` → `createRfq` → public-decrypt funding bit → `attestFunding` → N bids → `close` → public-decrypt winner index → `finalizeReveal` (atomic escrow settlement) → balance + ACL + live-decryption-denial checks. Flags: `--sellers 3..6`, `--reuse <addr>`, `--resume <id> [--reveal-tx <hash>] [--buyer-before N] [--winner-before N]` | ✅ passed live (3 bids, 6 bids) |
+| `scripts/artifact-size.mjs`                                                                              | Runtime/creation bytecode sizes vs EIP-170                                                                                                                                                                                                                                                                                                                                             | ✅                              |
+| `scripts/balance.mjs`, `scripts/read-count.mjs`, `scripts/probe-tokens.mjs`, `scripts/probe-wrapper.mjs` | Wallet balance, FHECounter read, token probe, ERC-1967 implementation probe                                                                                                                                                                                                                                                                                                            | ✅                              |
 
 All live scripts call `process.exit(0)` at the end, the SDK leaves a keep-alive handle open, so Node otherwise hangs on success.
 
