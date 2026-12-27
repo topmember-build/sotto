@@ -10,7 +10,7 @@
 
 **Leak Lens result:** the same three-bid auction on a deliberately public baseline leaks **9 of 9** secret values from its logs. On Sotto, the same lens recovers **0 of 9**. [See the comparison](https://sotto-eight-iota.vercel.app/leak) · [Evidence](evidence/leak-lens/report.md)
 
-**[Live app](https://sotto-eight-iota.vercel.app)** · **[Leak Lens](https://sotto-eight-iota.vercel.app/leak)** · **[Proof](PROOF.md)** · **[Nym routing report](ROUTING.md)** · **[Audit](AUDIT.md)** · **[Mainnet readiness](MAINNET.md)** · **[Limits](LIMITATIONS.md)** · **[Code](https://github.com/topmember-build/sotto)**
+**[3-min demo](https://youtu.be/6-cGQztGGwk)** · **[Live app](https://sotto-eight-iota.vercel.app)** · **[Leak Lens](https://sotto-eight-iota.vercel.app/leak)** · **[Proof](PROOF.md)** · **[Nym routing report](ROUTING.md)** · **[Audit](AUDIT.md)** · **[Mainnet readiness](MAINNET.md)** · **[Limits](LIMITATIONS.md)** · **[Code](https://github.com/topmember-build/sotto)**
 
 Sotto is a confidential RFQ (sealed-bid procurement) protocol on BNB Smart Chain. A buyer posts a
 job with an encrypted budget and encrypted scoring weights. Sellers submit encrypted prices and
