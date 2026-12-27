@@ -316,8 +316,7 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
   that no video of the mobile creation is needed, that the buyer is an independent party, and
   that the owner and others fact-checked the items not shown on camera: mobile creation on a
   phone, buyer independence, the seller-side decrypt and refusal steps, the end-to-end run, and
-  active-work timing. Third-party names, dates and links are not yet recorded here; add them
-  when supplied to make this a citable witness record.
+  active-work timing.
   RFQ #10 (2026-12-25) covers create, attest, two bids, close, reveal and settlement through
   MetaMask. RFQ #11 (2026-12-26) covers create, attest, three bids inside the 5-minute window,
   close, KMS reveal and settlement through MetaMask, plus a read-only post-settlement audit (ACL

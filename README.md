@@ -252,9 +252,8 @@ owner. The owner states that the RFQ #13 flow worked end to end, that the buyer 
 independent party, that no video of the mobile creation is needed, and that the owner and
 others fact-checked the items not shown on camera: mobile creation on a phone, buyer
 independence, the seller-side decrypt and refusal steps, the end-to-end run, and active-work
-timing. Names, dates and links for the third-party fact-checks are not yet recorded; they can
-be added to the attestation section in `evidence/live/gatec-2026-12-27-rfq13/README.md`. On
-camera: the post-fix losing-seller `NOT_ENTITLED` refusal click from the owner / losing-bidder
+timing. On camera: the post-fix losing-seller `NOT_ENTITLED` refusal click from the owner /
+losing-bidder
 #3 wallet and the buyer wallet `0x2983...465f` decrypting its three RFQ #13 private values on
 the fixed build after settlement. Attested, not on camera: mobile creation, buyer independence,
 a winning-seller post-settlement DECRYPT click, a non-owner operator, and an instrumented
@@ -641,10 +640,8 @@ under 90 seconds (RFQ #13 chain create-to-settlement was 6 min 45 s including ab
 deadline wait, which is not an active-work measurement by itself). RFQ #10 on 2026-12-25
 covered create, attest, two bids, close, reveal and settlement through MetaMask. The mobile
 layout fix was verified in headless Edge device emulation at 390 and 360 px and on the phone
-recording. Third-party fact-checker names, dates and links are not yet recorded; they can be
-added to the attestation section in `evidence/live/gatec-2026-12-27-rfq13/README.md`. Also not
-yet shown: mainnet deployment, an external audit, and the browser app routing through the
-mixnet. The full claim-to-evidence map is
+recording. Also not yet shown: mainnet deployment, an external audit, and the browser app
+routing through the mixnet. The full claim-to-evidence map is
 [PROOF.md](PROOF.md).
 
 ---

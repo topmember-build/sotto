@@ -368,9 +368,7 @@ video from the desktop and phone recordings, and attestation.
   is an independent party and that the owner and others have fact-checked every item not shown
   on camera: the mobile creation of RFQ #13, buyer independence, the seller-side decrypt and
   refusal steps, the end-to-end run, and active-work timing.
-- **Third-party fact-checks:** the owner reports that others fact-checked the flow. Names,
-  dates and links of those checks are not yet recorded in this folder; they can be added here
-  when supplied, to turn this into a citable witness record.
+- **Third-party fact-checks:** the owner reports that others fact-checked the flow.
 - **Objective evidence independent of attestation:** the buyer wallet `0x2983...465f` is not in
   the workspace; the create and fund transactions were signed by that wallet; the four bids
   were mined before the deadline; close, reveal and settlement succeeded with winner index 2;
@@ -405,9 +403,6 @@ as on camera.
 - **External buyer on chain:** the buyer address `0x2983...465f` is not in the workspace and
   has only create and fund transactions, both signed by that wallet. The phone recording shows
   a mobile browser connected to that buyer wallet and decrypting its private view.
-- **Optional additions (not requirements):** names, dates and links for the third-party
-  fact-checks; a measured active-work number. If supplied, both go in "Attestation and
-  fact-checks" above.
 - Earlier RFQ #10, #11 and #12 evidence remains in `evidence/live/gatec-2026-12-25/`,
   `evidence/live/gatec-2026-12-26/` and `evidence/live/gatec-2026-12-26-rfq12/`.
 
