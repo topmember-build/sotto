@@ -1,0 +1,55 @@
+Production mobile fix verification, 2026-12-27
+===============================================
+
+Deployment
+- Tool: Vercel CLI 65.16.0 (cached npx entrypoint), run in sotto-spike/web as: node <vc.js> --prod --yes
+- Result: status ok, readyState READY, target production, environment production
+- Deployment id: dpl_7UrFg3RUmrYxwmto3jZjfdiU6sXD
+- Deployment URL: https://sotto-9wvq0bx38-topmember-builds-projects.vercel.app
+- Production alias: https://sotto-eight-iota.vercel.app
+- Inspector: https://vercel.com/topmember-builds-projects/sotto/7UrFg3RUmrYxwmto3jZjfdiU6sXD
+- Deploy command finished 2026-12-27T16:39:14Z (network had been unreachable earlier; first successful retry at 16:38:42Z).
+- Full CLI JSON output: %TEMP%\opencode\deploy-2026-12-27\deploy.log
+
+Served assets after deployment (fetched at about 2026-12-27T16:40Z)
+- GET https://sotto-eight-iota.vercel.app/observer -> 200, 16,616 bytes, X-Matched-Path: /observer
+- GET https://sotto-eight-iota.vercel.app/rfq/13 -> 200, 14,433 bytes
+- CSS: /_next/static/immutable/chunks/40aq0rmm1lcb0.css -> 200, 43,413 bytes
+  - attr(data-label) occurrences: 2 (mobile ledger card labels and ACL card labels)
+  - #070708 occurrences: 9 (solid header background)
+  - minmax(0,1fr) occurrences: 15 (detail grid and related)
+  - backdrop-filter occurrences: 0 (translucent header blur removed)
+- The pre-fix chunk 1038fxnr7jv57.js is no longer referenced in either /observer or /rfq/13 HTML.
+
+Headless Edge device-emulation probes against https://sotto-eight-iota.vercel.app
+(no physical phone; CDP Emulation.setDeviceMetricsOverride, deviceScaleFactor 2; probes at 16:41Z)
+
+After production deploy (fixed):
+  observer-390-y0     | 390x844 | sw=390 | docH=5867 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=13 (.sealed-hash ellipsis) | overlaps=0
+  observer-390-y900   | 390x844 | sw=390 | docH=5867 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=13 (.sealed-hash ellipsis) | overlaps=0
+  observer-390-y2500  | 390x844 | sw=390 | docH=5867 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=13 (.sealed-hash ellipsis) | overlaps=0
+  observer-390-y4900  | 390x844 | sw=390 | docH=5867 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=13 (.sealed-hash ellipsis) | overlaps=0
+  rfq13-390-y0        | 390x844 | sw=390 | docH=3768 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=0 | overlaps=1 (inline spans in Settlement paragraph, visually normal wrap)
+  rfq13-390-y700      | 390x844 | sw=390 | docH=3768 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=0 | overlaps=1 (same)
+  rfq13-390-y1800     | 390x844 | sw=390 | docH=3768 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=0 | overlaps=1 (same)
+  rfq13-390-y2700     | 390x844 | sw=390 | docH=3768 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=0 | overlaps=1 (same)
+  rfq13-360-y0        | 360x780 | sw=360 | docH=3875 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=0 | overlaps=3 (inline spans in ACL legend, visually normal wrap)
+  rfq13-360-y1200     | 360x780 | sw=360 | docH=3875 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=0 | overlaps=3 (same)
+  rfq13-360-y1700     | 360x780 | sw=360 | docH=3875 | hdr=101 | bg=rgb(7, 7, 8) | overflow=0 | clipped=0 | overlaps=3 (same)
+
+Before the fix (production build with chunk 1038fxnr7jv57.js):
+  observer-390-y1300  | 390x844 | sw=390 (overflow hidden inside scroller) | docH=3918 | hdr=123 | bg=rgba(7, 7, 8, 0.97) | ledger table clipped at right edge
+  rfq13-390-y0        | 390x844 | sw=390 | docH=2988 | hdr=123 | bg=rgba(7, 7, 8, 0.97) | overflow=20 | bid cards extend past the viewport
+
+Screenshots (copied into this evidence folder):
+  before-observer-390-ledger-table-clipped.png
+  before-rfq13-390-bid-card-overflow.png
+  after-observer-390-ledger-cards.png, after-observer-390-ledger-cards-lower.png
+  after-rfq13-390-bid-card.png, after-rfq13-390-acl-cards-and-legend.png, after-rfq13-360-acl-cards.png
+  prod-observer-390-ledger-cards.png, prod-observer-390-ledger-cards-lower.png
+  prod-rfq13-390-bid-card.png, prod-rfq13-390-acl-cards-and-legend.png, prod-rfq13-360-acl-cards.png
+Machine-readable measurements: measurements.json (sections before, afterLocal, afterProduction).
+
+Limits
+- Verified in headless Edge device emulation at 390x844 and 360x780, not on a physical phone and not from a mobile screen recording. No mobile screen recording of RFQ #13 exists.
+- The production probe of /rfq/13 ran after settlement, against the live chain state for RFQ #13.

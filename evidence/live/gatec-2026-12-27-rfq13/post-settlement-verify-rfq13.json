@@ -1,0 +1,568 @@
+{
+  "at": "2026-12-27T08:45:56.198Z",
+  "chainId": 97,
+  "block": "150888848",
+  "rfq": "13",
+  "contract": "0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3",
+  "escrow": "0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE",
+  "handles": {
+    "budget": "0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500",
+    "wPrice": "0x0d92327ca48393115795a8fc34a550edafb7e6a48f0100000000000000610500",
+    "wSpeed": "0xe0fbff800e6da0fad3da923ca626cefafd3ab1c5350200000000000000610500",
+    "winnerIdx": "0x7b31d487b88798caa56a7f9a70011d818fb9d3ca48ff00000000000000610200",
+    "fundingOk": "0x2833ca0af27a83cb4581d48322800d9c02fde28375ff00000000000000610000",
+    "winnerPrice": "0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500"
+  },
+  "bids": [
+    {
+      "seller": "0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6",
+      "priceHandle": "0x40ce1b187af984596af783524244c3a67fb784dc0e0000000000000000610500",
+      "deliveryDaysHandle": "0xf8da1ad0f7d4cede9579ce94a245caef56bb950d500100000000000000610500"
+    },
+    {
+      "seller": "0xb36C5b2a6c2861C92078f917B19b329c7118b477",
+      "priceHandle": "0xc67286908df413876995f57a2c9ba6ba0b5df8034b0000000000000000610500",
+      "deliveryDaysHandle": "0x1a3a52daa00422592741720bb0793e6631ae71f94b0100000000000000610500"
+    },
+    {
+      "seller": "0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4",
+      "priceHandle": "0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500",
+      "deliveryDaysHandle": "0xc4d33f7da408db84c29d901df52c673c956db982550100000000000000610500"
+    },
+    {
+      "seller": "0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227",
+      "priceHandle": "0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c10000000000000000610500",
+      "deliveryDaysHandle": "0xa398e2b25b78d7a12d1b8cc1a541e77a3b94c556a20100000000000000610500"
+    }
+  ],
+  "winnerIndex": 2,
+  "publicWinnerIndex": 2,
+  "ownerIsBuyer": false,
+  "acl": [
+    {
+      "address": "0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227",
+      "labels": [
+        "SottoRFQ owner",
+        "bidder #3",
+        "owner .env key"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "address": "0x298378cec837ED7cfE489d40ACc4651FdE1e465f",
+      "labels": [
+        "buyer"
+      ],
+      "budget": true,
+      "bids": [
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "address": "0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6",
+      "labels": [
+        "bidder #0"
+      ],
+      "budget": false,
+      "bids": [
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "address": "0xb36C5b2a6c2861C92078f917B19b329c7118b477",
+      "labels": [
+        "bidder #1"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "address": "0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4",
+      "labels": [
+        "bidder #2"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "address": "0xe31D258140673614EC0195b1F2d20EB12EDE2b2A",
+      "labels": [
+        "book buyer key"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "address": "0xCBc3024df96442Ea595800D6d9c7FB76F61406e4",
+      "labels": [
+        "book seller A key"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "address": "0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f",
+      "labels": [
+        "book seller B key"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "address": "0x92EE01D6ED54E8cf532B8BEEC36319e884444108",
+      "labels": [
+        "book seller C key"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "address": "0xa62997A69945Dcd4C410959296188538Bc90eDf7",
+      "labels": [
+        "book seller D key"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "address": "0xf317dE0d405749F7BFc7d69F40fCE82926a517E9",
+      "labels": [
+        "book seller E key"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "address": "0xF23E874D463e720fe66bF4A7BfF8610687487572",
+      "labels": [
+        "book seller F key"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "address": "0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A",
+      "labels": [
+        "random stranger key"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "address": "0x000000000000000000000000000000000000dEaD",
+      "labels": [
+        "stranger shown in app"
+      ],
+      "budget": false,
+      "bids": [
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "relay": [
+    {
+      "label": "bidder #3 (owner .env key) decrypts own priceHandle",
+      "outcome": "decrypted-as-expected",
+      "value": "920000000",
+      "expected": "920000000"
+    },
+    {
+      "label": "bidder #3 (owner .env key) decrypts own daysHandle",
+      "outcome": "decrypted-as-expected",
+      "value": "13",
+      "expected": "13"
+    },
+    {
+      "label": "bidder #3 (owner .env key) decrypts budget handle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227 is not entitled to decrypt encrypted value 0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "bidder #3 (owner .env key) decrypts other bid[0] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227 is not entitled to decrypt encrypted value 0x40ce1b187af984596af783524244c3a67fb784dc0e0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "bidder #3 (owner .env key) decrypts other bid[1] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227 is not entitled to decrypt encrypted value 0xc67286908df413876995f57a2c9ba6ba0b5df8034b0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "bidder #3 (owner .env key) decrypts winnerPriceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "bidder #3 (owner .env key) decrypts other bid[2] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book buyer key (not a party) decrypts budget handle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xe31D258140673614EC0195b1F2d20EB12EDE2b2A is not entitled to decrypt encrypted value 0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book buyer key (not a party) decrypts winnerPriceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xe31D258140673614EC0195b1F2d20EB12EDE2b2A is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book buyer key (not a party) decrypts bid[0] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xe31D258140673614EC0195b1F2d20EB12EDE2b2A is not entitled to decrypt encrypted value 0x40ce1b187af984596af783524244c3a67fb784dc0e0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book buyer key (not a party) decrypts bid[1] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xe31D258140673614EC0195b1F2d20EB12EDE2b2A is not entitled to decrypt encrypted value 0xc67286908df413876995f57a2c9ba6ba0b5df8034b0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book buyer key (not a party) decrypts bid[2] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xe31D258140673614EC0195b1F2d20EB12EDE2b2A is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book buyer key (not a party) decrypts bid[3] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xe31D258140673614EC0195b1F2d20EB12EDE2b2A is not entitled to decrypt encrypted value 0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller A key (not a party) decrypts budget handle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xCBc3024df96442Ea595800D6d9c7FB76F61406e4 is not entitled to decrypt encrypted value 0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller A key (not a party) decrypts winnerPriceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xCBc3024df96442Ea595800D6d9c7FB76F61406e4 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller A key (not a party) decrypts bid[0] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xCBc3024df96442Ea595800D6d9c7FB76F61406e4 is not entitled to decrypt encrypted value 0x40ce1b187af984596af783524244c3a67fb784dc0e0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller A key (not a party) decrypts bid[1] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xCBc3024df96442Ea595800D6d9c7FB76F61406e4 is not entitled to decrypt encrypted value 0xc67286908df413876995f57a2c9ba6ba0b5df8034b0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller A key (not a party) decrypts bid[2] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xCBc3024df96442Ea595800D6d9c7FB76F61406e4 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller A key (not a party) decrypts bid[3] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xCBc3024df96442Ea595800D6d9c7FB76F61406e4 is not entitled to decrypt encrypted value 0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller B key (not a party) decrypts budget handle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f is not entitled to decrypt encrypted value 0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller B key (not a party) decrypts winnerPriceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller B key (not a party) decrypts bid[0] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f is not entitled to decrypt encrypted value 0x40ce1b187af984596af783524244c3a67fb784dc0e0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller B key (not a party) decrypts bid[1] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f is not entitled to decrypt encrypted value 0xc67286908df413876995f57a2c9ba6ba0b5df8034b0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller B key (not a party) decrypts bid[2] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller B key (not a party) decrypts bid[3] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f is not entitled to decrypt encrypted value 0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller C key (not a party) decrypts budget handle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x92EE01D6ED54E8cf532B8BEEC36319e884444108 is not entitled to decrypt encrypted value 0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller C key (not a party) decrypts winnerPriceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x92EE01D6ED54E8cf532B8BEEC36319e884444108 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller C key (not a party) decrypts bid[0] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x92EE01D6ED54E8cf532B8BEEC36319e884444108 is not entitled to decrypt encrypted value 0x40ce1b187af984596af783524244c3a67fb784dc0e0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller C key (not a party) decrypts bid[1] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x92EE01D6ED54E8cf532B8BEEC36319e884444108 is not entitled to decrypt encrypted value 0xc67286908df413876995f57a2c9ba6ba0b5df8034b0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller C key (not a party) decrypts bid[2] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x92EE01D6ED54E8cf532B8BEEC36319e884444108 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller C key (not a party) decrypts bid[3] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x92EE01D6ED54E8cf532B8BEEC36319e884444108 is not entitled to decrypt encrypted value 0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller D key (not a party) decrypts budget handle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xa62997A69945Dcd4C410959296188538Bc90eDf7 is not entitled to decrypt encrypted value 0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller D key (not a party) decrypts winnerPriceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xa62997A69945Dcd4C410959296188538Bc90eDf7 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller D key (not a party) decrypts bid[0] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xa62997A69945Dcd4C410959296188538Bc90eDf7 is not entitled to decrypt encrypted value 0x40ce1b187af984596af783524244c3a67fb784dc0e0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller D key (not a party) decrypts bid[1] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xa62997A69945Dcd4C410959296188538Bc90eDf7 is not entitled to decrypt encrypted value 0xc67286908df413876995f57a2c9ba6ba0b5df8034b0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller D key (not a party) decrypts bid[2] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xa62997A69945Dcd4C410959296188538Bc90eDf7 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller D key (not a party) decrypts bid[3] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xa62997A69945Dcd4C410959296188538Bc90eDf7 is not entitled to decrypt encrypted value 0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller E key (not a party) decrypts budget handle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xf317dE0d405749F7BFc7d69F40fCE82926a517E9 is not entitled to decrypt encrypted value 0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller E key (not a party) decrypts winnerPriceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xf317dE0d405749F7BFc7d69F40fCE82926a517E9 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller E key (not a party) decrypts bid[0] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xf317dE0d405749F7BFc7d69F40fCE82926a517E9 is not entitled to decrypt encrypted value 0x40ce1b187af984596af783524244c3a67fb784dc0e0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller E key (not a party) decrypts bid[1] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xf317dE0d405749F7BFc7d69F40fCE82926a517E9 is not entitled to decrypt encrypted value 0xc67286908df413876995f57a2c9ba6ba0b5df8034b0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller E key (not a party) decrypts bid[2] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xf317dE0d405749F7BFc7d69F40fCE82926a517E9 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller E key (not a party) decrypts bid[3] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xf317dE0d405749F7BFc7d69F40fCE82926a517E9 is not entitled to decrypt encrypted value 0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller F key (not a party) decrypts budget handle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xF23E874D463e720fe66bF4A7BfF8610687487572 is not entitled to decrypt encrypted value 0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller F key (not a party) decrypts winnerPriceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xF23E874D463e720fe66bF4A7BfF8610687487572 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller F key (not a party) decrypts bid[0] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xF23E874D463e720fe66bF4A7BfF8610687487572 is not entitled to decrypt encrypted value 0x40ce1b187af984596af783524244c3a67fb784dc0e0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller F key (not a party) decrypts bid[1] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xF23E874D463e720fe66bF4A7BfF8610687487572 is not entitled to decrypt encrypted value 0xc67286908df413876995f57a2c9ba6ba0b5df8034b0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller F key (not a party) decrypts bid[2] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xF23E874D463e720fe66bF4A7BfF8610687487572 is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "book seller F key (not a party) decrypts bid[3] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0xF23E874D463e720fe66bF4A7BfF8610687487572 is not entitled to decrypt encrypted value 0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "random stranger key (not a party) decrypts budget handle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A is not entitled to decrypt encrypted value 0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "random stranger key (not a party) decrypts winnerPriceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "random stranger key (not a party) decrypts bid[0] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A is not entitled to decrypt encrypted value 0x40ce1b187af984596af783524244c3a67fb784dc0e0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "random stranger key (not a party) decrypts bid[1] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A is not entitled to decrypt encrypted value 0xc67286908df413876995f57a2c9ba6ba0b5df8034b0000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "random stranger key (not a party) decrypts bid[2] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A is not entitled to decrypt encrypted value 0x8368bc9ed58737900de9e164550d2f3e4d2057e9f00000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    },
+    {
+      "label": "random stranger key (not a party) decrypts bid[3] priceHandle",
+      "outcome": "denied-not-entitled",
+      "code": "NOT_ENTITLED",
+      "error": "NOT_ENTITLED: Account 0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A is not entitled to decrypt encrypted value 0x55e6f3c9eedda2ebbb872c9ac7ba9406d520a923c10000000000000000610500 on contract 0x088A1c5D93A06fE43a28dfBF3B845D34e4a842d3. This is not a transient failure - the account needs an on-chain ACL g"
+    }
+  ],
+  "checksPassed": 55,
+  "checksTotal": 55,
+  "skipped": [
+    "buyer 0x298378cec837ED7cfE489d40ACc4651FdE1e465f: key not in workspace",
+    "bidder #0 0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6 own-bid decrypt: key not in workspace (on-chain ACL for #0: ALLOW)",
+    "bidder #1 0xb36C5b2a6c2861C92078f917B19b329c7118b477 own-bid decrypt: key not in workspace (on-chain ACL for #1: ALLOW)",
+    "bidder #2 0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4 own-bid decrypt: key not in workspace (on-chain ACL for #2: ALLOW)"
+  ],
+  "passed": true
+}

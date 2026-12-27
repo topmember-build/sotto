@@ -317,9 +317,7 @@ em {
   top: 0;
   z-index: 50;
   border-bottom: 1px solid var(--line);
-  background: rgba(7, 7, 8, 0.92);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: #070708;
 }
 
 .header-inner {
@@ -1505,6 +1503,7 @@ em {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
   max-width: 100%;
   padding: 4px 8px;
   border: 1px dashed rgba(241, 233, 218, 0.22);
@@ -1526,6 +1525,8 @@ em {
 }
 
 .sealed-hash {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   font-family: var(--font-mono);
   font-size: 10.4px;
@@ -1766,10 +1767,7 @@ em {
 }
 
 .matrix-foot {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 10px;
+  display: block;
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
@@ -1780,7 +1778,7 @@ em {
 
 .matrix-foot-code {
   display: inline-block;
-  margin-right: 4px;
+  margin-right: 6px;
   padding: 3px 7px;
   border: 1px solid rgba(255, 84, 51, 0.3);
   border-radius: 2px;
@@ -2079,6 +2077,7 @@ em {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  min-width: 0;
   padding: 12px 0;
   border-top: 1px solid var(--line);
 }
@@ -2104,8 +2103,10 @@ em {
 .bid-seller {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   min-width: 140px;
+  max-width: 100%;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--paper);
@@ -2114,7 +2115,10 @@ em {
 .bid-handles {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   margin-left: auto;
 }
 
@@ -2444,7 +2448,7 @@ footer {
   }
 
   .detail-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2646,10 +2650,264 @@ footer {
   gap: 4px;
 }
 .site-header {
-  background: rgba(7, 7, 8, 0.97);
+  background: #070708;
 }
 @media (min-width: 981px) {
   .detail-grid {
     grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+}
+
+/* ── mobile ledger and header hardening ─────────────────────────────── */
+
+@media (max-width: 900px) {
+  .nav a {
+    flex: 0 0 auto;
+    padding: 6px 9px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 700px) {
+  .matrix-ledger {
+    display: block;
+    min-width: 0;
+  }
+
+  .matrix-ledger thead {
+    display: none;
+  }
+
+  .matrix-ledger tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .matrix-ledger tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'rfq state'
+      'buyer bids'
+      'budget funding'
+      'outcome outcome';
+    gap: 12px 14px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(7, 7, 8, 0.42);
+  }
+
+  .matrix-ledger tbody tr:hover {
+    background: rgba(7, 7, 8, 0.42);
+  }
+
+  .matrix-ledger td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .matrix-ledger td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 5px;
+    font-family: var(--font-mono);
+    font-size: 8.8px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .matrix-ledger td:nth-child(1) {
+    grid-area: rfq;
+  }
+
+  .matrix-ledger td:nth-child(1)::before,
+  .matrix-ledger td:nth-child(3)::before {
+    display: none;
+  }
+
+  .matrix-ledger td:nth-child(2) {
+    grid-area: buyer;
+  }
+
+  .matrix-ledger td:nth-child(3) {
+    grid-area: state;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .matrix-ledger td:nth-child(4) {
+    grid-area: bids;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .matrix-ledger td:nth-child(5) {
+    grid-area: budget;
+  }
+
+  .matrix-ledger td:nth-child(6) {
+    grid-area: funding;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .matrix-ledger td:nth-child(7) {
+    grid-area: outcome;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .matrix-ledger td.mono {
+    white-space: normal;
+  }
+
+  .matrix-ledger .sealed {
+    width: 100%;
+  }
+
+  .matrix-acl {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .matrix-acl thead {
+    display: none;
+  }
+
+  .matrix-acl tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .matrix-acl tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(7, 7, 8, 0.42);
+  }
+
+  .matrix-acl tbody tr:hover {
+    background: rgba(7, 7, 8, 0.42);
+  }
+
+  .matrix-acl tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .matrix-acl td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .matrix-acl td:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--line);
+    white-space: normal;
+  }
+
+  .matrix-acl td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 8.8px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 20px 16px;
+  }
+
+  .bid-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'idx seller badge'
+      'handles handles handles';
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .bid-index {
+    grid-area: idx;
+  }
+
+  .bid-seller {
+    grid-area: seller;
+    min-width: 0;
+  }
+
+  .bid-handles {
+    display: grid;
+    grid-area: handles;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    margin-left: 0;
+  }
+
+  .bid-handles .sealed {
+    width: 100%;
+  }
+
+  .bid-row > .pill {
+    grid-area: badge;
+    justify-self: end;
+  }
+}
+
+@media (max-width: 560px) {
+  .brand-tag {
+    font-size: 7.6px;
+    letter-spacing: 0.11em;
+  }
+
+  .brand-name {
+    font-size: 20px;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .header-right .btn-sm {
+    padding: 10px 11px;
+    font-size: 10.2px;
+    letter-spacing: 0.06em;
+  }
+
+  .nav {
+    gap: 0;
+  }
+
+  .nav a {
+    gap: 5px;
+    padding: 6px 7px;
+    font-size: 9.6px;
+    letter-spacing: 0.08em;
+  }
+
+  .nav-num {
+    font-size: 8px;
+    letter-spacing: 0.02em;
   }
 }

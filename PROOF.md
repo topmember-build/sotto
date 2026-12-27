@@ -229,6 +229,41 @@ one winner index per RFQ.
   show the expected allowances; own-bid decrypts for #0 and #1 appear in the recording). Video
   times and chain UTC times diverge by about 40 s after the deadline (likely a recorder pause or
   capture gap, not proven); active work was not measured, and the operator was the owner.
+- Wallet-connected run (2026-12-27, RFQ #13, `evidence/live/gatec-2026-12-27-rfq13/`): first
+  run whose buyer `0x298378cec837ED7cfE489d40ACc4651FdE1e465f` is not in the workspace and
+  appears on chain only in the create and fund transactions. The owner reported creating the RFQ
+  from a phone; the recording is a desktop capture (`1420x962`, 422.4 s) that starts after
+  creation, so the mobile creation is not on camera. The owner entered all four bids through
+  seller wallets on that desktop and performed close and reveal. Chain times (UTC):
+  `RfqCreated` 07:37:49, `RfqFunded` 07:38:22, bids #0 to #3 at 07:39:21 (`0xBe48...C9a6`,
+  950 cUSDC / 20 days), 07:40:26 (`0xb36C...b477`, 980 / 5), 07:41:32 (`0xe609...cdd4`,
+  900 / 30, winner) and 07:42:36 (`0x65D3...F227`, 920 / 13, owner key), deadline 07:43:35,
+  `RfqClosed` 07:44:01, `RfqRevealed` 07:44:34 with winner index 2 and bid #2 paid from escrow.
+  On camera: the funding-bit attestation; each bid form and submitted tx hash; own-bid DECRYPT
+  for owner / bidder #3 returning 920 cUSDC and 13 days; `DEADLINE REACHED`; close; KMS
+  verification; at video t about 360 the reveal button returns and by t about 361 the page
+  shows `SETTLED, WINNER PAID` (the 1 fps review does not show whether KMS was retried or
+  completed on the next poll); a post-fix refusal click on the winning amount from the owner /
+  losing-bidder #3 wallet shows `The on-chain ACL does not allow this wallet to decrypt that
+  value (NOT_ENTITLED).`; the settled ACL table and ledger. Budget 1000 and weights 60/40 are
+  inferred from the bids and outcome, not shown, and are `null` in the expectation file. No
+  buyer, winning-seller or bidder #0 decrypt click appears; those keys are not in the workspace.
+  Video time runs up to about 35 s ahead of chain UTC across the bids and re-aligns at deadline
+  and settlement (cause not proven); video seconds and chain UTC are reported separately.
+  Read-only post-settlement audit (`scripts/verify-settled-rfq.mjs 13 --expect-file
+  evidence/live/gatec-2026-12-27-rfq13/rfq13-expected.json --save --save-dir
+  evidence/live/gatec-2026-12-27-rfq13`, block 150888848): public winner index 2, expected ACL
+  table, and 55 of 55 live relayer checks. The owner / bidder #3 key decrypts own price
+  (920,000,000 raw units) and days (13) and is denied on the budget, `winnerPriceHandle` and
+  bids #0-#2; non-party keys are denied on the budget, `winnerPriceHandle` and all four bids.
+  Buyer and bidders #0/#1/#2 replays were skipped (keys not in workspace). Mobile layout bug
+  (ledger table clipped inside a scroller, bid cards overflowing the detail page, translucent
+  and wrapping header, ACL table cut off) was fixed in `web/` and deployed
+  (`dpl_7UrFg3RUmrYxwmto3jZjfdiU6sXD`, alias https://sotto-eight-iota.vercel.app); verified in
+  headless Edge device emulation at 390x844 and 360x780, before and after, local and
+  production, with 0 overflowing elements and identical local/production PNG hashes at the same
+  scroll offsets (`mobile-fix/measurements.json`, `prod-mobile-fix-2026-12-27.log`). No
+  physical phone was used and no mobile screen recording exists.
 - Relayer hardening (2026-12-26, deployed): `relayerTransientFailure` / `errorMessage` in
   `web/src/lib/format.ts` surface a plain testnet-relayer-unavailable message for dropped
   relayer fetches, 429/5xx relayer responses and unparseable edge responses; `withRelayerRetry`
@@ -274,9 +309,15 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
   wallets are stale plaintext/banner from earlier wallets (not fresh decrypts; no wrong-wallet
   decrypt succeeded). RFQ #12 (2026-12-26, post-fix build) shows on-camera own-bid DECRYPT clicks
   for sellers A, B and C/winner and the winner payout, and clean private-view resets on the
-  observed wallet switches, plus read-only audit 46 of 46 checks. Still open: a post-fix
-  on-camera `NOT_ENTITLED` refusal click (offered in RFQ #12 but not clicked), a post-fix buyer
-  DECRYPT click, a stranger as operator, and active work measured under 90 seconds.
+  observed wallet switches, plus read-only audit 46 of 46 checks. RFQ #13 (2026-12-27) adds an
+  external buyer address that only created and funded the RFQ, a post-fix on-camera
+  `NOT_ENTITLED` refusal click on the winning amount from the owner / losing-bidder #3 wallet,
+  and a read-only audit of 55 of 55 checks; the mobile layout fix was verified in device
+  emulation at 390 and 360 px against local and production builds. Still open: a recorded
+  mobile creation by the stranger buyer (owner-reported for RFQ #13, not on camera), a post-fix
+  buyer DECRYPT click, a winning-seller post-settlement DECRYPT click on camera, a non-owner
+  operator, and active work measured under 90 seconds (RFQ #13 chain create-to-settlement was
+  6 min 45 s including about 59 s deadline wait; active work was not instrumented).
 - Mainnet deployment and an external audit.
 - The browser app routing through the mixnet (the Node reference client is the tested path).
 

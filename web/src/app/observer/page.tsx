@@ -90,7 +90,7 @@ export default function ObserverPage() {
                   const phase = rfqPhase(r, now);
                   return (
                     <tr key={r.id}>
-                      <td>
+                      <td data-label="RFQ">
                         <Link href={`/rfq/${r.id}`} className="ledger-link">
                           #{String(r.id).padStart(2, '0')} <span aria-hidden="true">→</span>
                         </Link>
@@ -98,11 +98,11 @@ export default function ObserverPage() {
                           {phase.key === 'open' ? `ends ${fmtDate(r.deadline)}` : `deadline ${fmtDate(r.deadline)}`}
                         </div>
                       </td>
-                      <td className="mono">{shortAddr(r.buyer)}</td>
-                      <td>
+                      <td className="mono" data-label="Buyer">{shortAddr(r.buyer)}</td>
+                      <td data-label="State">
                         <PhasePill rfq={r} />
                       </td>
-                      <td>
+                      <td data-label="Bids">
                         <span className="mono">
                           {r.bidCount}/{6}
                         </span>
@@ -110,10 +110,10 @@ export default function ObserverPage() {
                           <div className="hint">winner bid #{r.winnerIndex}</div>
                         ) : null}
                       </td>
-                      <td>
+                      <td data-label="Sealed budget">
                         <Sealed handle={r.budgetHandle} />
                       </td>
-                      <td>
+                      <td data-label="Funding bit">
                         {r.funding === FUNDING.Pending ? (
                           <span className="muted tiny">pending</span>
                         ) : r.funding === FUNDING.Funded ? (
@@ -122,7 +122,7 @@ export default function ObserverPage() {
                           <span className="pill tone-red">false</span>
                         )}
                       </td>
-                      <td>
+                      <td data-label="Outcome">
                         {r.revealed ? (
                           r.winner && r.winner !== '0x0000000000000000000000000000000000000000' ? (
                             <span>

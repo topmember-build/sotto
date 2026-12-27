@@ -114,9 +114,9 @@ export function AclMatrix({ rfq, bids }: { rfq: RfqView; bids: BidView[] }) {
                   <div style={{ fontWeight: 600 }}>{row.label}</div>
                   <div className="mono tiny muted">{shortAddr(row.address)}</div>
                 </td>
-                <td>{flag(row.budget)}</td>
+                <td data-label="Budget">{flag(row.budget)}</td>
                 {row.bids.map((v, i) => (
-                  <td key={i}>{flag(v)}</td>
+                  <td key={i} data-label={`#${i}`}>{flag(v)}</td>
                 ))}
               </tr>
             ))}
