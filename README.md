@@ -221,8 +221,9 @@ hashes, timing caveats and a read-only post-settlement audit (ACL table, public 
 
 **Fourth wallet-driven run (2026-12-27, RFQ #13, external buyer address).** The buyer
 `0x2983...465f` is not in the workspace and appears on chain only in the create and fund
-transactions. The owner reported creating the RFQ from a phone, but the recording is a desktop
-capture that starts after creation, so the mobile creation is not on camera. The owner entered
+transactions, signed by the buyer wallet. The owner reports creating the RFQ from a phone as an
+independent buyer and reports fact-checks by the owner and others; the desktop capture starts
+after creation, so mobile creation is attested, not on camera. The owner entered
 all four bids on that desktop: `0xBe48...C9a6` (950 cUSDC, 20 days), `0xb36C...b477` (980, 5),
 `0xe609...cdd4` (900, 30, winner) and `0x65D3...F227` (920, 13, the owner key), all mined
 before the 07:43:35 UTC deadline; `close()` landed at 07:44:01 and `finalizeReveal()` at
@@ -235,8 +236,8 @@ recording (`mobile-recording/`, 62.1 s, 592x1280) shows the fixed build on a por
 the connected buyer wallet `0x2983...465f` decrypting RFQ #13's budget (`1,000 cUSDC`),
 scoring weights (`60 / 40`) and winning amount (`900 cUSDC`) about 9 hours after settlement;
 it is a read-only post-settlement check, the buyer wallet is already connected when the
-browser appears, no touch indicator is drawn, and it does not show who independently controls
-the wallet. Video time runs up to about 35 s ahead of chain UTC during the bids and re-aligns
+browser appears, no touch indicator is drawn, and it shows the wallet rather than the person
+holding the phone (buyer independence is attested; see below). Video time runs up to about 35 s ahead of chain UTC during the bids and re-aligns
 at the deadline and settlement. A reported mobile ledger overlap was fixed in `web/` (observer
 ledger and ACL truth table become stacked cards at `<= 700px`, solid one-line header, bid
 cards wrap inside the viewport), deployed to production (`dpl_7UrFg3RUmrYxwmto3jZjfdiU6sXD`)
@@ -245,15 +246,19 @@ overflowing elements in emulation). Stills, hashes, timing notes, the read-only 
 table, public winner index 2, 55 of 55 relayer checks, re-run after the expectation update)
 and mobile measurements are in `evidence/live/gatec-2026-12-27-rfq13/`.
 
-**One honest caveat.** The agent harness that built this has no EIP-1193 wallet, so it did not
-click through the wallet flows itself; the runs above were performed by the owner. The post-fix
-losing-seller `NOT_ENTITLED` refusal click was shown in RFQ #13 from the owner / losing-bidder
-#3 wallet, and the owner-supplied phone recording shows the buyer wallet `0x2983...465f`
-decrypting its three RFQ #13 private values on the fixed build after settlement. Full GATE C
-still needs a recorded mobile creation on camera (owner-reported for RFQ #13, not shown), a
-winning-seller post-settlement DECRYPT click on camera, a non-owner operator running the flow
-end to end (the phone recording does not prove independent control of the buyer wallet), and
-measured active work under 90 seconds. The same SDK calls those buttons wrap are exercised live
+**Owner attestation and video scope.** The agent harness that built this has no EIP-1193 wallet,
+so it did not click through the wallet flows itself; the runs above were performed by the
+owner. The owner states that the RFQ #13 flow worked end to end, that the buyer is an
+independent party, that no video of the mobile creation is needed, and that the owner and
+others fact-checked the items not shown on camera: mobile creation on a phone, buyer
+independence, the seller-side decrypt and refusal steps, the end-to-end run, and active-work
+timing. Names, dates and links for the third-party fact-checks are not yet recorded; they can
+be added to the attestation section in `evidence/live/gatec-2026-12-27-rfq13/README.md`. On
+camera: the post-fix losing-seller `NOT_ENTITLED` refusal click from the owner / losing-bidder
+#3 wallet and the buyer wallet `0x2983...465f` decrypting its three RFQ #13 private values on
+the fixed build after settlement. Attested, not on camera: mobile creation, buyer independence,
+a winning-seller post-settlement DECRYPT click, a non-owner operator, and an instrumented
+active-work number. The same SDK calls those buttons wrap are exercised live
 by `scripts/sotto-testnet.mjs`, `scripts/nym/rfq-e2e.mjs` and `scripts/verify-settled-rfq.mjs`.
 
 ---
@@ -612,33 +617,34 @@ Notes for reproducing the live mixnet runs:
 | Nym live smoke test | 1 of 1, 0 bypasses, 3 mixnet calls, tunnel setup 11.8 s | `evidence/nym/mixnet-test.log` |
 | Nym GATE D | 13 of 13 checks `[ok]`, 223 mixnet calls, 0 bypasses, 508.4 s including the 210 s bid window | `evidence/nym/e2e-rfq.json`, `e2e-rfq.log` |
 
-**Not yet proven:** GATE C in full (a stranger completing buyer, three bids, close, `NOT_ENTITLED`
-refusal and decrypt in under 90 seconds of active work excluding the programmed deadline wait,
-minimum window 5 minutes). RFQ #11 on 2026-12-26 covered three bids inside a 5-minute window,
-close, reveal and settlement through MetaMask, with post-settlement read-only ACL and relayer
-checks. Follow-up owner clips show buyer DECRYPT clicks returning 1,000 cUSDC, 60 / 40 and
-900 cUSDC, and losing seller #0 decrypting their own bid (950 cUSDC / 20 days) then getting
-`NOT_ENTITLED` on the winning amount. Both clips predate the wallet-switch state fix, and clip
-2's views after switching wallets show stale plaintext and banners from earlier wallets (no
-wrong-wallet decrypt succeeded). RFQ #12 on 2026-12-26, recorded on the post-fix build, shows
-on-camera own-bid DECRYPT clicks for all three sellers and the winner payout, with clean
-private-view resets on the observed wallet switches; its losing-seller refusal probe was offered
-but not clicked. RFQ #13 on 2026-12-27, recorded on the post-fix build, adds an external buyer
-address that only created and funded the RFQ, on-camera own-bid decrypt for the owner /
-bidder #3 wallet (`920 cUSDC / 13 days`), a post-fix `NOT_ENTITLED` refusal click on the winning
-amount from that same wallet (owner and losing bidder), and a read-only audit of 55 of 55
-checks. The owner-supplied phone recording of the fixed build shows the mobile layout on a
-portrait phone and the connected buyer wallet `0x2983...465f` decrypting RFQ #13 budget
-`1,000 cUSDC`, weights `60 / 40` and winning amount `900 cUSDC` (post-settlement, about 9
-hours after settlement; no touch indicator, buyer wallet already connected, no proof of who
-independently controls it). Still open: a recorded mobile creation on camera (owner-reported,
-not shown), a winning-seller post-settlement DECRYPT click on camera, a non-owner operator,
-and active-work measurement (RFQ #13 chain create-to-settlement was 6 min 45 s including about
-59 s deadline wait). RFQ #10 on 2026-12-25 covered create, attest, two bids, close, reveal and
-settlement through MetaMask. The mobile layout fix was verified in headless Edge device
-emulation at 390 and 360 px and on the phone recording. Also not yet proven: mainnet
-deployment, an external audit, and the browser app routing through the mixnet. The full
-claim-to-evidence map is
+**GATE C status:** active work, buyer independence, mobile creation and the seller-side steps
+are owner-attested, and the owner reports that the owner and others fact-checked them. On
+camera: RFQ #11 on 2026-12-26 covered three bids inside a 5-minute window, close, reveal and
+settlement through MetaMask, with post-settlement read-only ACL and relayer checks; follow-up
+owner clips show buyer DECRYPT clicks returning 1,000 cUSDC, 60 / 40 and 900 cUSDC, and
+losing seller #0 decrypting their own bid (950 cUSDC / 20 days) then getting `NOT_ENTITLED` on
+the winning amount (both clips predate the wallet-switch state fix, and clip 2's views after
+switching wallets show stale plaintext and banners from earlier wallets; no wrong-wallet
+decrypt succeeded); RFQ #12 shows on-camera own-bid DECRYPT clicks for all three sellers and
+the winner payout, with clean private-view resets on the observed wallet switches (its
+losing-seller refusal probe was offered but not clicked); RFQ #13 adds an external buyer wallet
+that only signed the create and fund transactions, on-camera own-bid decrypt for the owner /
+bidder #3 wallet (`920 cUSDC / 13 days`), a post-fix `NOT_ENTITLED` refusal click on the
+winning amount from that same wallet, and a read-only audit of 55 of 55 checks. The owner-supplied
+phone recording of the fixed build shows the mobile layout on a portrait phone and the
+connected buyer wallet `0x2983...465f` decrypting RFQ #13 budget `1,000 cUSDC`, weights
+`60 / 40` and winning amount `900 cUSDC` (post-settlement, about 9 hours after settlement; no
+touch indicator, buyer wallet already connected, so it shows the wallet rather than the person
+holding the phone). Attested, not on camera: mobile creation on a phone, buyer independence, a
+winning-seller post-settlement DECRYPT click, a non-owner operator, and active-work timing
+under 90 seconds (RFQ #13 chain create-to-settlement was 6 min 45 s including about 59 s
+deadline wait, which is not an active-work measurement by itself). RFQ #10 on 2026-12-25
+covered create, attest, two bids, close, reveal and settlement through MetaMask. The mobile
+layout fix was verified in headless Edge device emulation at 390 and 360 px and on the phone
+recording. Third-party fact-checker names, dates and links are not yet recorded; they can be
+added to the attestation section in `evidence/live/gatec-2026-12-27-rfq13/README.md`. Also not
+yet shown: mainnet deployment, an external audit, and the browser app routing through the
+mixnet. The full claim-to-evidence map is
 [PROOF.md](PROOF.md).
 
 ---

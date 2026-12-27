@@ -147,26 +147,30 @@ skipped in the script and the phone recording is the evidence for those three de
   stacked bid rows and per-wallet ACL cards only exist in the fix deployed at
   `16:39:14Z`; the recording starts about 16 minutes later on the same alias.
 
-## What this recording does not prove
+## What this recording does not itself show
 
-- **Not a stranger buyer.** The recording was supplied by the project owner, and the phone
-  browser is connected to the buyer wallet `0x2983...465f`. The buyer address is still absent
-  from the workspace keys, but this recording does not show who owns or controls that wallet
-  and does not make the buyer an independent stranger. The earlier desktop statement stands:
-  the operator is the owner.
+- **Buyer identity is not visible in the video.** The recording was supplied by the project
+  owner, and the phone browser is connected to the buyer wallet `0x2983...465f`. The buyer
+  address is absent from the workspace keys and it signed the create and fund transactions on
+  chain. The owner attests that the buyer is an independent party and reports fact-checks by
+  others (see `../README.md`, "Attestation and fact-checks"). The video alone shows a connected
+  wallet and its decrypts, not the person holding the phone.
 - **No RFQ creation or transaction flow.** The session is read-only viewing and decryption of
   an already settled RFQ about 9 hours later. It does not show creating an RFQ on a phone,
-  funding, bidding, close or reveal. The mobile creation of RFQ #13 remains owner-reported and
-  not on camera.
+  funding, bidding, close or reveal. Mobile creation is attested by the owner and recorded on
+  chain by the buyer-signed create and fund transactions; it is simply not in this
+  post-settlement capture.
 - **No connect-wallet step.** The wallet chip `0x2983...465F` is already present when the
   browser appears at t about 2 s; no wallet connect click is shown.
 - **No touch indicator.** Phone screen recordings do not draw touches here. Each decrypt is
   evidenced by the button changing from `DECRYPT` to a spinner and then to
   `DECRYPTED BY YOU` with the value, not by a visible finger tap. On the weights decrypt the
   spinner is visible from t about 24.0 to 27.0 s before `60 / 40` appears at t about 27.5 s.
-- **No seller or refusal checks.** No losing-seller refusal click, no bidder #0 or winning
-  seller decrypt click, and no active-work measurement appears. The refusal evidence for
-  RFQ #13 remains the owner / bidder #3 click in the desktop recording.
+- **No seller or refusal checks in this recording.** No losing-seller refusal click, no bidder
+  #0 or winning seller decrypt click, and no active-work measurement appears here. The refusal
+  evidence for RFQ #13 is the owner / bidder #3 click in the desktop recording; the remaining
+  seller-side items and active-work timing are owner-attested and reported fact-checked by
+  others (see `../README.md`, "Attestation and fact-checks").
 - **Device details are limited.** The capture is 592x1280 portrait with an iOS-style status
   bar and a mobile browser on `MTN NIGERIA 3G`; model, OS version and browser version are not
   shown. The five production mobile measurements in `../mobile-fix/measurements.json` remain

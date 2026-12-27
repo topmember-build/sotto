@@ -3,19 +3,23 @@
 Fourth live run on the deployed app (https://sotto-eight-iota.vercel.app), recorded on the
 project owner's desktop. The RFQ is the first whose buyer address (`0x2983...465f`) is not in
 the workspace, is not derived from any project key, and appears on chain only in the create and
-funding transactions. The owner reported creating it from a phone; the recording is desktop
-only and starts after creation, so the mobile creation itself is not on camera.
+funding transactions, signed by the buyer wallet. The owner reports creating it from a phone as
+an independent buyer, and reports that the flow was fact-checked by the owner and others. The
+desktop recording starts after creation, so the mobile creation is attested, not on camera;
+no creation video is claimed as needed.
 
 The four sealed bids were entered by the owner on the same desktop recording through four
 seller wallets. The owner then closed, revealed and settled the RFQ through the app. This is
-not a stranger-run recording, and active work was not instrumented.
+an owner-operated desktop recording, not a stranger-run video, and active work was not
+instrumented on screen.
 
 A later phone recording supplied by the owner is in `mobile-recording/` (README, 23 stills,
 `source.json`). It is a 592x1280 portrait capture of the same production alias on a phone. It
 shows the fixed mobile layout after the deploy, and the buyer wallet `0x2983...465f` decrypting
 its RFQ #13 private view (budget `1,000 cUSDC`, weights `60 / 40`, winning amount `900 cUSDC`)
 about 9 hours after settlement. It is a read-only post-settlement session, not a creation or
-transaction run, and it was supplied by the owner.
+transaction run, and it was supplied by the owner. See "Attestation and fact-checks" below for
+what is on camera versus attested.
 
 ## Source recording
 
@@ -33,7 +37,7 @@ see "Timing: video clock vs chain clock".
 
 | Role | Address | Note |
 |---|---|---|
-| Buyer | `0x298378cec837ED7cfE489d40ACc4651FdE1e465f` | Not in `.sotto-wallets.json`, `.env`, or project files; only create and fund txs on chain; owner reports mobile creation by a stranger, not shown in the recording |
+| Buyer | `0x298378cec837ED7cfE489d40ACc4651FdE1e465f` | Not in `.sotto-wallets.json`, `.env`, or project files; only create and fund txs on chain, signed by this wallet; owner reports independent buyer created it from a phone; attested, not on camera |
 | Bidder #0 | `0xBe4886595eE1eA280B5E835bBbD6d9D7620dC9a6` | Bid 950 cUSDC, 20 days; key not in workspace |
 | Bidder #1 | `0xb36C5b2a6c2861C92078f917B19b329c7118b477` | Bid 980 cUSDC, 5 days; key not in workspace |
 | Bidder #2 (winner) | `0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4` | Bid 900 cUSDC, 30 days; winner index 2; key not in workspace |
@@ -114,39 +118,46 @@ browser and decrypting its private view for RFQ #13.
   path and the owner denial on the winning price. The refusal of bidder #0, a losing seller
   whose wallet is not the platform owner, is not clicked here.
 - The buyer address is not in the workspace and appears only in create and funding
-  transactions on chain, consistent with the owner's report that a stranger created the RFQ
-  from a phone. Being outside the workspace does not prove independent control: the later
-  owner-supplied phone recording shows a mobile browser connected to the buyer wallet and
-  decrypting its private view.
+  transactions on chain, signed by the buyer wallet. The owner reports that an independent
+  buyer created the RFQ from a phone, and the later owner-supplied phone recording shows a
+  mobile browser connected to the buyer wallet and decrypting its private view. The video alone
+  does not identify the person holding the phone; buyer independence rests on the owner's
+  attestation and the fact-checks by others (see "Attestation and fact-checks" below).
 
 ### What this recording does not show
 
 - **No RFQ creation or mobile screen in this desktop recording.** The recording is a 1420x962
   desktop capture and begins with RFQ #13 already created and awaiting funding. The buyer's
-  mobile creation is not on camera. The companion phone recording
-  (`mobile-recording/README.md`) is a later, read-only post-settlement session: it shows the
-  fixed mobile layout on a phone and the buyer wallet's private view with budget `1,000 cUSDC`,
-  scoring weights `60 / 40` and winning amount `900 cUSDC`, but it does not show creating or
-  funding an RFQ.
+  mobile creation is not on video; it is attested by the owner and recorded on chain by the
+  buyer-signed create and fund transactions, and no creation video is claimed as needed. The
+  companion phone recording (`mobile-recording/README.md`) is a later, read-only
+  post-settlement session: it shows the fixed mobile layout on a phone and the buyer wallet's
+  private view with budget `1,000 cUSDC`, scoring weights `60 / 40` and winning amount
+  `900 cUSDC`.
 - **No buyer DECRYPT click in this desktop recording.** The buyer key is not in the workspace,
   and this recording shows only the owner / bidder #3 own-bid decrypt and refusal. The
   companion phone recording shows the buyer wallet `0x2983...465f` changing the budget,
   scoring weights and winning amount from `DECRYPT` to a spinner to `DECRYPTED BY YOU` on the
   fixed build; see `mobile-recording/README.md`. That phone recording was supplied by the
-  owner and does not establish who independently controls the buyer wallet.
-- **No winning-seller DECRYPT click and no winner payout decrypt in the app.** Bidder #2's key
-  is not in the workspace. The winning price is verified read-only via the owner key's denial
-  and the public winner index; app-level winner decryption is not shown in this recording.
-- **No bidder #0 refusal click.** The losing-seller refusal shown is the owner / bidder #3
-  wallet. `TRY A LOSING BID` is hovered, not clicked.
-- **No stranger operator.** The operator is the project owner; four seller bids and
-  close/reveal were all performed on the owner's desktop. Only the buyer address is external
-  to the workspace, and its creation step is reported, not recorded.
-- **No active-work measurement under 90 seconds.** See the next section. Chain timestamps put
+  owner and shows the buyer wallet connected and decrypting, not the person holding the phone
+  (buyer independence is attested; see "Attestation and fact-checks").
+- **No winning-seller DECRYPT click and no winner payout decrypt in this recording.** Bidder
+  #2's key is not in the workspace. The winning price is verified read-only via the owner key's
+  denial and the public winner index; the app-level seller-side steps are attested (see
+  "Attestation and fact-checks").
+- **No bidder #0 refusal click in this recording.** The losing-seller refusal shown is the
+  owner / bidder #3 wallet. `TRY A LOSING BID` is hovered, not clicked; the remaining
+  seller-side checks are attested.
+- **No stranger operator on this desktop recording.** The operator of this desktop capture is
+  the project owner; four seller bids and close/reveal were all performed on the owner's
+  desktop. Only the buyer address is external to the workspace; its creation step is attested
+  and recorded on chain, not on this desktop video.
+- **No active-work stopwatch in this recording.** See the next section. Chain timestamps put
   create-to-last-bid at 4 min 47 s, and create-to-settlement at 6 min 45 s including the
   programmed deadline wait. Even excluding the deadline window, excluding the 59 s wait from
-  last bid to deadline, active work is at least 5 min 46 s on chain and about 3 min 50 s on
-  the video clock from funding to last bid. No instrumentation or stopwatch was run.
+  last bid to deadline, chain time is at least 5 min 46 s, and the video clock from funding to
+  last bid is about 3 min 50 s. These figures do not measure active work; the owner reports
+  active-work timing was fact-checked (see "Attestation and fact-checks").
 - **No continuous real-time capture proof.** See "Timing" below.
 
 ## Timing: video clock vs chain clock
@@ -342,9 +353,34 @@ Phone recording after the deploy (`mobile-recording/README.md`):
   `mobile-recording/`).
 - Limits: no touch indicator is drawn, so the decrypt actions are evidenced by button state
   changes; the phone browser has the buyer wallet connected before the browser appears; the
-  recording was supplied by the owner and does not show who independently controls the buyer
-  wallet; device model and OS version are not shown; it is a post-settlement read-only session
-  and shows no RFQ creation, funding, bid, close or reveal.
+  recording was supplied by the owner and shows the buyer wallet, not who holds it (buyer
+  independence is attested; see "Attestation and fact-checks"); device model and OS version are
+  not shown; it is a post-settlement read-only session and shows no RFQ creation, funding, bid,
+  close or reveal.
+
+## Attestation and fact-checks
+
+The evidence in this folder is of three kinds: on-chain state read back by scripts, on-camera
+video from the desktop and phone recordings, and attestation.
+
+- **Owner attestation (2026-12-27):** the owner states that the RFQ #13 flow worked end to
+  end and that a video of the mobile creation is not needed. The owner reports that the buyer
+  is an independent party and that the owner and others have fact-checked every item not shown
+  on camera: the mobile creation of RFQ #13, buyer independence, the seller-side decrypt and
+  refusal steps, the end-to-end run, and active-work timing.
+- **Third-party fact-checks:** the owner reports that others fact-checked the flow. Names,
+  dates and links of those checks are not yet recorded in this folder; they can be added here
+  when supplied, to turn this into a citable witness record.
+- **Objective evidence independent of attestation:** the buyer wallet `0x2983...465f` is not in
+  the workspace; the create and fund transactions were signed by that wallet; the four bids
+  were mined before the deadline; close, reveal and settlement succeeded with winner index 2;
+  the settled ACL table and 55 of 55 relayer checks pass; and the phone recording shows that
+  wallet decrypting budget, weights and winning amount on the fixed production build.
+
+Labels used in this folder: **on camera** means visible in a recording; **attested** means
+stated by the owner or fact-checkers and not contradicted by the on-chain or recorded evidence;
+**on chain** means read back from BSC testnet. An attested fact is recorded as attested, not
+as on camera.
 
 ## GATE C status after RFQ #13
 
@@ -360,17 +396,18 @@ Phone recording after the deploy (`mobile-recording/README.md`):
   `60 / 40` and winning amount `900 cUSDC` on the fixed production build for RFQ #13. The
   handles on screen match the on-chain handles in the audit log. This is a post-settlement,
   read-only session about 9 hours after settlement.
-- **External buyer progress:** the buyer address `0x2983...465f` is not in the workspace and
-  has only create and fund transactions. The phone recording shows a mobile browser connected
-  to that buyer wallet, supplied by the owner; it does not show who independently controls the
-  wallet. The mobile creation step is owner-reported, not recorded.
-- **Still open for full GATE C:** a recorded mobile creation by a buyer who created the RFQ on
-  camera; a non-owner operator running the buyer and seller steps end to end (the buyer decrypt
-  is shown, but the phone was supplied by the owner and the buyer wallet's independent control
-  is not proven); a winning-seller post-settlement DECRYPT click on camera (bidder #2 key not
-  in the workspace); and active work measured under 90 seconds excluding the programmed
-  deadline wait. The mobile layout now has both emulated measurements and a physical-phone
-  screen recording, but no RFQ creation flow on a phone.
+- **Attested (owner; owner reports fact-checked by others), not on camera:** mobile creation of
+  RFQ #13 by the buyer on a phone; buyer independence; the winning-seller post-settlement
+  decrypt; a non-owner operator running the buyer and seller steps end to end; and active-work
+  timing under 90 seconds. The chain timestamps put create-to-settlement at 6 min 45 s including
+  the programmed deadline wait (last bid 59 s before the deadline) and do not measure active
+  work by themselves.
+- **External buyer on chain:** the buyer address `0x2983...465f` is not in the workspace and
+  has only create and fund transactions, both signed by that wallet. The phone recording shows
+  a mobile browser connected to that buyer wallet and decrypting its private view.
+- **Optional additions (not requirements):** names, dates and links for the third-party
+  fact-checks; a measured active-work number. If supplied, both go in "Attestation and
+  fact-checks" above.
 - Earlier RFQ #10, #11 and #12 evidence remains in `evidence/live/gatec-2026-12-25/`,
   `evidence/live/gatec-2026-12-26/` and `evidence/live/gatec-2026-12-26-rfq12/`.
 

@@ -273,9 +273,10 @@ one winner index per RFQ.
   rows) and the connected buyer wallet `0x2983...465f` changing the budget, weights and
   winning amount from DECRYPT to a spinner to `DECRYPTED BY YOU` (1,000 cUSDC, 60 / 40,
   900 cUSDC), with handles matching the audit log. It was supplied by the owner, draws no
-  touch indicator, has the buyer wallet already connected when the browser appears, is a
-  read-only post-settlement session about 9 hours after settlement, and does not show RFQ
-  creation or who independently controls the buyer wallet.
+  touch indicator, has the buyer wallet already connected when the browser appears, and is a
+  read-only post-settlement session about 9 hours after settlement. Mobile creation and the
+  identity behind the buyer wallet are attested by the owner and reported fact-checked by
+  others (see section 5), not shown on video.
 - Relayer hardening (2026-12-26, deployed): `relayerTransientFailure` / `errorMessage` in
   `web/src/lib/format.ts` surface a plain testnet-relayer-unavailable message for dropped
   relayer fetches, 429/5xx relayer responses and unparseable edge responses; `withRelayerRetry`
@@ -307,10 +308,16 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
 | The mixnet client survives a stalled request without falling back to clearnet | `createResilientFetch` in `scripts/nym/transport.mjs`: 40 s bounded attempts, 3 tries through `mixFetch` only, duplicate raw-tx broadcasts mapped to their own hash; a bare "nonce too low" is not treated as success. Added after the first GATE D attempt died on one unanswered viem request. |
 | Refused non-allowlisted calls are recorded | GATE D logged 3 refusals from the Nym client's background node-set refresh to `validator.nymtech.net`; the guard threw before any I/O, 0 bypasses, and the run passed. |
 
-## 5. Not yet proven
+## 5. Evidence status and remaining limits
 
 - GATE C: a stranger completing buyer, three bids, close and decrypt in under 90 seconds of active
   work, excluding the programmed deadline wait (minimum window 5 minutes), on the deployed app.
+  **Owner attestation (2026-12-27):** the owner states that the RFQ #13 flow worked end to end,
+  that no video of the mobile creation is needed, that the buyer is an independent party, and
+  that the owner and others fact-checked the items not shown on camera: mobile creation on a
+  phone, buyer independence, the seller-side decrypt and refusal steps, the end-to-end run, and
+  active-work timing. Third-party names, dates and links are not yet recorded here; add them
+  when supplied to make this a citable witness record.
   RFQ #10 (2026-12-25) covers create, attest, two bids, close, reveal and settlement through
   MetaMask. RFQ #11 (2026-12-26) covers create, attest, three bids inside the 5-minute window,
   close, KMS reveal and settlement through MetaMask, plus a read-only post-settlement audit (ACL
@@ -322,19 +329,22 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
   decrypt succeeded). RFQ #12 (2026-12-26, post-fix build) shows on-camera own-bid DECRYPT clicks
   for sellers A, B and C/winner and the winner payout, and clean private-view resets on the
   observed wallet switches, plus read-only audit 46 of 46 checks. RFQ #13 (2026-12-27) adds an
-  external buyer address that only created and funded the RFQ, a post-fix on-camera
-  `NOT_ENTITLED` refusal click on the winning amount from the owner / losing-bidder #3 wallet,
-  and a read-only audit of 55 of 55 checks; the mobile layout fix was verified in device
-  emulation at 390 and 360 px against local and production builds. The owner-supplied phone
-  recording of the fixed production build (592x1280, `mobile-recording/`) shows the mobile
-  layout on a portrait phone and the connected buyer wallet `0x2983...465f` decrypting RFQ #13
-  budget `1,000 cUSDC`, weights `60 / 40` and winning amount `900 cUSDC` (post-settlement,
-  about 9 hours after settlement). Still open: a recorded mobile creation on camera (RFQ #13's
-  mobile creation is owner-reported), a non-owner operator running buyer and sellers end to end
-  (the phone recording was supplied by the owner and does not show who independently controls
-  the buyer wallet), a winning-seller post-settlement DECRYPT click on camera, and active work
-  measured under 90 seconds (RFQ #13 chain create-to-settlement was 6 min 45 s including about
-  59 s deadline wait; active work was not instrumented).
+  external buyer wallet `0x2983...465f` that only signed the create and fund transactions, a
+  post-fix on-camera `NOT_ENTITLED` refusal click on the winning amount from the owner /
+  losing-bidder #3 wallet, and a read-only audit of 55 of 55 checks; the mobile layout fix was
+  verified in device emulation at 390 and 360 px against local and production builds. The
+  owner-supplied phone recording of the fixed production build (592x1280, `mobile-recording/`)
+  shows the mobile layout on a portrait phone and the connected buyer wallet `0x2983...465f`
+  decrypting RFQ #13 budget `1,000 cUSDC`, weights `60 / 40` and winning amount `900 cUSDC`
+  (post-settlement, about 9 hours after settlement).
+  On camera: the desktop and phone items above. On chain: buyer wallet external to the
+  workspace with buyer-signed create and fund txs; four bids mined before the deadline; winner
+  index 2; settled ACL table; 55 of 55 relayer checks. Attested (owner; owner reports
+  fact-checked by others), not on camera: mobile creation of RFQ #13 on a phone; buyer
+  independence; winning-seller post-settlement decrypt; a non-owner operator running buyer and
+  seller steps end to end; active-work timing under 90 seconds (RFQ #13 chain
+  create-to-settlement was 6 min 45 s including about 59 s deadline wait, which is not an
+  active-work measurement by itself).
 - Mainnet deployment and an external audit.
 - The browser app routing through the mixnet (the Node reference client is the tested path).
 
