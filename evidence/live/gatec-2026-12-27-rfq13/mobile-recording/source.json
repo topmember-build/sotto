@@ -1,0 +1,48 @@
+{
+  "fileNameCodePoints": "ScreenRecording_12-27-2026 5-55-39U+202FPM_1.mp4",
+  "sizeBytes": 22588787,
+  "sha256": "a932ddbb66c4776843fc4327230a8163080320c2dba382288bc688c36ce1a0b7",
+  "fsBirthtimeUtc": "2026-12-27T17:04:15.781Z",
+  "fsMtimeUtc": "2026-12-27T17:04:37.400Z",
+  "probe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 592,
+        "height": 1280,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "24810/931",
+        "bit_rate": "2906022",
+        "nb_frames": "1654",
+        "tags": {
+          "creation_time": "2026-12-27T16:57:07.000000Z"
+        }
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "bit_rate": "2067",
+        "nb_frames": "2675",
+        "tags": {
+          "creation_time": "2026-12-27T16:57:07.000000Z"
+        }
+      }
+    ],
+    "format": {
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "duration": "62.066667",
+      "size": "22588787",
+      "bit_rate": "2911551",
+      "tags": {
+        "creation_time": "2026-12-27T16:57:07.000000Z"
+      }
+    }
+  }
+}

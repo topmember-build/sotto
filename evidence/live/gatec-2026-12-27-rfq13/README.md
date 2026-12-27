@@ -10,6 +10,13 @@ The four sealed bids were entered by the owner on the same desktop recording thr
 seller wallets. The owner then closed, revealed and settled the RFQ through the app. This is
 not a stranger-run recording, and active work was not instrumented.
 
+A later phone recording supplied by the owner is in `mobile-recording/` (README, 23 stills,
+`source.json`). It is a 592x1280 portrait capture of the same production alias on a phone. It
+shows the fixed mobile layout after the deploy, and the buyer wallet `0x2983...465f` decrypting
+its RFQ #13 private view (budget `1,000 cUSDC`, weights `60 / 40`, winning amount `900 cUSDC`)
+about 9 hours after settlement. It is a read-only post-settlement session, not a creation or
+transaction run, and it was supplied by the owner.
+
 ## Source recording
 
 - File: `C:\Users\user\Videos\Screen Recordings\Screen Recording 2026-12-27 084539.mp4`
@@ -34,7 +41,8 @@ see "Timing: video clock vs chain clock".
 
 Only the bidder #3 / owner private key is in the workspace. The buyer and the other three
 seller keys are not held here, so the post-settlement script cannot replay their app-level
-decryptions.
+decryptions. The owner-supplied phone recording shows the buyer wallet connected in a mobile
+browser and decrypting its private view for RFQ #13.
 
 ## What the recording shows
 
@@ -107,17 +115,25 @@ decryptions.
   whose wallet is not the platform owner, is not clicked here.
 - The buyer address is not in the workspace and appears only in create and funding
   transactions on chain, consistent with the owner's report that a stranger created the RFQ
-  from a phone.
+  from a phone. Being outside the workspace does not prove independent control: the later
+  owner-supplied phone recording shows a mobile browser connected to the buyer wallet and
+  decrypting its private view.
 
 ### What this recording does not show
 
-- **No RFQ creation or mobile screen.** The recording is 1420x962 desktop capture and begins
-  with RFQ #13 already created and awaiting funding. The buyer's mobile creation, buyer wallet
-  UI, budget and scoring weights are not on camera. Budget `1000`, weights `60` and `40` in
-  `rfq13-expected.json` are inferred from the four on-camera bids and the winner outcome; they
-  are deliberately left `null` in the expectation file and are not treated as shown inputs.
-- **No buyer DECRYPT click.** The buyer key is not in the workspace and no buyer decryption is
-  shown. Buyer budget, weights and winning-price decrypts remain open for this RFQ.
+- **No RFQ creation or mobile screen in this desktop recording.** The recording is a 1420x962
+  desktop capture and begins with RFQ #13 already created and awaiting funding. The buyer's
+  mobile creation is not on camera. The companion phone recording
+  (`mobile-recording/README.md`) is a later, read-only post-settlement session: it shows the
+  fixed mobile layout on a phone and the buyer wallet's private view with budget `1,000 cUSDC`,
+  scoring weights `60 / 40` and winning amount `900 cUSDC`, but it does not show creating or
+  funding an RFQ.
+- **No buyer DECRYPT click in this desktop recording.** The buyer key is not in the workspace,
+  and this recording shows only the owner / bidder #3 own-bid decrypt and refusal. The
+  companion phone recording shows the buyer wallet `0x2983...465f` changing the budget,
+  scoring weights and winning amount from `DECRYPT` to a spinner to `DECRYPTED BY YOU` on the
+  fixed build; see `mobile-recording/README.md`. That phone recording was supplied by the
+  owner and does not establish who independently controls the buyer wallet.
 - **No winning-seller DECRYPT click and no winner payout decrypt in the app.** Bidder #2's key
   is not in the workspace. The winning price is verified read-only via the owner key's denial
   and the public winner index; app-level winner decryption is not shown in this recording.
@@ -185,18 +201,23 @@ true, revealed true, winner index 2, winner
 `0xe6090Da47f0fAbEBE79aF956dEc0De633a45cdd4`, escrow deposit state 4 (Settled). The buyer
 address has no other transactions in the inspected window.
 
-Public inputs visible in the recording: bids 950/20, 980/5, 900/30, 920/13. With the owner's
-reported budget 1000 and weights 60/40, scores are 57,800, 59,000, 55,200 and 55,720, so bid
-#2 wins; this matches the on-chain winner index 2. Budget 1000 and weights 60/40 are not shown
-in the recording and are not verified as inputs.
+Public inputs visible on camera: bids 950/20, 980/5, 900/30, 920/13 in this desktop recording,
+and budget 1000, weights 60/40 and winning amount 900 in the later phone recording's buyer
+private view (`mobile-recording/README.md`). Scores are 57,800, 59,000, 55,200 and 55,720, so
+bid #2 wins; this matches the on-chain winner index 2. `rfq13-expected.json` records these
+on-camera values.
 
 ## Independent read-only post-settlement verification
 
 `node scripts/verify-settled-rfq.mjs 13 --expect-file
 evidence/live/gatec-2026-12-27-rfq13/rfq13-expected.json --save --save-dir
-evidence/live/gatec-2026-12-27-rfq13` ran at `2026-12-27T08:45:56.198Z`, block 150888848,
-through publicnode RPC. It sends no transactions. Full output:
-`post-settlement-verify-rfq13.log` and `post-settlement-verify-rfq13.json`.
+evidence/live/gatec-2026-12-27-rfq13` sends no transactions. It was first run at
+`2026-12-27T08:45:56.198Z` at block 150888848, and was re-run at `2026-12-27T18:07:29.841Z`
+at block 150963572 after `rfq13-expected.json` was updated with the on-camera budget, weights
+and winning amount from the phone recording. Both runs gave the same result: 55 of 55 relayer
+checks passed and the public winner index decrypts to 2. The saved output
+(`post-settlement-verify-rfq13.log` and `.json`) is the re-run; the handles printed there match
+the handles shown on the phone screen (table in `mobile-recording/README.md`).
 
 - Public decryption of `winnerIdxHandle` returned **2**, matching on-chain `winnerIndex`.
 - Relayer checks through https://relayer.testnet.zama.org: **55 of 55 passed**.
@@ -218,21 +239,29 @@ through publicnode RPC. It sends no transactions. Full output:
 - Every non-party key (book buyer, book sellers A to F, random stranger) is denied
   (`NOT_ENTITLED`) on the budget handle, `winnerPriceHandle`, and all four bid price handles.
 - Skipped because the keys are not in the workspace: buyer `0x2983...465f` and bidders #0,
-  #1, #2. Their on-chain ACL rows show the expected allowances; no app-level decrypts for
-  those wallets are replayed here.
+  #1, #2. Their on-chain ACL rows show the expected allowances. The buyer's app-level decrypts
+  for budget, weights and winning amount are shown in the phone recording
+  (`mobile-recording/README.md`); the script does not replay them.
+- The phone recording shows the same handles for the budget (`0x3c8ed8f9c1...610500`),
+  scoring weights (`0x0d92327ca4...610500`), winning amount (`0x8368bc9ed5...610500`) and all
+  four bids' price and days, and its results (`1,000 cUSDC`, `60 / 40`, `900 cUSDC`) match the
+  expectation file values used in the re-run.
 
 ## Mobile ledger bug and fix
 
-The owner reported a ledger overlap on mobile. No mobile screen recording exists; the issue
-was reproduced and the fix was verified with headless Edge device emulation at 390x844 and
-360x780 (deviceScaleFactor 2), no physical phone. Evidence is in `mobile-fix/`
-(`measurements.json`, 12 PNGs, and `prod-mobile-fix-2026-12-27.log`). Before screenshots are from
-the deployed production build before this fix (`1038fxnr7jv57.js`). After screenshots are from
-both the fixed local production build (`after-*.png`) and the fixed production deployment
-(`prod-*.png`), which render identically. The fix was deployed to Vercel production
-(`dpl_7UrFg3RUmrYxwmto3jZjfdiU6sXD`, `https://sotto-9wvq0bx38-topmember-builds-projects.vercel.app`,
-aliased to `https://sotto-eight-iota.vercel.app`) and the production URL was re-probed at
-390x844 and 360x780 after the deploy.
+The owner reported a ledger overlap on mobile and supplied a phone recording after the fix
+(`mobile-recording/`). The pre-fix state could not be recorded on the phone because the fix was
+already live; it was reproduced from the pre-fix production build in headless Edge device
+emulation at 390x844 and 360x780 (deviceScaleFactor 2), and the fix was verified there and then
+on the owner's phone recording. Evidence is in `mobile-fix/` (`measurements.json`, 12 PNGs, and
+`prod-mobile-fix-2026-12-27.log`) and `mobile-recording/` (README, `source.json`, 23 stills).
+Before screenshots are from the deployed production build before this fix
+(`1038fxnr7jv57.js`). After screenshots are from both the fixed local production build
+(`after-*.png`) and the fixed production deployment (`prod-*.png`), which render identically.
+The fix was deployed to Vercel production (`dpl_7UrFg3RUmrYxwmto3jZjfdiU6sXD`,
+`https://sotto-9wvq0bx38-topmember-builds-projects.vercel.app`, aliased to
+`https://sotto-eight-iota.vercel.app`) and the production URL was re-probed at 390x844 and
+360x780 after the deploy.
 
 What was wrong in the pre-fix production build (chunk `1038fxnr7jv57.js`):
 
@@ -298,28 +327,57 @@ Production re-probe after deployment (https://sotto-eight-iota.vercel.app, `prod
   `afterProduction` sections of `mobile-fix/measurements.json`. The production PNGs hash
   identically to the local fixed-build PNGs at the same scroll offsets.
 
+Phone recording after the deploy (`mobile-recording/README.md`):
+
+- 592x1280 portrait phone screen capture of `https://sotto-eight-iota.vercel.app`, 62.1 s,
+  SHA-256 `a932ddbb...ce1a0b7`, starting about 16 minutes after the deploy finished. It shows
+  the single-line nav and solid header, the home public cards, the ledger stats and RFQ cards
+  as stacked cards (14 RFQs, 26 bids, 13 / 12 funded / settled), RFQ #13 detail with four
+  stacked bid cards, the private view, the ACL truth table as five per-wallet cards, the
+  escrow and actions cards, the public-learns card, the footer and Leak Lens, all at phone
+  width with no clipped table.
+- On the same phone session the connected buyer wallet `0x2983...465f` decrypts its RFQ #13
+  private view: budget `1,000 cUSDC`, scoring weights `60 / 40`, winning amount `900 cUSDC`,
+  each from `DECRYPT` through a spinner to `DECRYPTED BY YOU` (stills 09 to 15 in
+  `mobile-recording/`).
+- Limits: no touch indicator is drawn, so the decrypt actions are evidenced by button state
+  changes; the phone browser has the buyer wallet connected before the browser appears; the
+  recording was supplied by the owner and does not show who independently controls the buyer
+  wallet; device model and OS version are not shown; it is a post-settlement read-only session
+  and shows no RFQ creation, funding, bid, close or reveal.
+
 ## GATE C status after RFQ #13
 
-- **Shown on camera in this recording:** KMS funding-bit attestation; four sealed bids inside
-  the deadline with each form value and submitted tx hash visible; own-bid decryption for
-  owner / bidder #3 (`920 cUSDC`, `13 days`); deadline reached; close scoring under FHE;
-  KMS verification and settled winner paid (bid #2, `0xe609...cdd4`); post-fix
-  `NOT_ENTITLED` refusal click on the winning amount from the owner / losing bidder #3
-  wallet; settled public ledger and ACL truth table.
+- **Shown on camera in the desktop recording:** KMS funding-bit attestation; four sealed bids
+  inside the deadline with each form value and submitted tx hash visible; own-bid decryption
+  for owner / bidder #3 (`920 cUSDC`, `13 days`); deadline reached; close scoring under FHE;
+  KMS verification and settled winner paid (bid #2, `0xe609...cdd4`); post-fix `NOT_ENTITLED`
+  refusal click on the winning amount from the owner / losing bidder #3 wallet; settled public
+  ledger and ACL truth table.
+- **Shown on camera in the phone recording:** the fixed mobile layout on a portrait phone
+  (home, ledger cards, RFQ #13 stacked bid cards, private view, ACL per-wallet cards, escrow,
+  actions, Leak Lens); buyer wallet `0x2983...465f` decrypting budget `1,000 cUSDC`, weights
+  `60 / 40` and winning amount `900 cUSDC` on the fixed production build for RFQ #13. The
+  handles on screen match the on-chain handles in the audit log. This is a post-settlement,
+  read-only session about 9 hours after settlement.
 - **External buyer progress:** the buyer address `0x2983...465f` is not in the workspace and
-  has only create and fund transactions, consistent with a non-workspace buyer. The mobile
-  creation step is owner-reported, not recorded, and the buyer does not decrypt on camera.
-- **Still open for full GATE C:** a recorded mobile creation by the stranger buyer; a buyer
-  DECRYPT click on a post-fix build (key not available here); a winning-seller post-settlement
-  decrypt click on camera; active work measured under 90 seconds excluding the programmed
-  deadline wait; and a non-owner operator. The mobile layout fix is verified in viewport
-  emulation, not on a physical phone recording.
+  has only create and fund transactions. The phone recording shows a mobile browser connected
+  to that buyer wallet, supplied by the owner; it does not show who independently controls the
+  wallet. The mobile creation step is owner-reported, not recorded.
+- **Still open for full GATE C:** a recorded mobile creation by a buyer who created the RFQ on
+  camera; a non-owner operator running the buyer and seller steps end to end (the buyer decrypt
+  is shown, but the phone was supplied by the owner and the buyer wallet's independent control
+  is not proven); a winning-seller post-settlement DECRYPT click on camera (bidder #2 key not
+  in the workspace); and active work measured under 90 seconds excluding the programmed
+  deadline wait. The mobile layout now has both emulated measurements and a physical-phone
+  screen recording, but no RFQ creation flow on a phone.
 - Earlier RFQ #10, #11 and #12 evidence remains in `evidence/live/gatec-2026-12-25/`,
   `evidence/live/gatec-2026-12-26/` and `evidence/live/gatec-2026-12-26-rfq12/`.
 
 ## Stills
 
-Full-resolution frames extracted from the source recording at the listed video seconds.
+Full-resolution frames extracted from the source desktop recording at the listed video seconds.
+The 23 stills from the companion phone recording are listed in `mobile-recording/README.md`.
 
 - `01-ledger-rfq13-proving-funds.jpg` (t 4): observer ledger with RFQ #13 `PROVING FUNDS`,
   0/6 bids, buyer `0x2983...465f`, budget handle, pending funding.

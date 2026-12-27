@@ -246,24 +246,36 @@ one winner index per RFQ.
   completed on the next poll); a post-fix refusal click on the winning amount from the owner /
   losing-bidder #3 wallet shows `The on-chain ACL does not allow this wallet to decrypt that
   value (NOT_ENTITLED).`; the settled ACL table and ledger. Budget 1000 and weights 60/40 are
-  inferred from the bids and outcome, not shown, and are `null` in the expectation file. No
-  buyer, winning-seller or bidder #0 decrypt click appears; those keys are not in the workspace.
-  Video time runs up to about 35 s ahead of chain UTC across the bids and re-aligns at deadline
-  and settlement (cause not proven); video seconds and chain UTC are reported separately.
+  not on this desktop recording; they and the 900 cUSDC winning amount appear on camera in the
+  later phone recording (below) and are recorded in `rfq13-expected.json`. No buyer,
+  winning-seller or bidder #0 decrypt click appears in this desktop recording; those keys are
+  not in the workspace. Video time runs up to about 35 s ahead of chain UTC across the bids and
+  re-aligns at deadline and settlement (cause not proven); video seconds and chain UTC are
+  reported separately.
   Read-only post-settlement audit (`scripts/verify-settled-rfq.mjs 13 --expect-file
   evidence/live/gatec-2026-12-27-rfq13/rfq13-expected.json --save --save-dir
-  evidence/live/gatec-2026-12-27-rfq13`, block 150888848): public winner index 2, expected ACL
-  table, and 55 of 55 live relayer checks. The owner / bidder #3 key decrypts own price
-  (920,000,000 raw units) and days (13) and is denied on the budget, `winnerPriceHandle` and
-  bids #0-#2; non-party keys are denied on the budget, `winnerPriceHandle` and all four bids.
-  Buyer and bidders #0/#1/#2 replays were skipped (keys not in workspace). Mobile layout bug
+  evidence/live/gatec-2026-12-27-rfq13`): first run at 08:45:56Z (block 150888848), re-run at
+  18:07:29Z (block 150963572) after the expectation file was updated; both gave public winner
+  index 2, the expected ACL table and 55 of 55 live relayer checks. The owner / bidder #3 key
+  decrypts own price (920,000,000 raw units) and days (13) and is denied on the budget,
+  `winnerPriceHandle` and bids #0-#2; non-party keys are denied on the budget,
+  `winnerPriceHandle` and all four bids. Buyer and bidders #0/#1/#2 replays were skipped (keys
+  not in workspace). Mobile layout bug
   (ledger table clipped inside a scroller, bid cards overflowing the detail page, translucent
   and wrapping header, ACL table cut off) was fixed in `web/` and deployed
   (`dpl_7UrFg3RUmrYxwmto3jZjfdiU6sXD`, alias https://sotto-eight-iota.vercel.app); verified in
   headless Edge device emulation at 390x844 and 360x780, before and after, local and
   production, with 0 overflowing elements and identical local/production PNG hashes at the same
-  scroll offsets (`mobile-fix/measurements.json`, `prod-mobile-fix-2026-12-27.log`). No
-  physical phone was used and no mobile screen recording exists.
+  scroll offsets (`mobile-fix/measurements.json`, `prod-mobile-fix-2026-12-27.log`). The owner
+  then supplied a 62.1 s portrait phone recording (592x1280, SHA-256 `a932ddbb...ce1a0b7`,
+  `mobile-recording/`), captured about 16 minutes after the deploy: it shows the fixed mobile
+  layout on a phone (stacked ledger and ACL cards, one-line nav, solid header, stacked bid
+  rows) and the connected buyer wallet `0x2983...465f` changing the budget, weights and
+  winning amount from DECRYPT to a spinner to `DECRYPTED BY YOU` (1,000 cUSDC, 60 / 40,
+  900 cUSDC), with handles matching the audit log. It was supplied by the owner, draws no
+  touch indicator, has the buyer wallet already connected when the browser appears, is a
+  read-only post-settlement session about 9 hours after settlement, and does not show RFQ
+  creation or who independently controls the buyer wallet.
 - Relayer hardening (2026-12-26, deployed): `relayerTransientFailure` / `errorMessage` in
   `web/src/lib/format.ts` surface a plain testnet-relayer-unavailable message for dropped
   relayer fetches, 429/5xx relayer responses and unparseable edge responses; `withRelayerRetry`
@@ -313,11 +325,16 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
   external buyer address that only created and funded the RFQ, a post-fix on-camera
   `NOT_ENTITLED` refusal click on the winning amount from the owner / losing-bidder #3 wallet,
   and a read-only audit of 55 of 55 checks; the mobile layout fix was verified in device
-  emulation at 390 and 360 px against local and production builds. Still open: a recorded
-  mobile creation by the stranger buyer (owner-reported for RFQ #13, not on camera), a post-fix
-  buyer DECRYPT click, a winning-seller post-settlement DECRYPT click on camera, a non-owner
-  operator, and active work measured under 90 seconds (RFQ #13 chain create-to-settlement was
-  6 min 45 s including about 59 s deadline wait; active work was not instrumented).
+  emulation at 390 and 360 px against local and production builds. The owner-supplied phone
+  recording of the fixed production build (592x1280, `mobile-recording/`) shows the mobile
+  layout on a portrait phone and the connected buyer wallet `0x2983...465f` decrypting RFQ #13
+  budget `1,000 cUSDC`, weights `60 / 40` and winning amount `900 cUSDC` (post-settlement,
+  about 9 hours after settlement). Still open: a recorded mobile creation on camera (RFQ #13's
+  mobile creation is owner-reported), a non-owner operator running buyer and sellers end to end
+  (the phone recording was supplied by the owner and does not show who independently controls
+  the buyer wallet), a winning-seller post-settlement DECRYPT click on camera, and active work
+  measured under 90 seconds (RFQ #13 chain create-to-settlement was 6 min 45 s including about
+  59 s deadline wait; active work was not instrumented).
 - Mainnet deployment and an external audit.
 - The browser app routing through the mixnet (the Node reference client is the tested path).
 
