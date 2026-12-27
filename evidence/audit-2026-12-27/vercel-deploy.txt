@@ -1,0 +1,38 @@
+Vercel CLI 65.16.0
+  Inspect         https://vercel.com/topmember-builds-projects/sotto/5nZwxdmCwxytu2gyY28Pfhkz5Dsm
+  Production      https://sotto-gi0qty5lg-topmember-builds-projects.vercel.app
+▲ Aliased         https://sotto-eight-iota.vercel.app
+{
+  "status": "ok",
+  "deployment": {
+    "id": "dpl_5nZwxdmCwxytu2gyY28Pfhkz5Dsm",
+    "url": "https://sotto-gi0qty5lg-topmember-builds-projects.vercel.app",
+    "productionUrl": "https://sotto-eight-iota.vercel.app",
+    "inspectorUrl": "https://vercel.com/topmember-builds-projects/sotto/5nZwxdmCwxytu2gyY28Pfhkz5Dsm",
+    "readyState": "READY",
+    "target": "production",
+    "environment": "production",
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_5nZwxdmCwxytu2gyY28Pfhkz5Dsm",
+    "buildMachine": {
+      "cores": 2,
+      "memory": 8192,
+      "machine": "basic",
+      "selectionType": "fixed",
+      "selectionSource": "plan-default"
+    },
+    "deploymentProtection": [
+      "vercel_authentication"
+    ]
+  },
+  "message": "Deployment sotto-gi0qty5lg-topmember-builds-projects.vercel.app ready. Production URL: https://sotto-eight-iota.vercel.app",
+  "next": [
+    {
+      "command": "vercel curl https://sotto-eight-iota.vercel.app",
+      "when": "Verify deployment, including when Deployment Protection is enabled"
+    },
+    {
+      "command": "vercel inspect sotto-gi0qty5lg-topmember-builds-projects.vercel.app",
+      "when": "Inspect deployment"
+    }
+  ]
+}

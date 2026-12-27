@@ -175,7 +175,8 @@ createRfq ──► Pending funding ──attestFunding(true)──► Funded / 
 - Next.js 16 App Router, React 19, viem 2.55, `@zama-fhe/sdk` 3.9.2. No database, no accounts, no
   custodian.
 - Routes: `/` landing, `/buyer` console, `/seller` console, `/observer` public ledger,
-  `/rfq/[id]` full RFQ record with role-aware actions, `/api/rpc` stateless JSON-RPC passthrough.
+  `/rfq/[id]` full RFQ record with role-aware actions, `/api/rpc` and `/api/sepolia` bounded
+  read-only JSON-RPC passthroughs (per-instance rate-limit table is the only server memory).
 - COOP `same-origin` and COEP `require-corp` headers are set for the SDK's WASM/SharedArrayBuffer
   needs. `next.config.ts` also sends `X-Frame-Options: DENY`, `Referrer-Policy`,
   `Permissions-Policy`, a `frame-ancestors 'none'` CSP, and disables `X-Powered-By`.

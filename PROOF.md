@@ -288,6 +288,21 @@ evidence/live/gatec-2026-12-27-rfq13`): first run at 08:45:56Z (block 150888848)
   twice more (1.5 s and 4 s) only on transient errors. Production chunk
   `/_next/static/immutable/chunks/32_loizcjyfln.js` served the new message
   (`evidence/live/gatec-2026-12-26/prod-relayer-msg-2026-12-26.log`).
+- Pre-submission audit and web hardening (2026-12-27, deployed): Vercel production deployment
+  `dpl_5nZwxdmCwxytu2gyY28Pfhkz5Dsm` (READY, alias https://sotto-eight-iota.vercel.app) serves the
+  RPC proxy and header fixes described above. Local checks: 21 of 21 pass
+  (`evidence/audit-2026-12-27/local-hardening-check.txt`). Live checks: 18 of 18 summary checks
+  pass (`evidence/audit-2026-12-27/prod-verify-after.txt`); all seven pages return 200 with the new
+  headers and no `X-Powered-By`; 20 of 20 referenced chunks load; the served CSS chunk is still
+  `40aq0rmm1lcb0.css` (43,413 B, `attr(data-label)` twice, `#070708` nine times, no
+  `backdrop-filter`); 19 JS chunks (1,012,238 B) contain no private key, no JWT-shaped string, no
+  `sourceMappingURL` and no env secret value; both `.map` probes return 403; live proxy checks match
+  local results (`eth_chainId` `0x61`, `eth_sendRawTransaction` and `eth_getProof` 403, wide
+  `eth_getLogs` 400, 40 KiB body 413, Sepolia `eth_chainId` `0xaa36a7`). The same run recorded
+  that an earlier rapid probe of the pre-hardening deployment triggered Vercel's Attack Challenge
+  Mode; the challenge had cleared before this run and no challenge responses appear in it. The
+  audit verdict and accepted risks are in [AUDIT.md](AUDIT.md) and
+  `evidence/audit-2026-12-27/README.md`.
 - Not verified by an agent: wallet-connected click paths and the stranger walkthrough (GATE C:
   under 90 seconds of active work, excluding the programmed deadline wait; minimum bidding window
   5 minutes). The agent harness has no EIP-1193 wallet; the wallet runs above were performed by

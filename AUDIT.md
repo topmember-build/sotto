@@ -77,7 +77,7 @@ settlement accounting, fixed-size loops and HCU limits. `npm test` passes 27 of 
 | W-08 | Medium   | Missing clickjacking, CSP, referrer and permissions headers; `X-Powered-By: Next.js` disclosed.                                                                                                                                                                                                                                                            | Fixed in `web/next.config.ts`: `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`, and `poweredByHeader: false`. HSTS is supplied by the platform.                                                                                                                                                 |
 | W-09 | Low      | High `ws` advisory through `viem 2.55.19` (`ws 8.21.0`) in `web`.                                                                                                                                                                                                                                                                                          | Fixed: `web/package.json` overrides `ws` to `^8.23.0` (resolved 8.23.4) while keeping `viem 2.55.19`; `npm audit` in `web` reports 0 vulnerabilities.                                                                                                                                                                                                                                                                                                        |
 | W-10 | Low      | Server and leftover dev source maps exist locally under `web/.next` (105 server `.map` files and stale `.next/dev`); `.next/static` has 0 maps.                                                                                                                                                                                                            | Local build artifacts only: git-ignored, not served to browsers, and not part of the repo. Production browser maps are absent.                                                                                                                                                                                                                                                                                                                               |
-| W-11 | Info     | Docs described the 32 KiB cap as enforced before the code change, said "no backend state", and cited deployed CSS chunk `40aq0rmm1lcb0.css` which is absent from a fresh local build.                                                                                                                                                                      | Docs corrected alongside W-07/W-08; local rebuild emits content-equivalent chunk `22v1m43yoa_2z.css` (same `attr(data-label)` and `#070708` fix signatures), while the deployed chunk was verified live before the hardening redeploy.                                                                                                                                                                                                                       |
+| W-11 | Info     | Docs described the 32 KiB cap as enforced before the code change, said "no backend state", and cited deployed CSS chunk `40aq0rmm1lcb0.css` which is absent from a fresh local build.                                                                                                                                                                      | Docs corrected alongside W-07/W-08; local rebuild emits content-equivalent chunk `22v1m43yoa_2z.css` (same `attr(data-label)` and `#070708` fix signatures); after the hardening redeploy the production alias still serves `40aq0rmm1lcb0.css` (43,413 B, same signatures), verified live in `evidence/audit-2026-12-27/prod-verify-after.txt`.                                                                                                             |
 
 ### Tooling, secrets and build
 
@@ -97,10 +97,18 @@ settlement accounting, fixed-size loops and HCU limits. `npm test` passes 27 of 
   appear. `.env` and `web/.env.local` remain ignored and untracked.
 - **On-chain bytecode:** runtime bytecode at both live addresses matches the compiled artifacts
   after masking immutable slots (17,714 B and 7,062 B; 0 differences outside immutables).
-- **Hardening checks:** 21 of 21 local checks passed against `next start`: headers, absent
+- **Hardening checks, local:** 21 of 21 local checks passed against `next start`: headers, absent
   `X-Powered-By`, method allowlist, `eth_getLogs` range rejection, batch rejection, declared and
   chunked bodies over 32 KiB returning 413, spoofed forwarding headers not creating buckets, and a
-  platform-scoped bucket honoured.
+  platform-scoped bucket honoured (`evidence/audit-2026-12-27/local-hardening-check.txt`).
+- **Hardening checks, live production:** deployment `dpl_5nZwxdmCwxytu2gyY28Pfhkz5Dsm` (READY,
+  alias https://sotto-eight-iota.vercel.app) was verified with 18 of 18 summary checks passing
+  (`evidence/audit-2026-12-27/prod-verify-after.txt`, details in
+  `evidence/audit-2026-12-27/README.md`): new headers and absent `X-Powered-By` on all seven
+  pages, 20 of 20 referenced chunks loading, no secrets or source maps in served assets, and the
+  proxy limits enforced on `/api/rpc` and `/api/sepolia`. One limit: Vercel's Attack Challenge
+  Mode had briefly challenged the earlier rapid probe of the pre-hardening deployment; the
+  challenge had cleared before this run and no challenge responses appear in it.
 
 ## What is not covered
 

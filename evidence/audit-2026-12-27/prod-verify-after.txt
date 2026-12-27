@@ -1,0 +1,53 @@
+GET / -> 200 (4844 ms) | {"content-type":"text/html; charset=utf-8","x-frame-options":"DENY","content-security-policy":"frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'","referrer-policy":"strict-origin-when-cross-origin","permissions-policy":"camera=(), microphone=(), geolocation=(), payment=()","strict-transport-security":"max-age=63072000; includeSubDomains; preload","cross-origin-opener-policy":"same-origin","cross-origin-embedder-policy":"require-corp","x-content-type-options":"nosniff","x-vercel-id":"cpt1::vjxgq-1798406029911-9f39235a5d3f","server":"Vercel"}
+set-cookie names:  jar: none
+mitigated? no
+referenced assets on /: 15 /_next/static/immutable/chunks/40aq0rmm1lcb0.css /_next/static/immutable/chunks/1p9uu9nf5-a1r.js /_next/static/immutable/chunks/2z6n81chw9yez.js /_next/static/immutable/chunks/3jt4s2kmo-2an.js /_next/static/immutable/chunks/3btegiqp0hft2.js /_next/static/immutable/chunks/turbopack-19dr8k-3m82lf.js
+buildId in HTML: 
+inline scripts on /: 17 bytes 33946
+GET /observer -> 200 (887 ms) | {"content-type":"text/html; charset=utf-8","x-frame-options":"DENY","content-security-policy":"frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'","referrer-policy":"strict-origin-when-cross-origin","permissions-policy":"camera=(), microphone=(), geolocation=(), payment=()","strict-transport-security":"max-age=63072000; includeSubDomains; preload","x-vercel-cache":"PRERENDER"}
+GET /buyer -> 200 (969 ms) | {"content-type":"text/html; charset=utf-8","x-frame-options":"DENY","content-security-policy":"frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'","referrer-policy":"strict-origin-when-cross-origin","permissions-policy":"camera=(), microphone=(), geolocation=(), payment=()","strict-transport-security":"max-age=63072000; includeSubDomains; preload","x-vercel-cache":"PRERENDER"}
+GET /seller -> 200 (952 ms) | {"content-type":"text/html; charset=utf-8","x-frame-options":"DENY","content-security-policy":"frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'","referrer-policy":"strict-origin-when-cross-origin","permissions-policy":"camera=(), microphone=(), geolocation=(), payment=()","strict-transport-security":"max-age=63072000; includeSubDomains; preload","x-vercel-cache":"PRERENDER"}
+GET /leak -> 200 (946 ms) | {"content-type":"text/html; charset=utf-8","x-frame-options":"DENY","content-security-policy":"frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'","referrer-policy":"strict-origin-when-cross-origin","permissions-policy":"camera=(), microphone=(), geolocation=(), payment=()","strict-transport-security":"max-age=63072000; includeSubDomains; preload","x-vercel-cache":"PRERENDER"}
+GET /rfq/13 -> 200 (837 ms) | {"content-type":"text/html; charset=utf-8","x-frame-options":"DENY","content-security-policy":"frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'","referrer-policy":"strict-origin-when-cross-origin","permissions-policy":"camera=(), microphone=(), geolocation=(), payment=()","strict-transport-security":"max-age=63072000; includeSubDomains; preload","x-vercel-cache":"MISS"}
+unique assets across pages: 20
+assets OK: 20 / 20
+CSS /_next/static/immutable/chunks/40aq0rmm1lcb0.css: bytes=43413 attr(data-label)=2 #070708=9 backdrop-filter=0
+JS chunks fetched: 19 total bytes: 1012238
+JS chunk scan counts: {"0x64 hex":27,"PRIVATE_KEY":0,"JWT-like":0,"sourceMappingURL":0,"oldChunk_1038fxnr7jv57":0,"XSS_sink_inline":0}
+env secret hits in served HTML+JS: 0 []
+GET /api/rpc -> 200 (600 ms) | {"content-type":"text/plain;charset=UTF-8"}
+GET /api/sepolia -> 200 (390 ms) | {"content-type":"text/plain;charset=UTF-8"}
+POST /api/rpc eth_chainId -> 200 :: {"jsonrpc":"2.0","result":"0x61","id":1}  | mit=no
+POST /api/rpc eth_sendRawTransaction -> 403 :: {"jsonrpc":"2.0","id":2,"error":{"code":-32601,"message":"Method not allowed on this read-only proxy: eth_sendRawTransaction"}} | mit=no
+POST /api/rpc eth_getProof -> 403 :: {"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Method not allowed on this read-only proxy: eth_getProof"}} | mit=no
+POST /api/rpc eth_getLogs wide -> 400 :: {"jsonrpc":"2.0","id":4,"error":{"code":-32602,"message":"eth_getLogs block range too large (max 2000 blocks)."}} | mit=no
+POST /api/rpc 40KiB body -> 413 :: {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Request body too large."}} | mit=no
+POST /api/sepolia eth_chainId -> 200 :: {"id":6,"jsonrpc":"2.0","result":"0xaa36a7"} | mit=no
+POST /api/sepolia eth_sendRawTransaction -> 403 :: {"jsonrpc":"2.0","id":7,"error":{"code":-32601,"message":"Method not allowed on this read-only proxy: eth_sendRawTransaction"}} | mit=no
+MAP /_next/static/immutable/chunks/1p9uu9nf5-a1r.js.map -> 403 (text/plain, 1 B)
+MAP /_next/static/immutable/chunks/2z6n81chw9yez.js.map -> 403 (text/plain, 1 B)
+
+=== SUMMARY ===
+PASS GET / 200
+PASS no X-Powered-By on HTML
+PASS X-Frame-Options DENY
+PASS CSP frame-ancestors none
+PASS Referrer-Policy
+PASS Permissions-Policy
+PASS COOP/COEP/nosniff
+PASS HSTS present
+PASS all assets 200
+PASS chainId via /api/rpc 0x61
+PASS eth_sendRawTransaction 403
+PASS eth_getProof 403
+PASS eth_getLogs wide 400
+PASS 40KiB body 413
+PASS sepolia eth_chainId 0xaa36a7
+PASS sepolia disallowed 403
+PASS no env secrets in served HTML+JS
+PASS no source maps served
+POSTCHECK /observer status=200 xpb=absent xfo=DENY csp=frame-ancestors 'none'; base-u mit=no
+POSTCHECK /buyer status=200 xpb=absent xfo=DENY csp=frame-ancestors 'none'; base-u mit=no
+POSTCHECK /seller status=200 xpb=absent xfo=DENY csp=frame-ancestors 'none'; base-u mit=no
+POSTCHECK /leak status=200 xpb=absent xfo=DENY csp=frame-ancestors 'none'; base-u mit=no
+POSTCHECK /rfq/13 status=200 xpb=absent xfo=DENY csp=frame-ancestors 'none'; base-u mit=no

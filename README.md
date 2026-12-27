@@ -242,7 +242,9 @@ at the deadline and settlement. A reported mobile ledger overlap was fixed in `w
 ledger and ACL truth table become stacked cards at `<= 700px`, solid one-line header, bid
 cards wrap inside the viewport), deployed to production (`dpl_7UrFg3RUmrYxwmto3jZjfdiU6sXD`)
 and verified in headless Edge at 390x844 and 360x780 and on the phone recording (0
-overflowing elements in emulation). Stills, hashes, timing notes, the read-only audit (ACL
+overflowing elements in emulation). A later hardening deployment
+(`dpl_5nZwxdmCwxytu2gyY28Pfhkz5Dsm`) now serves the alias; the served CSS chunk hash is unchanged
+(see [AUDIT.md](AUDIT.md)). Stills, hashes, timing notes, the read-only audit (ACL
 table, public winner index 2, 55 of 55 relayer checks, re-run after the expectation update)
 and mobile measurements are in `evidence/live/gatec-2026-12-27-rfq13/`.
 

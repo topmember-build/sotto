@@ -1,0 +1,25 @@
+server up: true
+PASS GET / 200 - status=200
+PASS x-frame-options DENY - DENY
+PASS CSP frame-ancestors none - frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+PASS referrer-policy - strict-origin-when-cross-origin
+PASS permissions-policy - camera=(), microphone=(), geolocation=(), payment=()
+PASS COOP/COEP/nosniff intact - same-origin/require-corp/nosniff
+PASS no x-powered-by - undefined
+PASS page HTML renders shell - len=61839
+PASS eth_chainId 0x61 - 200 {"jsonrpc":"2.0","result":"0x61","id":1}
+
+PASS sepolia eth_chainId 0xaa36a7 - 200 {"id":2,"jsonrpc":"2.0","result":"0xaa36a7"}
+PASS disallowed method 403 - 403 {"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Method not allowed on this read-only proxy: eth_sendRawTransac
+PASS eth_getProof removed 403 - 403
+PASS eth_getBlockReceipts removed 403 - 403
+PASS eth_getLogs large range 400 - 400 {"jsonrpc":"2.0","id":6,"error":{"code":-32602,"message":"eth_getLogs block range too large (max 2000 blocks)."}}
+PASS eth_getLogs non-hex block 400 - 400
+PASS eth_getLogs small range 200 - 200 {"jsonrpc":"2.0","error":{"code":-32701,"message":"Please specify an address in 
+PASS batch rejected 400 - 400
+PASS declared 40KiB body 413 - 413
+PASS chunked >32KiB body 413 - 413 {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Request body too large."}}
+PASS rate limit kicks in despite rotating spoofed XFF/X-Real-IP - first 429 at request 140
+PASS platform per-IP bucket honoured (new Vercel IP not rate limited) - 403
+
+21/21 passed
