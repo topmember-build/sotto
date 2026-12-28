@@ -2,7 +2,12 @@
 
 _Last updated: 2026-12-27 (RFQ #13 with an external buyer; on-camera post-fix `NOT_ENTITLED` refusal; mobile layout fixed and deployed; owner-supplied phone recording shows the fixed mobile layout and the buyer wallet decrypting budget 1,000 cUSDC, weights 60 / 40 and winning amount 900 cUSDC on RFQ #13; read-only audit re-run 55 of 55; owner attests the full flow worked and was fact-checked by the owner and others, with on-camera vs attested evidence labelled; demo video remixed voice-forward to -13.2 LUFS and uploaded at https://youtu.be/6-cGQztGGwk)_
 
-## Update 2026-12-27 (latest): pre-submission strict audit and hardened web redeploy
+## Update 2026-12-28: X post published, all four submission links live
+
+- **X post published:** https://x.com/0x_valid/status/2137490171947844024 from @0x_valid (`Topmember`), a single long-form post with the demo video attached; confirmed live via X oEmbed on 2026-12-28 (author `Topmember`, opening text "Every bid you post on-chain is a confession of your price floor."). The posted text follows the long-form draft in `../BNB-Privacy-Hackathon/05-submission-assets.md` section 2b; the 6-post thread in section 2 is kept as an alternative. `README.md` link bar, `../sotto-demo-video/README.md` and the submission assets now carry the URL.
+- **All four required submission links are live:** codebase https://github.com/topmember-build/sotto, live app https://sotto-eight-iota.vercel.app, X post https://x.com/0x_valid/status/2137490171947844024, video pitch https://youtu.be/6-cGQztGGwk. Remaining human step: submit the HackQuest form for the Zama and Nym tracks.
+
+## Update 2026-12-27 (later): pre-submission strict audit and hardened web redeploy
 
 - **Strict audit before posting the submission thread** (full findings, accepted risks and fixes in [AUDIT.md](AUDIT.md); raw outputs in `evidence/audit-2026-12-27/`):
   - **Contracts: PASS, no Critical or High finding** in `SottoRFQ` or `SottoEscrow`. Low and info notes: zero-budget RFQ can become `Funded` and resolve to `NO_WINNER` (gas only); a zero-bid reclaim needs `Funded` first; the escrow winning-price ACL is persistent (no decrypt path); the escrow funding bit is also publicly decryptable system-wide; test-only `MockConfidentialUSD` is unsafe as a settlement asset but is never used. Contract source was not edited, so compiled artifacts still match deployed runtime bytecode after masking immutable slots (17,714 B and 7,062 B, 0 differences).
@@ -17,7 +22,7 @@ _Last updated: 2026-12-27 (RFQ #13 with an external buyer; on-camera post-fix `N
 ## Update 2026-12-27 (later): demo video voice-forward remix and YouTube upload
 
 - **Voiceover volume raised** in `../sotto-demo-video/kit/finalize.mjs`: VO clips now get a gentle compressor (`threshold=-18dB:ratio=3.5:attack=6:release=110:makeup=2`) and gain `2.3` (was `1.3`); music bed at `0.28` (was `0.5`); master target `-13.5 LUFS` / `-1.2 dBTP`. Measured on the rendered file: **-13.2 LUFS integrated, -0.9 dBFS true peak** (was -14.7 LUFS / -0.9 dBFS); speech sections about +1.6 dB, music bed in the gaps about 12 dB lower. Duration (2:54.3), frames (5229), caption cues (51) and narration scripts are unchanged. `../sotto-demo-video/Sotto-demo-3min.mp4` and `out/final/sotto-demo-final.mp4` are byte-identical (SHA-256 `5adf26f24d3844ba1ecc4ffd6023c933565ff8b2b1cf2f00d3f3d73b2b4b6075`).
-- **Uploaded to YouTube:** https://youtu.be/6-cGQztGGwk, title "Sotto: name your price, not your limit (confidential RFQs on BNB Chain)", channel Top Member (`https://www.youtube.com/@TopMember-build`); confirmed live via YouTube oEmbed on 2026-12-27. `README.md` link bar, `../BNB-Privacy-Hackathon/05-submission-assets.md` video slots and `../sotto-demo-video/README.md` now carry the URL; the X post is still to be posted.
+- **Uploaded to YouTube:** https://youtu.be/6-cGQztGGwk, title "Sotto: name your price, not your limit (confidential RFQs on BNB Chain)", channel Top Member (`https://www.youtube.com/@TopMember-build`); confirmed live via YouTube oEmbed on 2026-12-27. `README.md` link bar, `../BNB-Privacy-Hackathon/05-submission-assets.md` video slots and `../sotto-demo-video/README.md` now carry the URL; the X post was later published on 2026-12-28 at https://x.com/0x_valid/status/2137490171947844024 (see the update at the top).
 
 ## Update 2026-12-27: RFQ #13 with an external buyer, on-camera NOT_ENTITLED, mobile layout fix
 
@@ -290,7 +295,7 @@ Phase 3 scripts (`scripts/nym/`): `transport.mjs` (fail-closed mixnet fetch + re
 
 1. **Phases 0 to 3 + audit hardening: DONE.** Public repo https://github.com/topmember-build/sotto; commit the 2026-12-22 audit fixes, hardened redeploy evidence, docs and video package notes, then push.
 2. **Demo video: UPLOADED** at https://youtu.be/6-cGQztGGwk (2026-12-27; 2:54.3, captioned, narrated, voice-forward mix, -13.2 LUFS). File: `../sotto-demo-video/Sotto-demo-3min.mp4`. The `<video>` slots in `05-submission-assets.md` and the README link bar are filled.
-3. **X thread:** 6 posts drafted in `05-submission-assets.md`; update numbers (223-call RFQ, new addresses) and post from the project account; fill `<x>`.
+3. **X post: PUBLISHED** at https://x.com/0x_valid/status/2137490171947844024 (2026-12-28, long-form post with the demo video attached, confirmed live via X oEmbed). Draft texts remain in `../BNB-Privacy-Hackathon/05-submission-assets.md`.
 4. **Submission tracks: Zama + Nym.** One project in two partner tracks confirmed allowed (BNB Hack Telegram, Dec 21). Fill the HackQuest form with both tracks.
 5. Human actions: GATE C full take on https://sotto-eight-iota.vercel.app with MetaMask (BSC testnet + faucet tBNB): a stranger operator, active work measured, and a clean post-fix recording showing the losing-seller `NOT_ENTITLED` refusal click (offered in RFQ #12 but not clicked) plus a buyer DECRYPT click. Owner runs RFQ #10 (Dec 25), RFQ #11 (Dec 26, plus follow-up decrypt clips) and RFQ #12 (Dec 26, post-fix own-bid/winner decrypts and clean wallet switches) cover the wallet-connected settlement and decrypt paths. Zama office hours Dec 22 passed.
 6. Optional: Phase 5 `sotto-agent` + ERC-8004 adapter; Privacy Pools mainnet stretch (cut if it fails); re-record the narration with a human voice if preferred (replace `vo/vo-XX.mp3` and rerun `kit/finalize.mjs`).
