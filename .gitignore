@@ -27,6 +27,7 @@ yarn.lock
 # local spike state
 .spike-address
 .sotto-wallets.json
+.sotto-agent.json
 .sotto-address
 .cache
 

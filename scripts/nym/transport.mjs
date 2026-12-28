@@ -64,6 +64,12 @@ export const ALLOWED_HOSTS = [
  * Point the Zama chain preset at the mixnet-routed RPCs. The preset's keyVerification chain
  * is Sepolia (that is where KMSGeneration lives); rewrite its network too so the SDK's
  * key check talks to the Sepolia host through the same fail-closed fetch wrapper.
+ *
+ * `rpc` and `sepoliaRpc` may be URL strings or a viem client/provider (anything with a
+ * `request` method, such as `createPublicClient({ transport: app.transport(url) })`). The
+ * SDK's own internal clients give a URL string viem's 10 s default timeout (3 retries, so
+ * about 40 s before it gives up). A single mixnet RPC read can take longer than that while
+ * other requests share the tunnel, so callers in the app phase should pass mixnet clients.
  */
 export function withMixnetChain(chain, rpc, sepoliaRpc = SEPOLIA_RPC) {
   const inner = chain.keyVerification?.chain;
@@ -139,10 +145,12 @@ export function createNymFetch({ allowHosts, trace = false }) {
           throw new ClearnetBlockedError(`refusing response redirected to non-allowlisted host: ${finalHost}`);
         }
       }
-      if (trace) console.log(`[nym-fetch] <- ${res.status} ${method} ${url.hostname}${url.pathname} ${Date.now() - at}ms`);
+      if (trace)
+        console.log(`[nym-fetch] <- ${res.status} ${method} ${url.hostname}${url.pathname} ${Date.now() - at}ms`);
       return res;
     } catch (e) {
-      if (trace) console.log(`[nym-fetch] !! ${method} ${url.hostname}${url.pathname} ${Date.now() - at}ms ${e?.message ?? e}`);
+      if (trace)
+        console.log(`[nym-fetch] !! ${method} ${url.hostname}${url.pathname} ${Date.now() - at}ms ${e?.message ?? e}`);
       throw e;
     }
   };

@@ -10,7 +10,7 @@
 
 **Leak Lens result:** the same three-bid auction on a deliberately public baseline leaks **9 of 9** secret values from its logs. On Sotto, the same lens recovers **0 of 9**. [See the comparison](https://sotto-eight-iota.vercel.app/leak) · [Evidence](evidence/leak-lens/report.md)
 
-**[3-min demo](https://youtu.be/6-cGQztGGwk)** · **[X post](https://x.com/0x_valid/status/2137490171947844024)** · **[Live app](https://sotto-eight-iota.vercel.app)** · **[Leak Lens](https://sotto-eight-iota.vercel.app/leak)** · **[Proof](PROOF.md)** · **[Nym routing report](ROUTING.md)** · **[Audit](AUDIT.md)** · **[Mainnet readiness](MAINNET.md)** · **[Limits](LIMITATIONS.md)** · **[Code](https://github.com/topmember-build/sotto)**
+**[3-min demo](https://youtu.be/6-cGQztGGwk)** · **[X post](https://x.com/0x_valid/status/2137490171947844024)** · **[Live app](https://sotto-eight-iota.vercel.app)** · **[Leak Lens](https://sotto-eight-iota.vercel.app/leak)** · **[Proof](PROOF.md)** · **[Nym routing report](ROUTING.md)** · **[Seller agent](#seller-agent-post-submission-demo)** · **[Audit](AUDIT.md)** · **[Mainnet readiness](MAINNET.md)** · **[Limits](LIMITATIONS.md)** · **[Code](https://github.com/topmember-build/sotto)**
 
 Sotto is a confidential RFQ (sealed-bid procurement) protocol on BNB Smart Chain. A buyer posts a
 job with an encrypted budget and encrypted scoring weights. Sellers submit encrypted prices and
@@ -46,14 +46,14 @@ measured), and BSC fees make it viable.
 | 2 min | Open the 6-bid maximum auction and the mixnet auction. | [/rfq/1](https://sotto-eight-iota.vercel.app/rfq/1) and [/rfq/2](https://sotto-eight-iota.vercel.app/rfq/2) | Sealed bid chips, escrow handle identity, the live ACL truth table and what the public learns.      |
 | 2 min | Run the contract tests.                                | `npm test`                                                                                                  | 27 passing tests: FHECounter 3, SottoRFQ 15, SottoEscrow 9.                                         |
 
-Deployed on BNB Smart Chain testnet (chain 97): `SottoRFQ` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3`, `SottoEscrow` `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` (created inside the `SottoRFQ` constructor), settled in cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78` (ERC-7984). Tracks: Zama (FHE core) and Nym (mixnet transport), one build for the BNB Privacy Hackathon.
+Deployed on BNB Smart Chain testnet (chain 97): `SottoRFQ` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3`, `SottoEscrow` `0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE` (created inside the `SottoRFQ` constructor), settled in cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78` (ERC-7984). Tracks: Zama (FHE core) and Nym (mixnet transport), one build for the BNB Privacy Hackathon.
 
 **Contents:** [Disclosure matrix](#disclosure-matrix) · [Try it in 60 seconds](#try-it-in-60-seconds) ·
 [Why Sotto exists](#why-sotto-exists) · [What it does](#what-it-does) ·
 [Leak Lens](#leak-lens-the-same-auction-without-sotto) ·
 [Try it now](#try-it-now-for-judges) · [Live on BSC testnet](#what-is-live-on-bsc-testnet) ·
 [Who learns what](#who-learns-what) · [How it works](#how-it-works) ·
-[The Nym layer](#the-nym-layer-hiding-the-messenger) · [Repository layout](#repository-layout) ·
+[The Nym layer](#the-nym-layer-hiding-the-messenger) · [Seller agent](#seller-agent-post-submission-demo) · [Repository layout](#repository-layout) ·
 [Run it](#run-it) · [Verification and proof](#verification-and-proof) ·
 [Security and limits](#security-model-and-limits) · [Track fit](#track-fit-and-judging-map) ·
 [FAQ](#faq) · [License](#license-and-credits) · [Audit log](AUDIT.md) · [Mainnet readiness](MAINNET.md)
@@ -124,6 +124,10 @@ autonomous agents that need to buy or sell services without publishing their res
   role-aware actions and a "try to decrypt it anyway" button.
 - **A tested mixnet client.** Fail-closed transport, socket-level bypass detector, ranged FHE
   key and CRS fetch, latency harness, and a complete funded RFQ executed over the mixnet.
+- **A seller agent over the mixnet (post-submission demo).** A small autonomous seller watches
+  funded RFQs, prices from a private cost model, seals a bid over the Nym tunnel, records the
+  completed deal on ERC-8004, and withdraws its encrypted proceeds. It won live RFQ #18 at 797
+  cUSDC. It does not change the deployed contracts or the submitted flows.
 
 ---
 
@@ -269,20 +273,21 @@ by `scripts/sotto-testnet.mjs`, `scripts/nym/rfq-e2e.mjs` and `scripts/verify-se
 | Contract              | Address                                      | Notes                                                                                      |
 | --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `SottoRFQ(cUSDCMock)` | `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` | Deployment tx `0x12676248...85f1`, gas 5,629,582. Runtime 17,714 B (EIP-170 limit 24,576). |
-| `SottoEscrow`         | `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` | Created inside the `SottoRFQ` constructor, so it cannot be swapped. Runtime 7,062 B.       |
+| `SottoEscrow`         | `0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE` | Created inside the `SottoRFQ` constructor, so it cannot be swapped. Runtime 7,062 B.       |
 | cUSDCMock             | `0xbD875FBC6048461f703691793049Da082CeF9e78` | ERC-7984 confidential token. Settlement asset.                                             |
 | USDCMock              | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` | Public faucet token behind cUSDCMock; `mint` is open.                                      |
 
 Live RFQs on that deployment:
 
-| RFQ | Bids        | Encrypted budget | Outcome                                                                                                                                | What it demonstrates                                                                                                                                                                                                                                                                                                                   |
-| --- | ----------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #0  | 3           | 45,000 cUSDCMock | Seller C wins at 40,000. Buyer 45,000 to 5,000; C 80,900 to 120,900; losing seller A balance handle `0x0`.                             | First full funded auction on the hardened contract: escrow, KMS funding attestation, FHE close, atomic settlement, live denials.                                                                                                                                                                                                       |
-| #1  | 6 (the cap) | 45,000 cUSDCMock | Seller C wins at 40,000. Live 6-bid `close()` used 1,850,347 gas. Bid D at 46,000 was excluded by the encrypted budget gate.           | Maximum-size auction under the 20M HCU limit.                                                                                                                                                                                                                                                                                          |
-| #2  | 3           | 1,000 cUSDCMock  | Seller C wins at 900. Buyer 5,000 to 4,100; C 160,900 to 161,800; losing seller handle `0x0`. 223 mixnet calls, 0 bypasses.            | GATE D: complete RFQ over the Nym mixnet, 13 of 13 checks `[ok]`, seven live `NOT_ENTITLED` denials.                                                                                                                                                                                                                                   |
-| #10 | 2           | 1,000 cUSDCMock  | Seller A (`0xBe48...C9a6`) wins at 950. The third bid was mined 3 s after the 3-minute deadline and reverted.                          | First MetaMask wallet run (2026-12-25): create, attest, two bids, close, reveal, settlement; exposed lost pre-mining time and 1 gwei gas.                                                                                                                                                                                              |
-| #11 | 3           | 1,000 cUSDCMock  | Seller C (`0xE609...CDD4`, bid #2) wins at 900. All three bids landed inside the 5-minute window; buyer gas 0.000395 tBNB at 0.1 gwei. | Second MetaMask wallet run (2026-12-26) with the 60 s buffer live; close, reveal and settlement; read-only post-settlement audit, 49 of 49 relayer checks.                                                                                                                                                                             |
-| #12 | 3           | 1,000 cUSDCMock  | Seller C (`0x65D3...F227`, bid #2) wins at 900. All three bids landed inside the 5-minute window (bid #2 64 s before the deadline).    | Third MetaMask wallet run (2026-12-26), first on the post-fix build: role rotation by the owner; on-camera own-bid DECRYPT clicks for all three sellers and the winner payout; clean private-view resets on observed wallet switches; read-only post-settlement audit, 46 of 46 relayer checks. Refusal probe offered but not clicked. |
+| RFQ | Bids        | Encrypted budget | Outcome                                                                                                                                    | What it demonstrates                                                                                                                                                                                                                                                                                                                   |
+| --- | ----------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #0  | 3           | 45,000 cUSDCMock | Seller C wins at 40,000. Buyer 45,000 to 5,000; C 80,900 to 120,900; losing seller A balance handle `0x0`.                                 | First full funded auction on the hardened contract: escrow, KMS funding attestation, FHE close, atomic settlement, live denials.                                                                                                                                                                                                       |
+| #1  | 6 (the cap) | 45,000 cUSDCMock | Seller C wins at 40,000. Live 6-bid `close()` used 1,850,347 gas. Bid D at 46,000 was excluded by the encrypted budget gate.               | Maximum-size auction under the 20M HCU limit.                                                                                                                                                                                                                                                                                          |
+| #2  | 3           | 1,000 cUSDCMock  | Seller C wins at 900. Buyer 5,000 to 4,100; C 160,900 to 161,800; losing seller handle `0x0`. 223 mixnet calls, 0 bypasses.                | GATE D: complete RFQ over the Nym mixnet, 13 of 13 checks `[ok]`, seven live `NOT_ENTITLED` denials.                                                                                                                                                                                                                                   |
+| #10 | 2           | 1,000 cUSDCMock  | Seller A (`0xBe48...C9a6`) wins at 950. The third bid was mined 3 s after the 3-minute deadline and reverted.                              | First MetaMask wallet run (2026-12-25): create, attest, two bids, close, reveal, settlement; exposed lost pre-mining time and 1 gwei gas.                                                                                                                                                                                              |
+| #11 | 3           | 1,000 cUSDCMock  | Seller C (`0xE609...CDD4`, bid #2) wins at 900. All three bids landed inside the 5-minute window; buyer gas 0.000395 tBNB at 0.1 gwei.     | Second MetaMask wallet run (2026-12-26) with the 60 s buffer live; close, reveal and settlement; read-only post-settlement audit, 49 of 49 relayer checks.                                                                                                                                                                             |
+| #12 | 3           | 1,000 cUSDCMock  | Seller C (`0x65D3...F227`, bid #2) wins at 900. All three bids landed inside the 5-minute window (bid #2 64 s before the deadline).        | Third MetaMask wallet run (2026-12-26), first on the post-fix build: role rotation by the owner; on-camera own-bid DECRYPT clicks for all three sellers and the winner payout; clean private-view resets on observed wallet switches; read-only post-settlement audit, 46 of 46 relayer checks. Refusal probe offered but not clicked. |
+| #18 | 3           | 1,000 cUSDCMock  | Seller agent (`0xFfc1...b11c`) wins at 797 (18 days). Buyer 1,506 to 709; agent 0 to 797 cUSDCMock, then withdraws 797 to public USDCMock. | Post-submission seller agent (2026-12-28): private cost model, sealed bid, ERC-8004 identity 3469 plus buyer feedback, withdrawal, over the Nym mixnet; 299 mixnet calls, 23 of 23 checks, 0 bypasses.                                                                                                                                 |
 
 Amounts in the table come from the run logs. On chain they exist only as ciphertext handles; the
 only publicly decrypted values per RFQ are the funding bit and the winner index. Tx hashes (as
@@ -461,6 +466,84 @@ samples and limits: [ROUTING.md](ROUTING.md).
 
 ---
 
+## Seller agent (post-submission demo)
+
+This is a post-submission enhancement (2026-12-28). It does not change the deployed contracts, the
+web app, the four submission links or the submitted flow.
+
+`scripts/agent/` holds a small seller agent shared by a standalone CLI and a live demo run:
+
+- `cost-model.mjs` is a pure private pricing model:
+  `cost = baseCost + (perDayCost + capitalCostPerDay) * days`,
+  `target = ceil(cost * (1 + marginBps / 10000))` rounded up to whole cUSDC, and
+  `price = max(target, reservePrice)`. It refuses to bid when `days > maxDays`, when the price
+  would exceed `walkAwayPrice`, or when the contract bounds would be exceeded.
+- `agent-core.mjs` watches funded RFQs, checks the bid window, encrypts and submits one sealed
+  bid, checks settlement, decrypts its own cUSDCMock balance, withdraws to USDCMock, and keeps the
+  agent key and ERC-8004 identity state in gitignored files.
+- `erc8004.mjs` is an adapter stub over the canonical BSC testnet registries
+  (`0x8004A818BFB912233c491871b3d84c89A494BD9e` identity,
+  `0x8004B663056A597Dffe9eCcC1965A193B7388713` reputation). No custom contract was deployed.
+- `sotto-agent.mjs` is the standalone CLI (`price`, `watch`, `bid`, `status`, `register`, `record`,
+  `withdraw`; direct RPC or `--mixnet`). `agent-rfq-mixnet.mjs` is the live demo; `npm run agent:demo`
+  wraps it in the fresh-process supervisor.
+
+**Live run: RFQ #18, 2026-12-28.** The example private model (a repo file, not written on chain)
+priced an 18-day job at 797 cUSDC for a buyer with encrypted budget 1,000 and weights 60/40.
+Scripted rivals bid 950 cUSDC / 20 days (score 57,000,000,800) and 980 / 5 (score 58,800,000,200);
+the agent's sealed bid scored 47,820,000,720 and won index 2. Buyer 1,506 to 709 cUSDCMock, agent 0
+to 797 cUSDCMock. In the demo the buyer and scripted rivals funded their roles and the agent
+reused the identity `agentId 3469` (`0xFfc1cA8576f957db64702A1471A8fc093409b11c`) registered once
+beforehand with the direct-RPC CLI. Every request in the demo run itself went through the fail-closed
+Nym tunnel: **299 mixnet fetch calls, 0 bypasses, 0 app sockets, 955.4 s total** including the 600 s
+bid window, and **23 of 23 checks passed**. Raw evidence: `evidence/nym/agent-rfq.json` and
+`evidence/nym/agent-rfq.log`; full transaction table and read-only chain check:
+[PROOF.md](PROOF.md#rfq-18-seller-agent-over-the-nym-mixnet-post-submission-2026-12-28).
+
+| Step                                           | Tx                                                                                                                                         | Result                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Register agent identity (direct-RPC CLI, once) | `0x1fbfd79b63a21f927045c449d4ae91bbe149905ce53c029b3579b8231810faa3`                                                                       | `agentId 3469`, owner and agent wallet `0xFfc1...b11c`; gas 661,318                     |
+| `setAgentURI` (direct-RPC CLI, once)           | `0x20a1331e8418b0d4792c7c9f60f96dab6444edbc1f215493ba8e5586c3a090ae`                                                                       | Registration file names agentId 3469 and the registry; gas 203,430                      |
+| Buyer `createRfq`                              | `0x15e8dc2e542208579e9107e6bd8a30a0b84d7f0d43595037c4754b65b2df7adc`                                                                       | RFQ #18, deadline 2026-12-28T21:07:43Z; gas 1,263,888                                   |
+| Owner `attestFunding`                          | `0xbe9c2ba9085fba1973e05eba6490f4aa036a339fdff10b2c3a1e65faef013151`                                                                       | Funding bit `true`; gas 398,473                                                         |
+| Scripted seller A / B bids                     | `0x657107ce1d218983927a04f294954b519f0be86b216b4a4f9a5f417915367b00`, `0x47e5bf2ed0819b6ae6933d4ce18b55163f5628ce1fbfcaf83bd71453546e1885` | Sealed, 950 / 20 d and 980 / 5 d                                                        |
+| Agent `submitBid`                              | `0xebadf8ab89c49998a2f3b348fd7e445ff17135cd2150a699592d8df2242a96c2`                                                                       | Sealed bid index 2, 797 cUSDC / 18 d; gas 693,081                                       |
+| Owner `close`                                  | `0xe71c0a52abbbc6b6cd07e3394bdaa81c77dbce18b45fdc5d6532c0dc062228a8`                                                                       | Winner index handle for 3 sealed bids; gas 1,046,558                                    |
+| Owner `finalizeReveal`                         | `0xa556c2fc574da075bc9a8fb3ea82d093094b798cd5c1e40c35e27b02855043f6`                                                                       | Winner index 2 is the agent; 797 paid, 203 refunded; gas 1,242,099                      |
+| Buyer `giveFeedback` (ERC-8004)                | `0x52b0df8fd9767b171717182b3abe4daaf6d00559757c369460e2e9ceba7897c0`                                                                       | `feedbackIndex 1`, value 100, tags `sotto-rfq` / `won`; no price or amount; gas 221,174 |
+| Agent `setOperator` and `unwrap`               | `0xa18c539061b5f4b7e9f852081d1f7bc2a68d75e94d9238e305b55c7285df58ea`, `0x5c39a3937e90ea9f09ec62d64306974ed77bcc4f5f67e4406fa30f18b6030e01` | 797 cUSDCMock to 797 public USDCMock; cUSDCMock left 0; the unwrap settled in one tx    |
+
+**What stays private, what becomes public.** The winning price is readable by the buyer and the
+agent only. In the run, the relayer returned `NOT_ENTITLED` for seller A, seller B and the owner
+reading the winning price, for the agent reading losing bid index 0, and for the buyer and owner
+reading the agent's cUSDCMock balance handle. On ERC-8004 the agentId, registration JSON, deal
+count (`0` to `1`) and rating (`100`) are public; the feedback file says the volume is not disclosed
+and carries no amount. The volume stays in the agent's cUSDCMock balance handle (ACL: agent only)
+until the optional withdrawal, which unshields to the public USDCMock ERC-20 and therefore makes
+the withdrawn 797 public from that transaction on.
+
+**Limits of this demo (not hidden):**
+
+- There is no delivery or fulfilment step. The demo ends at settlement, buyer feedback and
+  withdrawal; Sotto's contracts have no delivery proof or dispute window.
+- Because the budget and weights are encrypted, the agent prices against its own stated
+  assumptions (18 days, example model), not the buyer's private weights or budget. It wins in this
+  scripted three-bid scenario; it is not a claim of profitability or of winning open competition.
+- The example cost model is a public repo file so the run is reproducible. Real use should keep the
+  model file private and gitignored, passed with `--model` from a path outside the repo.
+- ERC-8004 support is an adapter stub. Registration is a one-time setup, the mixnet demo reuses it,
+  and the buyer wallet sends the feedback; the agent cannot rate itself because the registry
+  rejects self-feedback. Earlier test history exists on chain (old test identity `agentId 3464`,
+  RFQs #14 and #15); it is not used as evidence for this demo.
+- Public mixnet setup is flaky. Before this passing run, several supervised attempts failed during
+  IPR handshake timeouts; this run's tunnel came up in 9.8 s and the run finished without a process
+  retry. Nine background `validator.nymtech.net` requests were refused before I/O by the fail-closed
+  guard and the detector stayed clean. This is one passing run, not a reliability benchmark.
+- Relayer and encrypt calls over the public mixnet take tens of seconds: this run encrypted the
+  three buyer/rival inputs in 116.9 s and the agent's quote, encryption and bid in 59.2 s.
+
+---
+
 ## Repository layout
 
 ```
@@ -476,8 +559,9 @@ scripts/
   export-web-abi.mjs      regenerates web/src/lib/abi.ts from Hardhat artifacts
   artifact-size.mjs       runtime bytecode sizes against EIP-170
   nym/                    Nym mixnet reference client, bypass detector, key fetch, latency, GATE D
+  agent/                  seller agent: private cost model, shared core, ERC-8004 stub, CLI, mixnet demo
 web/                      Next.js 16 app: /, /buyer, /seller, /observer, /rfq/[id], /api/rpc, /api/sepolia
-evidence/nym/             raw logs and JSON behind every Nym number in ROUTING.md
+evidence/nym/             raw logs and JSON behind every Nym number in ROUTING.md (incl. agent-rfq.*)
 evidence/live/            live testnet run logs for RFQ #0 and #1
 ROUTING.md                Nym flow inventory, bypass detector, IP diff, latency, key fetch, GATE D, limits
 ARCHITECTURE.md           contracts, clients, lifecycle, ACL table
@@ -529,7 +613,7 @@ npm run build && npm run start
 | `RPC_URL`                  | none                                         | Optional server-only upstream override used by `/api/rpc` (for example a keyed RPC).                                   |
 | `SEPOLIA_RPC_URL`          | `https://sepolia.drpc.org`                   | Server-only upstream for `/api/sepolia`, which carries the FHE SDK's `KMSGeneration` key check.                        |
 | `NEXT_PUBLIC_SOTTO_RFQ`    | `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` | `SottoRFQ(cUSDCMock)` on BSC testnet.                                                                                  |
-| `NEXT_PUBLIC_SOTTO_ESCROW` | `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` | Escrow created by that `SottoRFQ`.                                                                                     |
+| `NEXT_PUBLIC_SOTTO_ESCROW` | `0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE` | Escrow created by that `SottoRFQ`.                                                                                     |
 | `TRUST_PROXY_HEADERS`      | none                                         | Set to `1` only behind a reverse proxy that overwrites `x-real-ip`; Vercel platform headers are trusted automatically. |
 
 The app has no database, no accounts and no custodian: static pages, one dynamic route
@@ -561,6 +645,27 @@ node scripts/nym/inspect-rfq.mjs               # read-only inspector: RFQs, depo
 up with dust tBNB from the deployer, runs the full lifecycle and checks balances, ACLs and live
 decryption denials. State files (`.env`, `.sotto-wallets.json`, `.sotto-address`, `.cache/`) are
 gitignored.
+
+### Seller agent scripts (post-submission)
+
+```bash
+npm run test:agent                                      # 6 offline cost-model tests
+npm run agent -- price                                  # quote from the example model, no network
+npm run agent -- status                                 # agent wallet, agentId, balances, ERC-8004 deal count
+npm run agent -- watch --lookback 3                     # list open funded RFQs on direct RPC
+node scripts/nym/supervise.mjs -- node scripts/agent/sotto-agent.mjs watch --mixnet
+npm run agent:demo                                      # full live RFQ + agent + ERC-8004 + withdraw over the mixnet
+```
+
+Any CLI command accepts `--mixnet` to route every request through the fail-closed Nym transport and
+`--model <path>` to load a private cost model from outside the repo. `register` registers the agent
+identity once, `record --rfq <id>` sends buyer feedback, and `withdraw` unshields the agent's
+cUSDCMock balance to public USDCMock. `npm run agent:demo` runs `agent-rfq-mixnet.mjs --deadline 600
+--save` under the fresh-process supervisor, writes `evidence/nym/agent-rfq.{json,log}`, and needs
+the buyer and seller wallets in `.sotto-wallets.json` plus a funded buyer (the agent key is created
+on first use in the same gitignored file). Registration and the demo are separate on purpose: the
+recorded demo reused `agentId 3469` and did not re-register. Public mixnet runs can take minutes and
+may need supervisor retries before the tunnel comes up.
 
 ### Nym mixnet scripts
 
@@ -620,6 +725,8 @@ Notes for reproducing the live mixnet runs:
 | Nym offline tests                                                       | `bypass.test.mjs` 5 of 5, `fhe-key.test.mjs` 2 of 2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `node --test scripts/nym/bypass.test.mjs scripts/nym/fhe-key.test.mjs`                     |
 | Nym live smoke test                                                     | 1 of 1, 0 bypasses, 3 mixnet calls, tunnel setup 11.8 s                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `evidence/nym/mixnet-test.log`                                                             |
 | Nym GATE D                                                              | 13 of 13 checks `[ok]`, 223 mixnet calls, 0 bypasses, 508.4 s including the 210 s bid window                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `evidence/nym/e2e-rfq.json`, `e2e-rfq.log`                                                 |
+| Seller agent over the mixnet (post-submission)                          | RFQ #18 (2026-12-28): agentId 3469 priced 797 cUSDC / 18 days, won index 2, ERC-8004 buyer feedback 100 (deal count 0 to 1), withdrew 797 to public USDCMock; 23 of 23 checks, 299 mixnet calls, 0 bypasses, 955.4 s                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `evidence/nym/agent-rfq.json`, `agent-rfq.log`                                             |
+| Agent cost model unit tests                                             | 6 passing (example price, reserve floor, walk-away ceiling, max days, rounding with margin, malformed inputs)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `npm run test:agent`                                                                       |
 
 **GATE C status:** active work, buyer independence, mobile creation and the seller-side steps
 are owner-attested, and the owner reports that the owner and others fact-checked them. On
@@ -682,6 +789,13 @@ routing through the mixnet. The full claim-to-evidence map is
   correlation. Tunnel setup is clearnet by necessity. Bulk throughput is about 5 KiB/s effective
   (8 KiB/s ceiling), which is why the CRS is fetched once and cached. The hosted web app does not
   use the mixnet.
+- **Seller agent (post-submission).** The agent demo stops at settlement, ERC-8004 feedback and
+  withdrawal; there is no delivery or fulfilment step. It prices against its own assumptions
+  because the buyer's budget and weights are encrypted. The example cost model is public in the
+  repo; real use should keep it private. ERC-8004 is an adapter stub, the buyer wallet records
+  feedback (self-feedback is rejected), and withdrawing to public USDCMock makes the amount public.
+  Public mixnet setup is flaky and was retried before the passing run; earlier test identity
+  `agentId 3464` and RFQs #14/#15 are prior test history, not evidence.
 - **Testnet only.** No external audit. Mainnet needs an audit, a production confidential
   settlement asset with a relayer SLA, and seller identity with a bond.
 

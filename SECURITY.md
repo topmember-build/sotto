@@ -36,7 +36,7 @@ Out of scope:
 | Contract                     | Address                                      |
 | ---------------------------- | -------------------------------------------- |
 | `SottoRFQ(cUSDCMock)`        | `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` |
-| `SottoEscrow`                | `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` |
+| `SottoEscrow`                | `0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE` |
 | cUSDCMock (settlement asset) | `0xbD875FBC6048461f703691793049Da082CeF9e78` |
 | USDCMock (faucet token)      | `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC` |
 

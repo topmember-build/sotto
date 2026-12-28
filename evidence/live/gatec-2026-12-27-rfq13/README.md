@@ -193,7 +193,7 @@ before the deadline.
 
 Contracts: `SottoRFQ` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3`, `SottoEscrow`
 `0x6ce3f44522c5d0800ce3f209615ffb6dab9c3dbe` (checksum form
-`0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE`).
+`0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE`).
 
 | Event                                                               | Block     | UTC (2026-12-27) | Transaction                                                          | Gas       | Fee (tBNB)   | From                  |
 | ------------------------------------------------------------------- | --------- | ---------------- | -------------------------------------------------------------------- | --------- | ------------ | --------------------- |

@@ -9,7 +9,7 @@ below.
 - `SottoRFQ(cUSDCMock)`: `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` (deployment tx
   `0x126762481ec1557eeaef10b904b834039d4e292d27618de8152aa2ddb03a85f1`, gas 5,629,582; runtime
   17,714 B against the 24,576 B EIP-170 limit).
-- `SottoEscrow` (created in the constructor): `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE`
+- `SottoEscrow` (created in the constructor): `0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE`
   (runtime 7,062 B).
 - cUSDCMock (confidential settlement asset, ERC-7984): `0xbD875FBC6048461f703691793049Da082CeF9e78`.
 - USDCMock (public faucet token behind it): `0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`.
@@ -55,9 +55,11 @@ and `npm run web:build` clean.
 
 ## 2. Live funded auctions on BSC testnet
 
-All three RFQs used the real testnet relayer and KMS, the real cUSDCMock token, and the same
-deployed `SottoRFQ` and `SottoEscrow`. Raw logs: `evidence/live/rfq0-deploy.log`,
-`evidence/live/rfq0-resume.log`, `evidence/live/rfq1-6bids.log`, and `evidence/nym/e2e-rfq.log`.
+RFQs #0, #1 and #2 used the real testnet relayer and KMS, the real cUSDCMock token, and the same
+deployed `SottoRFQ` and `SottoEscrow`. The post-submission seller agent run (RFQ #18) used the same
+deployment and token, plus the canonical ERC-8004 registries on BSC testnet. Raw logs:
+`evidence/live/rfq0-deploy.log`, `evidence/live/rfq0-resume.log`, `evidence/live/rfq1-6bids.log`,
+`evidence/nym/e2e-rfq.log`, `evidence/nym/agent-rfq.log` and `evidence/nym/agent-rfq.json`.
 
 ### RFQ #0: 3 bids
 
@@ -122,6 +124,59 @@ Settlement: buyer 5,000 to 4,100 (paid 900); winner 160,900 to 161,800; losing s
 handle `0x0`. 223 mixnet fetch calls, 0 bypasses, 13 of 13 checks `[ok]`, seven live
 `NOT_ENTITLED` denials. Full evidence: `evidence/nym/e2e-rfq.json`, `e2e-rfq.log`,
 `e2e-rfq-run.log`, ROUTING.md section 7.
+
+### RFQ #18: seller agent over the Nym mixnet (post-submission, 2026-12-28)
+
+Post-submission enhancement, separate from the submitted RFQ #0 to #2 evidence. All transactions
+below succeeded (`status=success`) and were independently re-read on 2026-12-28 through
+`https://bsc-testnet.bnbchain.org` (block 151179772), because `bsc-testnet-rpc.publicnode.com` no
+longer served the two earlier registration receipts. Evidence: `evidence/nym/agent-rfq.json` and
+`evidence/nym/agent-rfq.log`.
+
+| Step                                                  | Tx                                                                   | Gas / result                                                                                                |
+| ----------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Register agent identity (direct-RPC CLI, once)        | `0x1fbfd79b63a21f927045c449d4ae91bbe149905ce53c029b3579b8231810faa3` | 661,318; block 151152962; agentId 3469, owner and agent wallet `0xFfc1cA8576f957db64702A1471A8fc093409b11c` |
+| `setAgentURI` (direct-RPC CLI, once)                  | `0x20a1331e8418b0d4792c7c9f60f96dab6444edbc1f215493ba8e5586c3a090ae` | 203,430; block 151152984; registration names agentId 3469 and the registry                                  |
+| Buyer `createRfq` (budget 1,000 cUSDC, weights 60/40) | `0x15e8dc2e542208579e9107e6bd8a30a0b84d7f0d43595037c4754b65b2df7adc` | 1,263,888; block 151177854; RFQ #18                                                                         |
+| KMS public-decrypts the funding bit                   | n/a                                                                  | `true` at +194.4 s                                                                                          |
+| Owner `attestFunding`                                 | `0xbe9c2ba9085fba1973e05eba6490f4aa036a339fdff10b2c3a1e65faef013151` | 398,473; block 151177891                                                                                    |
+| Scripted seller A `submitBid` (950, 20 d)             | `0x657107ce1d218983927a04f294954b519f0be86b216b4a4f9a5f417915367b00` | 705,173; block 151177905                                                                                    |
+| Scripted seller B `submitBid` (980, 5 d)              | `0x47e5bf2ed0819b6ae6933d4ce18b55163f5628ce1fbfcaf83bd71453546e1885` | 690,571; block 151177916                                                                                    |
+| Seller agent `submitBid` (797 cUSDC, 18 d)            | `0xebadf8ab89c49998a2f3b348fd7e445ff17135cd2150a699592d8df2242a96c2` | 693,081; block 151178047; index 2                                                                           |
+| Owner `close`                                         | `0xe71c0a52abbbc6b6cd07e3394bdaa81c77dbce18b45fdc5d6532c0dc062228a8` | 1,046,558; block 151179181                                                                                  |
+| KMS public-decrypts the winner index                  | n/a                                                                  | index 2 at +800.9 s                                                                                         |
+| Owner `finalizeReveal`                                | `0xa556c2fc574da075bc9a8fb3ea82d093094b798cd5c1e40c35e27b02855043f6` | 1,242,099; block 151179235; agent paid 797, buyer refunded 203                                              |
+| Buyer `giveFeedback` (ERC-8004)                       | `0x52b0df8fd9767b171717182b3abe4daaf6d00559757c369460e2e9ceba7897c0` | 221,174; block 151179406; feedback index 1                                                                  |
+| Agent `setOperator` (wrapper)                         | `0xa18c539061b5f4b7e9f852081d1f7bc2a68d75e94d9238e305b55c7285df58ea` | 51,234; block 151179431                                                                                     |
+| Agent `unwrap` request                                | `0x5c39a3937e90ea9f09ec62d64306974ed77bcc4f5f67e4406fa30f18b6030e01` | 598,533; block 151179485; 797 cUSDCMock to 797 USDCMock                                                     |
+
+Result: **PASS**, 23 of 23 checks, 299 mixnet fetch calls, 0 bypasses, 0 app sockets, 955.4 s total
+including the 600 s bid window. The agent priced from the private model at 797 cUSDC / 18 days
+(score 47,820,000,720) against scripted rivals A (score 57,000,000,800) and B (58,800,000,200).
+Buyer cUSDCMock 1,506 to 709; agent cUSDCMock 0 to 797, then 0 after withdrawal; agent public
+USDCMock 0 to 797. The unwrap settled in one transaction; the SDK's follow-up `finalizeUnwrap`
+reverted with "The unwrap request is already finalized; the funds were delivered.", which
+`withdrawProceeds` treats as success only after confirming the public USDCMock balance rose by 797,
+so `finalizeTxHash` is null and `recoveredFrom` records the message.
+
+Independent read-only chain check (`https://bsc-testnet.bnbchain.org`, block 151179772): RFQ #18
+`getRfq` has `winnerIndex=2`, `winner=0xFfc1...b11c`, `closed=true`, `revealed=true`, `funding=1`,
+`bidCount=3`; `getBid(18, 2)` is the agent; ERC-8004 `ownerOf(3469)` and `getAgentWallet(3469)` are
+the agent wallet; `tokenURI(3469)` decodes to the registration naming agentId 3469 and the canonical
+registry; `getClients(3469)` is `[buyer]`; `getLastIndex(3469, buyer)` is 1; `getSummary(3469,
+[ buyer ], "sotto-rfq", "")` is 100 with 0 decimals; `readFeedback` returns 100, 0, `sotto-rfq`,
+`won`, not revoked; public USDCMock balance is 797. All 12 receipts are `status=success`; logs have
+no price or amount in the feedback JSON.
+
+Privacy: ACL ALLOW on the winning price for buyer and agent only; DENY for owner, seller A and
+seller B; DENY for the agent on losing bid index 0 and on the budget; DENY for the buyer and owner
+on the agent's cUSDCMock balance handle. All 6 live attempts returned `NOT_ENTITLED`. The agent's
+self-feedback simulation reverted "Self-feedback not allowed", so the buyer wallet recorded the
+deal. The deal volume stays in the agent-only cUSDCMock balance handle
+`0x45b900529823b7cad2ea83d2eab43bd394d2078145ff00000000000000610500`; the feedback file says the
+volume is not disclosed. Withdrawal to public USDCMock makes the 797 public from that transaction
+on. Earlier test history (old identity agentId 3464, RFQs #14 and #15, and abandoned RFQ #16) is not
+part of this evidence.
 
 ### Live blindness: ACL view plus real relayer denials
 
@@ -313,19 +368,20 @@ evidence/live/gatec-2026-12-27-rfq13`): first run at 08:45:56Z (block 150888848)
 
 All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING.md).
 
-| Claim                                                                         | Evidence                                                                                                                                                                                                                                                                                         |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Every app-phase request rides the tunnel                                      | Flow inventory in ROUTING.md section 2; detector summary in the latency and GATE D runs. Hosts: BSC testnet RPC, Sepolia RPC (the SDK's `KMSGeneration` key check), the Zama relayer and the Zama key bucket.                                                                                    |
-| The bypass detector catches a deliberate clearnet leak                        | `node --test scripts/nym/bypass.test.mjs`: 5 of 5 pass offline, including a direct loopback TCP connection during the app phase that throws `BypassDetectedError`.                                                                                                                               |
-| The app-phase global fetch guard fails closed                                 | `bypass.test.mjs` exercises `createGuardFetch` directly: a non-allowlisted host throws `ClearnetBlockedError`, is recorded in `blocked`, and never reaches the tunnel fetch; a `data:` probe goes to the real fetch.                                                                             |
-| A live mixnet smoke test stays clean                                          | `evidence/nym/mixnet-test.log`: 1 of 1 pass, tunnel setup 11.8 s, 3 mixnet calls, 0 bypasses.                                                                                                                                                                                                    |
-| Ranged FHE key and CRS fetch is byte-exact and cached                         | `node --test scripts/nym/fhe-key.test.mjs`: 2 of 2 pass.                                                                                                                                                                                                                                         |
-| Source IP changes through the mixnet                                          | `evidence/nym/ip-diff.txt`: direct `102.91.4.240`, mixnet exit `89.36.161.169`.                                                                                                                                                                                                                  |
-| Latency of real flows, direct vs mixnet, 5 runs each                          | `evidence/nym/latency.json` + `latency.md`, ROUTING.md section 5: medians `rpc-read` 245 to 1,029 ms, `relayer-decrypt` 3,461 to 5,131 ms, `tx-submit` 1,227 to 1,883 ms; 0 bypasses.                                                                                                            |
-| Cold FHE key and CRS fetch over the mixnet                                    | `evidence/nym/fhe-key-cold.log` and ROUTING.md section 6: 956.9 s total, cached afterwards.                                                                                                                                                                                                      |
-| A complete funded RFQ runs over the mixnet (GATE D)                           | PASS on RFQ #2 (`evidence/nym/e2e-rfq.log`, `e2e-rfq.json`, ROUTING.md section 7): 223 mixnet calls, 0 bypasses, 13 of 13 checks `[ok]`, 508.4 s including the 210 s bid window, 7 live `NOT_ENTITLED` denials.                                                                                  |
-| The mixnet client survives a stalled request without falling back to clearnet | `createResilientFetch` in `scripts/nym/transport.mjs`: 40 s bounded attempts, 3 tries through `mixFetch` only, duplicate raw-tx broadcasts mapped to their own hash; a bare "nonce too low" is not treated as success. Added after the first GATE D attempt died on one unanswered viem request. |
-| Refused non-allowlisted calls are recorded                                    | GATE D logged 3 refusals from the Nym client's background node-set refresh to `validator.nymtech.net`; the guard threw before any I/O, 0 bypasses, and the run passed.                                                                                                                           |
+| Claim                                                                                 | Evidence                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Every app-phase request rides the tunnel                                              | Flow inventory in ROUTING.md section 2; detector summary in the latency and GATE D runs. Hosts: BSC testnet RPC, Sepolia RPC (the SDK's `KMSGeneration` key check), the Zama relayer and the Zama key bucket.                                                                                                      |
+| The bypass detector catches a deliberate clearnet leak                                | `node --test scripts/nym/bypass.test.mjs`: 5 of 5 pass offline, including a direct loopback TCP connection during the app phase that throws `BypassDetectedError`.                                                                                                                                                 |
+| The app-phase global fetch guard fails closed                                         | `bypass.test.mjs` exercises `createGuardFetch` directly: a non-allowlisted host throws `ClearnetBlockedError`, is recorded in `blocked`, and never reaches the tunnel fetch; a `data:` probe goes to the real fetch.                                                                                               |
+| A live mixnet smoke test stays clean                                                  | `evidence/nym/mixnet-test.log`: 1 of 1 pass, tunnel setup 11.8 s, 3 mixnet calls, 0 bypasses.                                                                                                                                                                                                                      |
+| Ranged FHE key and CRS fetch is byte-exact and cached                                 | `node --test scripts/nym/fhe-key.test.mjs`: 2 of 2 pass.                                                                                                                                                                                                                                                           |
+| Source IP changes through the mixnet                                                  | `evidence/nym/ip-diff.txt`: direct `102.91.4.240`, mixnet exit `89.36.161.169`.                                                                                                                                                                                                                                    |
+| Latency of real flows, direct vs mixnet, 5 runs each                                  | `evidence/nym/latency.json` + `latency.md`, ROUTING.md section 5: medians `rpc-read` 245 to 1,029 ms, `relayer-decrypt` 3,461 to 5,131 ms, `tx-submit` 1,227 to 1,883 ms; 0 bypasses.                                                                                                                              |
+| Cold FHE key and CRS fetch over the mixnet                                            | `evidence/nym/fhe-key-cold.log` and ROUTING.md section 6: 956.9 s total, cached afterwards.                                                                                                                                                                                                                        |
+| A complete funded RFQ runs over the mixnet (GATE D)                                   | PASS on RFQ #2 (`evidence/nym/e2e-rfq.log`, `e2e-rfq.json`, ROUTING.md section 7): 223 mixnet calls, 0 bypasses, 13 of 13 checks `[ok]`, 508.4 s including the 210 s bid window, 7 live `NOT_ENTITLED` denials.                                                                                                    |
+| A seller agent bids, records feedback and withdraws over the mixnet (post-submission) | PASS on RFQ #18 (`evidence/nym/agent-rfq.log`, `agent-rfq.json`, ROUTING.md section 7b): agentId 3469 wins at 797 cUSDC / 18 days, buyer feedback 100 (deal count 0 to 1), 797 withdrawn to public USDCMock; 299 mixnet calls, 0 bypasses, 0 app sockets, 23 of 23 checks, 6 live `NOT_ENTITLED` denials, 955.4 s. |
+| The mixnet client survives a stalled request without falling back to clearnet         | `createResilientFetch` in `scripts/nym/transport.mjs`: 40 s bounded attempts, 3 tries through `mixFetch` only, duplicate raw-tx broadcasts mapped to their own hash; a bare "nonce too low" is not treated as success. Added after the first GATE D attempt died on one unanswered viem request.                   |
+| Refused non-allowlisted calls are recorded                                            | GATE D logged 3 refusals from the Nym client's background node-set refresh to `validator.nymtech.net`; the guard threw before any I/O, 0 bypasses, and the run passed.                                                                                                                                             |
 
 ## 5. Evidence status and remaining limits
 
@@ -363,6 +419,14 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
   seller steps end to end; active-work timing under 90 seconds (RFQ #13 chain
   create-to-settlement was 6 min 45 s including about 59 s deadline wait, which is not an
   active-work measurement by itself).
+- Seller agent demo (post-submission, RFQ #18): no delivery or fulfilment step; the agent prices
+  against its own stated assumptions because the buyer's weights and budget are encrypted; the
+  example cost model is public in the repo (real use should keep it private); ERC-8004 support is
+  an adapter stub and the buyer wallet records feedback, the agent cannot rate itself; withdrawing
+  to public USDCMock makes the amount public; registration of agentId 3469 was a one-time
+  direct-RPC CLI step before the mixnet demo, which reused it; earlier test history (agentId 3464,
+  RFQs #14 and #15, abandoned RFQ #16) is not evidence; this is one passing run, and public mixnet
+  setup was flaky before it (supervisor retries).
 - Mainnet deployment and an external audit.
 - The browser app routing through the mixnet (the Node reference client is the tested path).
 

@@ -1,0 +1,166 @@
+[+0.0s] [agent] private cost model (scripts/agent/cost-model.example.json) priced the sealed bid at 797 cUSDC, delivery 18 days
+[+0.0s]         score 47820000720 vs scripted rivals A=57000000800, B=58800000200 (lower wins)
+[+9.8s] [0] Nym tunnel ready in 9.8s; key cache .cache/nym/fhe-key-97
+[+9.8s] FHE key loaded from disk cache (33018 B public key, 4571368 B CRS)
+[+9.8s]     FHE key: disk cache (originally fetched over the mixnet)
+[+9.9s]         agent wallet 0xFfc1cA8576f957db64702A1471A8fc093409b11c
+[+21.6s]     escrow 0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE; rfqCount before 18
+[+22.4s] [1] gas check: owner 0.01178906174042663 tBNB
+[+26.1s]     dust: Transaction creation failed. <- Transaction creation failed. <- RPC Request failed. <- txp; retry 1/7 in 3s
+[+33.7s]     topped up buyer 0xe31D258140673614EC0195b1F2d20EB12EDE2b2A with 0.0004 tBNB (0x9452b0f58eb3e723a99315fb97ce57e10e931f1fd76245fc9c1b14f4ed20db6e)
+[+34.4s]     seller A has 0.00057467576508587 tBNB
+[+35.1s]     seller B has 0.00065980822855421 tBNB
+[+36.3s]     agent has 0.0003135252 tBNB
+[+37.2s]     owner after dust: 0.01138696174042663 tBNB
+[+37.2s] [2] agent ERC-8004 identity
+[+38.1s]     [erc8004] reusing registered identity agentId 3469
+[+38.1s] [3] buyer confidential balance + operator check
+[+57.7s]     buyer cUSDCMock balance 1506
+[+58.6s]     escrow already an operator for the buyer
+[+60.0s]     agent cUSDCMock balance before the deal: 0 (decrypted by the agent only)
+[+60.0s] [4] encrypting buyer inputs + 2 scripted seller bids via the Zama relayer over the mixnet
+[+176.9s]     encrypted 3 inputs in 116.9s
+[+176.9s] [5] buyer.createRfq (escrow pulls the encrypted budget)
+[+184.5s]     tx createRfq: 0x15e8dc2e542208579e9107e6bd8a30a0b84d7f0d43595037c4754b65b2df7adc (gas 1263888, block 151177854, nonce 36)
+[+185.1s]     rfq #18, deadline 2026-12-28T21:07:43.000Z (600s from block 151177843)
+[+185.8s]     funding=0 budgetHandle=0xca04ac5a9219b1d78d02fba37fdbf9fe190527332b0000000000000000610500
+[+185.8s] [6] KMS public-decrypts the funding bit; owner relays attestFunding
+[+194.4s]     funding bit = true -> FUNDED
+[+201.1s]     tx attestFunding: 0xbe9c2ba9085fba1973e05eba6490f4aa036a339fdff10b2c3a1e65faef013151 (gas 398473, block 151177891, nonce 155)
+[+201.1s] [7] scripted sellers submit sealed bids
+[+201.1s]     seller A (price 950, 20 days)
+[+205.7s]     tx submitBid: 0x657107ce1d218983927a04f294954b519f0be86b216b4a4f9a5f417915367b00 (gas 705173, block 151177905, nonce 11)
+[+205.7s]     seller B (price 980, 5 days)
+[+210.7s]     tx submitBid: 0x47e5bf2ed0819b6ae6933d4ce18b55163f5628ce1fbfcaf83bd71453546e1885 (gas 690571, block 151177916, nonce 10)
+[+210.7s] [8] agent watches the RFQ, prices from its private cost model, encrypts and submits one sealed bid
+[+214.3s]     [agent] RFQ #18 is funded, 2/6 bids, 566s to deadline
+[+214.3s]     [agent] private cost model priced the bid at 797 cUSDC, delivery 18 days
+[+265.3s]     [agent] encrypted (price, deliveryDays) with the Zama relayer
+[+269.8s]     tx submitBid: 0xebadf8ab89c49998a2f3b348fd7e445ff17135cd2150a699592d8df2242a96c2 (gas 693081, block 151178047, nonce 2)
+[+269.8s]     [agent] sealed bid stored at index 2: tx 0xebadf8ab89c49998a2f3b348fd7e445ff17135cd2150a699592d8df2242a96c2 (gas 693081)
+[+269.8s] [9] waiting for the deadline
+[+270.6s]     506s remaining
+[+279.3s]     498s remaining
+[+288.1s]     489s remaining
+[+297.1s]     480s remaining
+[+305.9s]     471s remaining
+[+314.6s]     463s remaining
+[+323.5s]     454s remaining
+[+332.5s]     445s remaining
+[+341.3s]     436s remaining
+[+351.7s]     426s remaining
+[+360.3s]     417s remaining
+[+370.0s]     407s remaining
+[+378.9s]     398s remaining
+[+387.7s]     389s remaining
+[+396.6s]     381s remaining
+[+405.6s]     372s remaining
+[+414.9s]     363s remaining
+[+423.9s]     354s remaining
+[+433.4s]     344s remaining
+[+442.4s]     335s remaining
+[+451.4s]     326s remaining
+[+460.3s]     317s remaining
+[+469.5s]     308s remaining
+[+478.7s]     299s remaining
+[+487.7s]     290s remaining
+[+497.7s]     281s remaining
+[+507.3s]     271s remaining
+[+517.1s]     261s remaining
+[+526.7s]     251s remaining
+[+536.4s]     242s remaining
+[+545.9s]     232s remaining
+[+555.6s]     223s remaining
+[+565.1s]     213s remaining
+[+574.6s]     203s remaining
+[+584.3s]     194s remaining
+[+593.9s]     184s remaining
+[+603.4s]     175s remaining
+[+613.1s]     165s remaining
+[+626.0s]     152s remaining
+[+635.7s]     142s remaining
+[+645.3s]     133s remaining
+[+654.9s]     123s remaining
+[+664.5s]     113s remaining
+[+674.1s]     104s remaining
+[+683.6s]     94s remaining
+[+693.2s]     85s remaining
+[+702.9s]     75s remaining
+[+712.3s]     66s remaining
+[+721.7s]     56s remaining
+[+731.4s]     47s remaining
+[+740.8s]     37s remaining
+[+750.3s]     27s remaining
+[+760.0s]     18s remaining
+[+769.5s]     8s remaining
+[+779.0s] [10] owner.close() : encrypted scoring + budget gate + argmin over 3 sealed bids
+[+788.5s]     tx close: 0xe71c0a52abbbc6b6cd07e3394bdaa81c77dbce18b45fdc5d6532c0dc062228a8 (gas 1046558, block 151179181, nonce 156)
+[+789.3s]     winnerIdxHandle=0x2eb092271b73c97ec341ae1cb7df28d63bf50ad73cff00000000000000610200
+[+789.3s] [11] KMS public-decrypts the winner index; owner relays finalizeReveal
+[+800.9s]     winner index = 2
+[+817.1s]     tx finalizeReveal: 0xa556c2fc574da075bc9a8fb3ea82d093094b798cd5c1e40c35e27b02855043f6 (gas 1242099, block 151179235, nonce 157)
+[+817.1s] [12] verifying settlement, ACL and decryption denials
+[+827.1s]     ACL ALLOW priceReadableByBuyer
+[+827.1s]     ACL ALLOW priceReadableByAgent
+[+827.1s]     ACL DENY  priceReadableByOwner
+[+827.1s]     ACL DENY  priceReadableBySellerA
+[+827.1s]     ACL DENY  priceReadableBySellerB
+[+827.1s]     ACL DENY  losingReadableByAgent
+[+827.1s]     ACL DENY  budgetReadableByAgent
+[+827.1s]     ACL DENY  budgetReadableByOwner
+[+843.0s]     agent decrypted the winning price = 797; buyer decrypted = 797
+[+845.3s]     [ok] denied: seller A decrypting the winning price (NOT_ENTITLED)
+[+847.6s]     [ok] denied: seller B decrypting the winning price (NOT_ENTITLED)
+[+849.8s]     [ok] denied: owner decrypting the winning price (NOT_ENTITLED)
+[+851.9s]     [ok] denied: agent decrypting losing bid idx 0 (seller A) (NOT_ENTITLED)
+[+854.6s]     [ok] denied: buyer decrypting the agent cUSDCMock balance handle (NOT_ENTITLED)
+[+857.6s]     [ok] denied: owner decrypting the agent cUSDCMock balance handle (NOT_ENTITLED)
+[+873.9s]     buyer cUSDCMock 1506 -> 709; agent cUSDCMock 0 -> 797
+[+873.9s]     agent's settled balance handle (ACL: agent only): 0x45b900529823b7cad2ea83d2eab43bd394d2078145ff00000000000000610500
+[+873.9s] [13] ERC-8004 reputation: buyer records the completed deal
+[+875.8s]     agent self-feedback attempt: rejected (Self-feedback not allowed)
+[+883.3s]     tx giveFeedback: 0x52b0df8fd9767b171717182b3abe4daaf6d00559757c369460e2e9ceba7897c0 (gas 221174, block 151179406, nonce 37)
+[+887.2s]     buyer 0xe31D258140673614EC0195b1F2d20EB12EDE2b2A recorded deal RFQ #18 for agentId 3469: feedback index 1, tx 0x52b0df8fd9767b171717182b3abe4daaf6d00559757c369460e2e9ceba7897c0
+[+887.2s]     public deal count 0 -> 1; summary value 100 (decimals 0)
+[+887.2s]     readFeedback: value=100 decimals=0 tag1=sotto-rfq tag2=won revoked=false
+[+887.2s] [14] agent withdraws: unshield cUSDCMock -> finalize -> public USDCMock
+[+894.0s]     [agent] wrapper set as cUSDCMock operator until 2^48-1: 0xa18c539061b5f4b7e9f852081d1f7bc2a68d75e94d9238e305b55c7285df58ea
+[+924.6s]     [agent] unwrap requested: 0x5c39a3937e90ea9f09ec62d64306974ed77bcc4f5f67e4406fa30f18b6030e01 (797 cUSDCMock -> USDCMock)
+[+934.8s]     [agent] unwrap request is already finalized (The unwrap request is already finalized; the funds were delivered.); USDCMock balance confirms delivery
+[+945.4s]     [agent] unwrap confirmed on chain by balances; withdrawn 797 USDCMock
+[+949.5s]     agent public USDCMock 0 -> 797; cUSDCMock left 0
+[+955.4s] [15] bypass detector: CLEAN (bypasses=0, appSockets=0, setup endpoints: 185.191.239.112:9001, 92.39.63.14:443)
+[+955.4s]      mixnet fetch calls: 299, blocked non-allowlisted requests: 9
+[+955.4s]        refused: https://validator.nymtech.net/api/v1/nym-nodes/rewarded-set (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+955.4s]        refused: https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/mixnodes/active?page=0 (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+955.4s]        refused: https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/entry-gateways?page=0 (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+955.4s]        refused: https://validator.nymtech.net/api/v1/nym-nodes/rewarded-set (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+955.4s]        refused: https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/mixnodes/active?page=0 (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+955.4s]        refused: https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/entry-gateways?page=0 (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+955.4s]        refused: https://validator.nymtech.net/api/v1/nym-nodes/rewarded-set (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+955.4s]        refused: https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/mixnodes/active?page=0 (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+955.4s]        refused: https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/entry-gateways?page=0 (refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drp)
+[+955.4s]   [ok] rfq id matches
+[+955.4s]   [ok] funding attested + funded
+[+955.4s]   [ok] escrow deposit settled (state 4)
+[+955.4s]   [ok] 3 sealed bids (A, B, agent)
+[+955.4s]   [ok] agent bid stored at index 2 for the agent wallet
+[+955.4s]   [ok] winner index is 2 (the agent)
+[+955.4s]   [ok] winner address is the agent
+[+955.4s]   [ok] RfqRevealed + WinnerPaid emitted
+[+955.4s]   [ok] winning price = the agent private-model price
+[+955.4s]   [ok] winning price readable by buyer and agent only
+[+955.4s]   [ok] agent cannot read the losing bid or the budget
+[+955.4s]   [ok] buyer paid exactly the winning price
+[+955.4s]   [ok] agent received exactly the winning price in cUSDCMock
+[+955.4s]   [ok] losing sellers hold no ciphertext balance
+[+955.4s]   [ok] all 6 live decryption denials held
+[+955.4s]   [ok] ERC-8004 identity: agent wallet owns the agentId
+[+955.4s]   [ok] ERC-8004 registration file names this agentId + registry
+[+955.4s]   [ok] ERC-8004 agent self-feedback rejected (buyer-only reputation)
+[+955.4s]   [ok] ERC-8004 buyer feedback recorded (deal count 0 -> 1)
+[+955.4s]   [ok] ERC-8004 feedback reads back: 100, 0 decimals, sotto-rfq/won, not revoked
+[+955.4s]   [ok] ERC-8004 feedback discloses no price or amount
+[+955.4s]   [ok] withdraw: agent unshielded exactly the settlement to public USDCMock (cUSDC left 0)
+[+955.4s]   [ok] bypass detector clean (0 app-phase bypasses)
+[+955.4s] PASS: agent won RFQ #18 over the Nym mixnet, 0 bypasses, 299 mixnet requests, 955s total

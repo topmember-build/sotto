@@ -1,0 +1,296 @@
+{
+  "kind": "sotto-agent-rfq-over-mixnet",
+  "at": "2026-12-28T20:54:46.918Z",
+  "network": "bsc-testnet",
+  "rpcHost": "bsc-testnet-rpc.publicnode.com",
+  "contracts": {
+    "rfq": "0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3",
+    "escrow": "0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE",
+    "cusdc": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "usdc": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+    "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+    "reputationRegistry": "0x8004B663056A597Dffe9eCcC1965A193B7388713"
+  },
+  "fheKey": {
+    "fromCache": true,
+    "fetchSeconds": null
+  },
+  "escrow": "0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE",
+  "agent": {
+    "address": "0xFfc1cA8576f957db64702A1471A8fc093409b11c",
+    "agentId": 3469,
+    "registry": "eip155:97:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+    "bid": {
+      "index": 2,
+      "price": "797000000",
+      "priceCusdc": "797",
+      "days": 18,
+      "txHash": "0xebadf8ab89c49998a2f3b348fd7e445ff17135cd2150a699592d8df2242a96c2",
+      "gasUsed": "693081"
+    },
+    "identity": {
+      "owner": "0xFfc1cA8576f957db64702A1471A8fc093409b11c",
+      "agentWallet": "0xFfc1cA8576f957db64702A1471A8fc093409b11c",
+      "registration": {
+        "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+        "name": "Sotto Seller Agent",
+        "description": "Sealed-bid seller agent on Sotto (BNB Chain). Watches funded RFQs, prices from a private cost model, and bids encrypted over Zama FHEVM. Bids are sealed; nothing here reveals the model.",
+        "image": "https://sotto-eight-iota.vercel.app/icon.svg",
+        "services": [
+          {
+            "name": "sotto",
+            "endpoint": "eip155:97:0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3",
+            "version": "1.0"
+          }
+        ],
+        "active": true,
+        "supportedTrust": ["reputation"],
+        "registrations": [
+          {
+            "agentRegistry": "eip155:97:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+            "agentId": 3469
+          }
+        ]
+      }
+    }
+  },
+  "deadline": "2026-12-28T21:07:43.000Z",
+  "rfqId": 18,
+  "reputation": {
+    "before": {
+      "agentId": 3469,
+      "clients": [],
+      "dealCount": 0,
+      "summaryValue": "0",
+      "summaryValueDecimals": 0,
+      "perClient": []
+    },
+    "after": {
+      "agentId": 3469,
+      "clients": ["0xe31D258140673614EC0195b1F2d20EB12EDE2b2A"],
+      "dealCount": 1,
+      "summaryValue": "100",
+      "summaryValueDecimals": 0,
+      "perClient": [
+        {
+          "client": "0xe31D258140673614EC0195b1F2d20EB12EDE2b2A",
+          "lastIndex": 1
+        }
+      ]
+    },
+    "feedback": {
+      "txHash": "0x52b0df8fd9767b171717182b3abe4daaf6d00559757c369460e2e9ceba7897c0",
+      "client": "0xe31D258140673614EC0195b1F2d20EB12EDE2b2A",
+      "feedbackIndex": 1,
+      "value": 100,
+      "valueDecimals": 0,
+      "tag1": "sotto-rfq",
+      "tag2": "won",
+      "endpoint": "eip155:97:0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3/rfq/18",
+      "feedbackHash": "0x4bf8e7df7c3ef95b60dc88c2058ff18461438ed7e560893f5c156d6933a021f8",
+      "feedback": {
+        "type": "sotto-deal-feedback-v1",
+        "rfq": "eip155:97:0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3/rfq/18",
+        "rfqId": 18,
+        "role": "seller",
+        "outcome": "won",
+        "settled": true,
+        "volume": "not disclosed: settled in cUSDCMock (ERC-7984), encrypted on chain"
+      }
+    },
+    "lastIndex": 1,
+    "lastIndexBefore": 0,
+    "readBack": {
+      "value": "100",
+      "valueDecimals": 0,
+      "tag1": "sotto-rfq",
+      "tag2": "won",
+      "isRevoked": false
+    },
+    "selfFeedbackBlocked": true
+  },
+  "withdraw": {
+    "attempted": true,
+    "ok": true,
+    "error": null,
+    "amount": "797000000",
+    "amountCusdc": "797",
+    "cusdcBalanceBefore": "797000000",
+    "cusdcBalanceAfter": "0",
+    "usdcBefore": "0",
+    "usdcAfter": "797000000",
+    "operatorTxHash": "0xa18c539061b5f4b7e9f852081d1f7bc2a68d75e94d9238e305b55c7285df58ea",
+    "unwrapTxHash": "0x5c39a3937e90ea9f09ec62d64306974ed77bcc4f5f67e4406fa30f18b6030e01",
+    "finalizeTxHash": null,
+    "finalizeGasUsed": null,
+    "recoveredFrom": "The unwrap request is already finalized; the funds were delivered."
+  },
+  "passed": true,
+  "checks": {
+    "rfq id matches": true,
+    "funding attested + funded": true,
+    "escrow deposit settled (state 4)": true,
+    "3 sealed bids (A, B, agent)": true,
+    "agent bid stored at index 2 for the agent wallet": true,
+    "winner index is 2 (the agent)": true,
+    "winner address is the agent": true,
+    "RfqRevealed + WinnerPaid emitted": true,
+    "winning price = the agent private-model price": true,
+    "winning price readable by buyer and agent only": true,
+    "agent cannot read the losing bid or the budget": true,
+    "buyer paid exactly the winning price": true,
+    "agent received exactly the winning price in cUSDCMock": true,
+    "losing sellers hold no ciphertext balance": true,
+    "all 6 live decryption denials held": true,
+    "ERC-8004 identity: agent wallet owns the agentId": true,
+    "ERC-8004 registration file names this agentId + registry": true,
+    "ERC-8004 agent self-feedback rejected (buyer-only reputation)": true,
+    "ERC-8004 buyer feedback recorded (deal count 0 -> 1)": true,
+    "ERC-8004 feedback reads back: 100, 0 decimals, sotto-rfq/won, not revoked": true,
+    "ERC-8004 feedback discloses no price or amount": true,
+    "withdraw: agent unshielded exactly the settlement to public USDCMock (cUSDC left 0)": true,
+    "bypass detector clean (0 app-phase bypasses)": true
+  },
+  "txList": [
+    {
+      "fn": "createRfq",
+      "from": "0xe31D258140673614EC0195b1F2d20EB12EDE2b2A",
+      "hash": "0x15e8dc2e542208579e9107e6bd8a30a0b84d7f0d43595037c4754b65b2df7adc",
+      "gas": "1263888",
+      "block": 151177854,
+      "nonce": 36
+    },
+    {
+      "fn": "attestFunding",
+      "from": "0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227",
+      "hash": "0xbe9c2ba9085fba1973e05eba6490f4aa036a339fdff10b2c3a1e65faef013151",
+      "gas": "398473",
+      "block": 151177891,
+      "nonce": 155
+    },
+    {
+      "fn": "submitBid",
+      "from": "0xCBc3024df96442Ea595800D6d9c7FB76F61406e4",
+      "hash": "0x657107ce1d218983927a04f294954b519f0be86b216b4a4f9a5f417915367b00",
+      "gas": "705173",
+      "block": 151177905,
+      "nonce": 11
+    },
+    {
+      "fn": "submitBid",
+      "from": "0xE599643e9dFfE390ECCcBF55118A4F0C45CaF12f",
+      "hash": "0x47e5bf2ed0819b6ae6933d4ce18b55163f5628ce1fbfcaf83bd71453546e1885",
+      "gas": "690571",
+      "block": 151177916,
+      "nonce": 10
+    },
+    {
+      "fn": "submitBid",
+      "from": "0xFfc1cA8576f957db64702A1471A8fc093409b11c",
+      "hash": "0xebadf8ab89c49998a2f3b348fd7e445ff17135cd2150a699592d8df2242a96c2",
+      "gas": "693081",
+      "block": 151178047,
+      "nonce": 2
+    },
+    {
+      "fn": "close",
+      "from": "0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227",
+      "hash": "0xe71c0a52abbbc6b6cd07e3394bdaa81c77dbce18b45fdc5d6532c0dc062228a8",
+      "gas": "1046558",
+      "block": 151179181,
+      "nonce": 156
+    },
+    {
+      "fn": "finalizeReveal",
+      "from": "0x65D3c0ceB69eC5Df8a39D053CF703148c39cF227",
+      "hash": "0xa556c2fc574da075bc9a8fb3ea82d093094b798cd5c1e40c35e27b02855043f6",
+      "gas": "1242099",
+      "block": 151179235,
+      "nonce": 157
+    },
+    {
+      "fn": "giveFeedback",
+      "from": "0xe31D258140673614EC0195b1F2d20EB12EDE2b2A",
+      "hash": "0x52b0df8fd9767b171717182b3abe4daaf6d00559757c369460e2e9ceba7897c0",
+      "gas": "221174",
+      "block": 151179406,
+      "nonce": 37
+    }
+  ],
+  "txs": {
+    "agentRegister": "0x1fbfd79b63a21f927045c449d4ae91bbe149905ce53c029b3579b8231810faa3",
+    "agentSetAgentURI": "0x20a1331e8418b0d4792c7c9f60f96dab6444edbc1f215493ba8e5586c3a090ae",
+    "agentBid": "0xebadf8ab89c49998a2f3b348fd7e445ff17135cd2150a699592d8df2242a96c2",
+    "finalizeReveal": "0xa556c2fc574da075bc9a8fb3ea82d093094b798cd5c1e40c35e27b02855043f6",
+    "feedback": "0x52b0df8fd9767b171717182b3abe4daaf6d00559757c369460e2e9ceba7897c0",
+    "agentSetOperator": "0xa18c539061b5f4b7e9f852081d1f7bc2a68d75e94d9238e305b55c7285df58ea",
+    "unwrapRequest": "0x5c39a3937e90ea9f09ec62d64306974ed77bcc4f5f67e4406fa30f18b6030e01",
+    "unwrapFinalize": null
+  },
+  "timingsMs": {
+    "total": 955401,
+    "encryptBuyerAndRivalsMs": 116896,
+    "agentBidMs": 59162
+  },
+  "detector": {
+    "phase": "app",
+    "setupEndpoints": ["185.191.239.112:9001", "92.39.63.14:443"],
+    "bypasses": 0,
+    "socketsObserved": 5,
+    "appSockets": 0
+  },
+  "mixnetCalls": 299,
+  "blocked": [
+    {
+      "url": "https://validator.nymtech.net/api/v1/nym-nodes/rewarded-set",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com)",
+      "at": 1798491591319
+    },
+    {
+      "url": "https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/mixnodes/active?page=0",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com)",
+      "at": 1798491591319
+    },
+    {
+      "url": "https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/entry-gateways?page=0",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com)",
+      "at": 1798491591319
+    },
+    {
+      "url": "https://validator.nymtech.net/api/v1/nym-nodes/rewarded-set",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com)",
+      "at": 1798491891325
+    },
+    {
+      "url": "https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/mixnodes/active?page=0",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com)",
+      "at": 1798491891325
+    },
+    {
+      "url": "https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/entry-gateways?page=0",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com)",
+      "at": 1798491891325
+    },
+    {
+      "url": "https://validator.nymtech.net/api/v1/nym-nodes/rewarded-set",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com)",
+      "at": 1798492191348
+    },
+    {
+      "url": "https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/mixnodes/active?page=0",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com)",
+      "at": 1798492191348
+    },
+    {
+      "url": "https://validator.nymtech.net/api/v2/unstable/nym-nodes/skimmed/entry-gateways?page=0",
+      "message": "refusing clearnet request to validator.nymtech.net: not an allowlisted host (bsc-testnet-rpc.publicnode.com, sepolia.drpc.org, relayer.testnet.zama.org, zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com)",
+      "at": 1798492191348
+    }
+  ],
+  "privacy": {
+    "costModel": "private to the agent: model inputs are not written on chain and not included in this evidence file",
+    "sealedBid": "submitted as ciphertext; only buyer and winner hold ACL access to the winning price handle",
+    "dealVolume": "kept as the agent's cUSDCMock balance handle 0x45b900529823b7cad2ea83d2eab43bd394d2078145ff00000000000000610500 (ACL: agent only); the ERC-8004 feedback entry carries no amount",
+    "withdrawNote": "after settlement the agent unshields to the public USDCMock ERC-20, so the withdrawn amount is public on USDCMock from that transaction on"
+  }
+}

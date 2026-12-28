@@ -12,17 +12,18 @@ measures what the mixnet costs.
 - **Mixnet client:** Node reference client in `scripts/nym/` on `@nymproject/mix-fetch@3.1.2`
   (smolmix tunnel, `node` build), viem 2.55.19, `@zama-fhe/sdk@3.9.2`.
 - **Contracts:** `SottoRFQ` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3` and its embedded escrow
-  `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` on BSC testnet (chain 97).
-- **Run dates:** 2026-12-20, 2026-12-21 and 2026-12-22 (UTC).
+  `0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE` on BSC testnet (chain 97).
+- **Run dates:** 2026-12-20, 2026-12-21 and 2026-12-22 (UTC), plus the post-submission seller
+  agent run on 2026-12-28 (section 7b).
 
 ## Nym rubric map
 
-| Criterion                               | Weight | Where it is answered                                                                                                                                                                                                                                                             | Evidence                                                                                                                                                    |
-| --------------------------------------- | -----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flow coverage and clearnet exceptions   |     30 | Section 2 lists every outbound flow (15 rows); only the 3 tunnel-setup rows are clearnet, before the application phase. Section 1 states the fail-closed allowlist and the 4 allowlisted hosts. Section 3 proves the socket-level bypass detector catches a planted direct leak. | Section 2 table; `scripts/nym/transport.mjs`; `scripts/nym/bypass-detector.mjs`; `bypass.test.mjs` 5 of 5; `fhe-key.test.mjs` 2 of 2.                       |
-| Routing report                          |     25 | Section 4 source-IP diff; section 5 latency for 3 real flows with and without the mixnet, 5 runs per cell, median and p95; section 6 cold FHE key and CRS fetch; section 7 GATE D; section 10 honest limits.                                                                     | `evidence/nym/ip-diff.txt`, `echo-ip.log`; `latency.json`, `latency.md`; `fhe-key-cold.log`; `e2e-rfq.json`, `e2e-rfq.log`.                                 |
-| BNB Chain functionality over the mixnet |     25 | Section 7 GATE D: a complete funded RFQ on BSC testnet (create, funding bit, attest, 3 sealed bids, close, reveal, atomic settlement, ACL denials) executed over the mixnet.                                                                                                     | `evidence/nym/e2e-rfq.json`: RFQ #2 on `SottoRFQ` `0x088a1c5d...42d3`, 223 mixnet calls, 13 of 13 checks `[ok]`, 0 bypasses, 7 live `NOT_ENTITLED` denials. |
-| BNB stack usage                         |     20 | Section 8 maps each BNB component and its route: chain 97, `SottoRFQ`, `SottoEscrow`, cUSDCMock and USDCMock, BSC JSON-RPC, Zama FHEVM on BSC testnet with the relayer and Sepolia key check.                                                                                    | Section 8 table; deployed addresses at the top of this report; `PROOF.md` section 2.                                                                        |
+| Criterion                               | Weight | Where it is answered                                                                                                                                                                                                                                                                                               | Evidence                                                                                                                                                                                                                                                                                        |
+| --------------------------------------- | -----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flow coverage and clearnet exceptions   |     30 | Section 2 lists every outbound flow (15 rows); only the 3 tunnel-setup rows are clearnet, before the application phase. Section 1 states the fail-closed allowlist and the 4 allowlisted hosts. Section 3 proves the socket-level bypass detector catches a planted direct leak.                                   | Section 2 table; `scripts/nym/transport.mjs`; `scripts/nym/bypass-detector.mjs`; `bypass.test.mjs` 5 of 5; `fhe-key.test.mjs` 2 of 2.                                                                                                                                                           |
+| Routing report                          |     25 | Section 4 source-IP diff; section 5 latency for 3 real flows with and without the mixnet, 5 runs per cell, median and p95; section 6 cold FHE key and CRS fetch; section 7 GATE D; section 10 honest limits.                                                                                                       | `evidence/nym/ip-diff.txt`, `echo-ip.log`; `latency.json`, `latency.md`; `fhe-key-cold.log`; `e2e-rfq.json`, `e2e-rfq.log`.                                                                                                                                                                     |
+| BNB Chain functionality over the mixnet |     25 | Section 7 GATE D: a complete funded RFQ on BSC testnet (create, funding bit, attest, 3 sealed bids, close, reveal, atomic settlement, ACL denials) executed over the mixnet. Section 7b (post-submission): a seller agent bids, records buyer feedback on ERC-8004 and withdraws to USDCMock over the same tunnel. | `evidence/nym/e2e-rfq.json`: RFQ #2 on `SottoRFQ` `0x088a1c5d...42d3`, 223 mixnet calls, 13 of 13 checks `[ok]`, 0 bypasses, 7 live `NOT_ENTITLED` denials. `evidence/nym/agent-rfq.json`: RFQ #18, agentId 3469, 299 mixnet calls, 23 of 23 checks, 0 bypasses, 6 live `NOT_ENTITLED` denials. |
+| BNB stack usage                         |     20 | Section 8 maps each BNB component and its route: chain 97, `SottoRFQ`, `SottoEscrow`, cUSDCMock and USDCMock, BSC JSON-RPC, Zama FHEVM on BSC testnet with the relayer and Sepolia key check.                                                                                                                      | Section 8 table; deployed addresses at the top of this report; `PROOF.md` section 2.                                                                                                                                                                                                            |
 
 ## 1. The transport rule
 
@@ -348,6 +349,64 @@ Notes for the reader:
   `ClearnetBlockedError` before any I/O; the detector stayed clean and all 13 checks passed. The
   trace logs each refused URL and `e2e-rfq.json` stores them.
 
+## 7b. Post-submission: seller agent over the mixnet (RFQ #18, 2026-12-28)
+
+`scripts/agent/agent-rfq-mixnet.mjs` adds a seller-agent demo on top of the same fail-closed
+transport. It does not change the deployed contracts or the submitted flows. The agent was
+registered once beforehand with the direct-RPC CLI (`register` and `setAgentURI`, agentId 3469);
+the demo run reused that identity, read it back over the tunnel, and recorded the buyer's feedback
+over the tunnel.
+
+Command (equivalent to `npm run agent:demo`):
+
+```powershell
+node scripts/nym/supervise.mjs --attempts 8 --setup-timeout 150 -- node scripts/agent/agent-rfq-mixnet.mjs --deadline 600 --save
+```
+
+Raw output: `evidence/nym/agent-rfq.log` and `agent-rfq.json`. Start `2026-12-28T20:54:46Z`,
+supervisor completion `2026-12-28T21:10:42Z` (log elapsed 955.4 s).
+
+**Result: PASS.** RFQ #18 on `SottoRFQ` `0x088a1c5d...42d3`: 3 sealed bids, the agent wins index 2
+at 797 cUSDC / 18 days; buyer 1,506 to 709 cUSDCMock; agent 0 to 797 cUSDCMock then withdraws 797 to
+public USDCMock; buyer records ERC-8004 feedback value 100 (deal count 0 to 1). **299 mixnet fetch
+calls**, **23 of 23 checks passed**, **bypass detector CLEAN** (0 app-phase bypasses, 0 app sockets,
+5 sockets observed, setup endpoints `185.191.239.112:9001` and `92.39.63.14:443`), 9 non-allowlisted
+`validator.nymtech.net` requests refused by the guard before I/O. Tunnel setup took 9.8 s on the
+first attempt of this supervised run; the FHE key came from the disk cache.
+
+Where the 955.4 s went: 3 buyer/rival encrypts 116.9 s; `createRfq` at +184.5 s; funding decrypt
+and `attestFunding` at +201.1 s; seller A and B bids by +210.7 s; the agent watch, price, encrypt
+and `submitBid` took 59.2 s and landed at +269.8 s (block 151178047); the 600 s deadline wait ran to
+about +780 s; `close` at +788.5 s; KMS winner-index decrypt and `finalizeReveal` at +817.1 s; ACL
+reads and six live denials by +857.6 s; buyer feedback at +883.3 s; `setOperator` and unwrap
+confirmed at +945.4 s; detector summary at +955.4 s.
+
+What the tunnel carried: all BSC RPC reads and writes, the Zama relayer encrypt/decrypt calls, the
+Sepolia key verification and the FHE key cache check. The agent's pricing ran locally and no cost
+model input was sent anywhere. The ERC-8004 identity reads and buyer `giveFeedback` write ran over
+the same BSC RPC host; `register` and `setAgentURI` were the earlier one-time direct-RPC setup.
+Token operator approval and unwrap also went through the tunnel.
+
+Privacy result over the mixnet: winning price readable by buyer and agent only; live
+`NOT_ENTITLED` denials for seller A, seller B and owner on the winning price, for the agent on
+losing bid index 0, and for buyer and owner on the agent's cUSDCMock balance handle. ERC-8004
+public data is the agentId, registration file, deal count (0 to 1) and rating 100 with tags
+`sotto-rfq` / `won`; the feedback JSON carries no price or amount. Withdrawing 797 cUSDCMock to
+public USDCMock makes that amount public by design.
+
+Implementation finding fixed for this run: `withMixnetChain` now takes viem client/provider objects
+(with `.request`) for `network` and `keyVerification.chain.network`. Passing URL strings let the
+Zama SDK build its own viem clients with viem's default 10 s timeout and retries, so encrypt over a
+slow mixnet tunnel failed after about 40 s. Passing the mixnet-backed clients keeps every SDK RPC
+read on the long-timeout tunnel transport.
+
+Limits: this is a single passing run, not a reliability benchmark. Earlier attempts on the same day
+failed during public tunnel setup with IPR handshake timeouts (handled by fresh-process supervisor
+retries), and earlier code versions failed during encrypt; those failed runs are not evidence. The
+agent has no delivery or fulfilment step, prices from its own stated assumptions (an 18-day example
+cost model) because the buyer's weights and budget are encrypted, and the ERC-8004 adapter is a
+stub where the buyer wallet, not the agent, records feedback.
+
 ## 8. BNB stack usage
 
 | BNB / BSC component                                         | How Sotto uses it                                                                                                                                                                                    | Route                                                                                 |
@@ -374,6 +433,9 @@ node scripts/nym/supervise.mjs -- node scripts/nym/warm-key.mjs   # fetch key + 
 node scripts/nym/supervise.mjs -- node --test scripts/nym/mixnet.test.mjs   # live tunnel smoke test
 node scripts/nym/supervise.mjs -- node scripts/nym/latency.mjs --runs 5 --flows rpc-read,relayer-decrypt,tx-submit --save
 node scripts/nym/supervise.mjs -- node scripts/nym/rfq-e2e.mjs --save            # GATE D, evidence/nym/e2e-rfq.{log,json}
+node --test scripts/agent/cost-model.test.mjs                                 # 6 offline agent pricing tests
+node scripts/agent/sotto-agent.mjs price                                      # example private model quote
+node scripts/nym/supervise.mjs --attempts 8 --setup-timeout 150 -- node scripts/agent/agent-rfq-mixnet.mjs --deadline 600 --save   # section 7b, evidence/nym/agent-rfq.{log,json}
 ```
 
 `echo-ip.mjs --save` writes `evidence/nym/ip-diff.txt` only; redirect stdout to `echo-ip.log` if you
@@ -381,6 +443,8 @@ want the raw lines as well. `supervise.mjs` retries the script in a fresh proces
 tunnel never becomes ready (see section 1). For the latency and GATE D runs recorded here,
 `BSC_TESTNET_RPC_URL` was set to `https://data-seed-prebsc-1-s1.bnbchain.org:8545`; the default is
 `https://bsc-testnet-rpc.publicnode.com`, and the configured host is allowlisted automatically.
+The section 7b agent run used that default `bsc-testnet-rpc.publicnode.com` and the same cached key
+at `.cache/nym/fhe-key-97`; `npm run agent:demo` runs the same command.
 
 ## 10. Limits and honest caveats
 
@@ -423,4 +487,11 @@ tunnel never becomes ready (see section 1). For the latency and GATE D runs reco
   not route through the mixnet (section 2).
 - **Single process, single tunnel.** `@nymproject/mix-tunnel` is a singleton; one tunnel per
   process.
+- **Seller agent demo (post-submission, section 7b).** One passing run, not a reliability
+  benchmark. Before it, public tunnel setup failed repeatedly with IPR handshake timeouts, and
+  earlier code versions failed during encrypt until the Zama SDK was given mixnet-backed viem
+  clients with the long-timeout transport (section 7b). The agent demo has no delivery or
+  fulfilment step, prices from its own assumptions because the buyer's budget and weights are
+  encrypted, and relies on a buyer wallet for ERC-8004 feedback (self-feedback is rejected).
+  Registration of agentId 3469 was a one-time direct-RPC setup; the mixnet demo reused it.
 - **Testnet only.** BSC testnet RPC, Zama testnet relayer/KMS, testnet cUSDC.

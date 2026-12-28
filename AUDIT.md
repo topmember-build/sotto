@@ -5,7 +5,7 @@ web app, Nym scripts, docs) ran on 2026-12-22. Every finding below was fixed, co
 live check where possible, and the hardened contracts were redeployed on BSC testnet on 2026-12-22.
 
 - Hardened deployment: `SottoRFQ` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3`, `SottoEscrow`
-  `0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE` (created inside the constructor).
+  `0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE` (created inside the constructor).
 - Tests: 27 passing (`npm test`): FHECounter 3, SottoRFQ 15, SottoEscrow 9.
 - Live checks after redeploy: RFQ #0 (3 bids), RFQ #1 (6 bids), RFQ #2 (3 bids over the Nym mixnet);
   `npm run judge` passes 50 of 50; Leak Lens 9 of 9 vs 0 of 9.

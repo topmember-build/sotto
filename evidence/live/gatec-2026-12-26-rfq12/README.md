@@ -164,7 +164,7 @@ continuous real-time capture.
 ## Chain timeline (BSC testnet, chain 97)
 
 Contracts: `SottoRFQ` `0x088a1c5d93a06fe43a28dfbf3b845d34e4a842d3`, `SottoEscrow`
-`0x6cE3F44522c5d0800ce3F209615ffb6Dab9c3dBE`. Public inputs typed on screen: buyer budget
+`0x6cE3f44522c5d0800ce3F209615ffb6Dab9c3dBE`. Public inputs typed on screen: buyer budget
 1,000 cUSDCMock, weights 60/40; bids 950/20, 980/5, 900/30.
 
 | Event                  | Block     | UTC (2026-12-26) | Transaction                                                          | Gas       | Fee (tBNB)    | From                                             |

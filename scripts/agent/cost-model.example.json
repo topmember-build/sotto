@@ -1,0 +1,10 @@
+{
+  "baseCost": 520,
+  "perDayCost": 6,
+  "capitalCostPerDay": 2,
+  "marginBps": 2000,
+  "days": 18,
+  "maxDays": 45,
+  "reservePrice": 760,
+  "walkAwayPrice": 985
+}
