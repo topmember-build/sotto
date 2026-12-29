@@ -130,8 +130,10 @@ handle `0x0`. 223 mixnet fetch calls, 0 bypasses, 13 of 13 checks `[ok]`, seven 
 Post-submission enhancement, separate from the submitted RFQ #0 to #2 evidence. All transactions
 below succeeded (`status=success`) and were independently re-read on 2026-12-28 through
 `https://bsc-testnet.bnbchain.org` (block 151179772), because `bsc-testnet-rpc.publicnode.com` no
-longer served the two earlier registration receipts. Evidence: `evidence/nym/agent-rfq.json` and
-`evidence/nym/agent-rfq.log`.
+longer served the two earlier registration receipts. They were re-checked again on 2026-12-29:
+all 12 receipts still read `status=success` at block 151304413 on `bsc-testnet.bnbchain.org`, and
+the current state reads matched at block 151304631 on `bsc-testnet-rpc.publicnode.com`. Evidence:
+`evidence/nym/agent-rfq.json` and `evidence/nym/agent-rfq.log`.
 
 | Step                                                  | Tx                                                                   | Gas / result                                                                                                |
 | ----------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -145,7 +147,7 @@ longer served the two earlier registration receipts. Evidence: `evidence/nym/age
 | Seller agent `submitBid` (797 cUSDC, 18 d)            | `0xebadf8ab89c49998a2f3b348fd7e445ff17135cd2150a699592d8df2242a96c2` | 693,081; block 151178047; index 2                                                                           |
 | Owner `close`                                         | `0xe71c0a52abbbc6b6cd07e3394bdaa81c77dbce18b45fdc5d6532c0dc062228a8` | 1,046,558; block 151179181                                                                                  |
 | KMS public-decrypts the winner index                  | n/a                                                                  | index 2 at +800.9 s                                                                                         |
-| Owner `finalizeReveal`                                | `0xa556c2fc574da075bc9a8fb3ea82d093094b798cd5c1e40c35e27b02855043f6` | 1,242,099; block 151179235; agent paid 797, buyer refunded 203                                              |
+| Owner `finalizeReveal`                                | `0xa556c2fc574da075bc9a8fb3ea82d093094b798cd5c1e40c35e27b02855043f6` | 1,242,099; block 151179235; agent paid 797, buyer refunded 203; deposit Settled (state 4)                   |
 | Buyer `giveFeedback` (ERC-8004)                       | `0x52b0df8fd9767b171717182b3abe4daaf6d00559757c369460e2e9ceba7897c0` | 221,174; block 151179406; feedback index 1                                                                  |
 | Agent `setOperator` (wrapper)                         | `0xa18c539061b5f4b7e9f852081d1f7bc2a68d75e94d9238e305b55c7285df58ea` | 51,234; block 151179431                                                                                     |
 | Agent `unwrap` request                                | `0x5c39a3937e90ea9f09ec62d64306974ed77bcc4f5f67e4406fa30f18b6030e01` | 598,533; block 151179485; 797 cUSDCMock to 797 USDCMock                                                     |
@@ -172,11 +174,13 @@ Privacy: ACL ALLOW on the winning price for buyer and agent only; DENY for owner
 seller B; DENY for the agent on losing bid index 0 and on the budget; DENY for the buyer and owner
 on the agent's cUSDCMock balance handle. All 6 live attempts returned `NOT_ENTITLED`. The agent's
 self-feedback simulation reverted "Self-feedback not allowed", so the buyer wallet recorded the
-deal. The deal volume stays in the agent-only cUSDCMock balance handle
-`0x45b900529823b7cad2ea83d2eab43bd394d2078145ff00000000000000610500`; the feedback file says the
-volume is not disclosed. Withdrawal to public USDCMock makes the 797 public from that transaction
-on. Earlier test history (old identity agentId 3464, RFQs #14 and #15, and abandoned RFQ #16) is not
-part of this evidence.
+deal. Before withdrawal (log +873.9 s), the deal volume was held in the agent-only cUSDCMock
+balance handle `0x45b900529823b7cad2ea83d2eab43bd394d2078145ff00000000000000610500`; the feedback
+file says the volume is not disclosed. Withdrawal then reduced the confidential balance to 0
+(current handle `0x4612997e5b9fa81d67bef10f88887a6ef68381707bff00000000000000610500`, read on
+2026-12-29) and made the 797 public on USDCMock from the unwrap transaction on. Earlier test
+history (old identity agentId 3464, RFQs #14 and #15, and abandoned RFQ #16) is not part of this
+evidence.
 
 ### Live blindness: ACL view plus real relayer denials
 
