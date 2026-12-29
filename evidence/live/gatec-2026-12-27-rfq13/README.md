@@ -1,4 +1,4 @@
-# GATE C audit, 2026-12-27 (RFQ #13) and mobile ledger fix
+# GATE C live run, 2026-12-27 (RFQ #13) and mobile ledger fix
 
 Fourth live run on the deployed app (https://sotto-eight-iota.vercel.app), recorded on the
 project owner's desktop. The RFQ is the first whose buyer address (`0x2983...465f`) is not in
@@ -392,7 +392,7 @@ as on camera.
   (home, ledger cards, RFQ #13 stacked bid cards, private view, ACL per-wallet cards, escrow,
   actions, Leak Lens); buyer wallet `0x2983...465f` decrypting budget `1,000 cUSDC`, weights
   `60 / 40` and winning amount `900 cUSDC` on the fixed production build for RFQ #13. The
-  handles on screen match the on-chain handles in the audit log. This is a post-settlement,
+  handles on screen match the on-chain handles in the read-only check log. This is a post-settlement,
   read-only session about 9 hours after settlement.
 - **Attested (owner; owner reports fact-checked by others), not on camera:** mobile creation of
   RFQ #13 by the buyer on a phone; buyer independence; the winning-seller post-settlement

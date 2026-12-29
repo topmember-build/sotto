@@ -1,6 +1,6 @@
 # Phone recording, 2026-12-27: mobile layout on the fixed build and buyer decrypts on RFQ #13
 
-Companion to the desktop audit in `../README.md`. The owner supplied a second recording after the
+Companion to the desktop run in `../README.md`. The owner supplied a second recording after the
 mobile layout fix went live. It is a portrait phone screen capture of the production alias
 `https://sotto-eight-iota.vercel.app` (the Vercel production deployment
 `dpl_7UrFg3RUmrYxwmto3jZjfdiU6sXD` finished at `2026-12-27T16:39:14Z`). It shows the fixed mobile
@@ -106,13 +106,13 @@ reveal tx.` Actions card: winner `0xe609...cdd4`, `bid #2`, "Settlement is final
 - **t about 60 to 62, home page** (`23-end-home-rfq13-preview.jpg`): the browser returns to the
   home page scrolled to the RFQ #13 `PUBLIC VIEW` card; the recording ends there.
 
-## Corroboration against the on-chain audit
+## Corroboration against the on-chain check log
 
 The handles on the phone screen match the on-chain handles printed in
 `../post-settlement-verify-rfq13.log` (run `2026-12-27T18:07:29Z`, block 150963572, 55 of 55
 checks passed):
 
-| Item                    | Phone screen                                      | Audit log handle                                                                                      |
+| Item                    | Phone screen                                      | Check log handle                                                                                      |
 | ----------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Budget                  | `0x3c8ed8f9c1...610500`                           | `0x3c8ed8f9c188fa18435f879d634116dc190656fec10000000000000000610500`                                  |
 | Scoring weights (price) | `0x0d92327ca4...610500`                           | `0x0d92327ca48393115795a8fc34a550edafb7e6a48f0100000000000000610500`                                  |
@@ -124,7 +124,7 @@ checks passed):
 
 The values shown on the phone (`1,000 cUSDC`, `60 / 40`, `900 cUSDC`) are now recorded as the
 RFQ #13 inputs in `../rfq13-expected.json` (`budget` 1000, `wPrice` 60, `wSpeed` 40). The
-post-settlement audit was re-run against that file at `18:07:29Z` and still passes 55 of 55
+post-settlement relayer check was re-run against that file at `18:07:29Z` and still passes 55 of 55
 checkable checks; the buyer key is still not in the workspace, so the buyer-specific replay is
 skipped in the script and the phone recording is the evidence for those three decrypts.
 
@@ -142,7 +142,7 @@ skipped in the script and the phone recording is the evidence for those three de
   spinner state visible before each result. These are the three buyer DECRYPT paths on the
   fixed build for the RFQ whose buyer address is not in the workspace.
 - **RFQ #13 inputs are no longer only inferred:** budget 1000, weights 60/40 and winning
-  amount 900 are shown on camera, and the ACL cards read from chain match the audit log.
+  amount 900 are shown on camera, and the ACL cards read from chain match the check log.
 - **The recording is of the fixed build:** the solid one-line header, stacked ledger cards,
   stacked bid rows and per-wallet ACL cards only exist in the fix deployed at
   `16:39:14Z`; the recording starts about 16 minutes later on the same alias.

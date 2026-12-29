@@ -76,7 +76,7 @@ This is the honest edge of the privacy claim. If a statement is not here or in
   The escrow compares the moved amount with the requested amount (`FHE.eq`) and publishes the
   funding bit, so a short buyer is proven Unfunded instead of silently partial.
 - **Testnet only.** BSC testnet RPC, Zama testnet relayer and KMS, and a faucet USDCMock behind
-  cUSDCMock. Mainnet needs an audit, an operator for the confidential settlement asset, and a
+  cUSDCMock. Mainnet needs an external audit, an operator for the confidential settlement asset, and a
   relayer SLA.
 - **No external audit.** The contracts have 27 passing tests and live runs, not a third-party
   audit.

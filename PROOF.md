@@ -16,7 +16,7 @@ below.
 - Live app: https://sotto-eight-iota.vercel.app
 
 This is the hardened deployment of 2026-12-22. It replaces the earlier 2026-12-20 deployment after
-an internal audit found and fixed a score-overflow edge case (section 1).
+an internal review found and fixed a score-overflow edge case (section 1).
 
 ## 1. Contract tests
 
@@ -37,7 +37,7 @@ HCU measurements (mock, `FHEVM` gas estimator in the test plugin):
 Type check: `npm run build:ts` clean. Lint: `npm run lint:ts` clean. Web: `npm run web:typecheck`
 and `npm run web:build` clean.
 
-### What the audit fixed
+### What the internal review fixed
 
 - **Score overflow (high).** `deliveryDays` and the weights were unbounded `euint64` inputs, so a
   seller could choose `deliveryDays` such that `wPrice * price + wSpeed * days` wrapped modulo
@@ -216,7 +216,7 @@ strict-origin-when-cross-origin`, `Permissions-Policy` and a `frame-ancestors 'n
 - Browser verification (in-app Chromium against the deployed URL): `/`, `/observer` and `/rfq/1`
   render live chain data with zero console errors; the ACL truth table fits the column without
   horizontal scrolling.
-- Audit fixes: per-RFQ remount so decrypted values never leak across RFQs; no-winner copy
+- Internal review fixes: per-RFQ remount so decrypted values never leak across RFQs; no-winner copy
   distinguishes zero-bid reclaims from over-budget auctions; the hero response panel is labelled
   as an illustration; buyer flow reads the new id from the `RfqCreated` event, surfaces attestation
   errors, never reports a failed balance decrypt as zero; separate busy states for transactions
@@ -259,7 +259,7 @@ strict-origin-when-cross-origin`, `Permissions-Policy` and a `frame-ancestors 'n
   now scopes private-view state to the connected account, drops late async results on account
   change and only offers `Try a losing bid` for another seller's losing bid; production probe
   `prod-decrypt-fix-2026-12-26.log` shows the new chunk
-  `/_next/static/immutable/chunks/1038fxnr7jv57.js`. A read-only post-settlement audit
+  `/_next/static/immutable/chunks/1038fxnr7jv57.js`. A read-only post-settlement relayer check
   (`scripts/verify-settled-rfq.mjs 11 --expect-file
 evidence/live/gatec-2026-12-26/rfq11-expected.json --save`, block 150721174) confirmed the
   ACL table, public winner index 2, buyer decryption of budget/weights/winning price and 49 of
@@ -281,7 +281,7 @@ evidence/live/gatec-2026-12-26/rfq11-expected.json --save`, block 150721174) con
   `NOT_ENTITLED` banner. The buyer's DECRYPT buttons were visible but not clicked. Losing seller B
   was shown the `WINNING AMOUNT` probe and the cursor moved over `TRY TO DECRYPT IT ANYWAY` around
   video t 643 to 644, but no click registered and no refusal banner appeared; a post-fix refusal
-  click is still not on camera. Read-only post-settlement audit (`scripts/verify-settled-rfq.mjs
+  click is still not on camera. Read-only post-settlement relayer check (`scripts/verify-settled-rfq.mjs
 12 --expect-file evidence/live/gatec-2026-12-26-rfq12/rfq12-expected.json --save`, block
   150739294): public winner index 2, ACL table, and 46 of 46 live relayer checks. The owner key
   (bidder #2/winner) decrypts its own price handle to 900,000,000 raw units (900 cUSDCMock), its
@@ -315,7 +315,7 @@ value (NOT_ENTITLED).`; the settled ACL table and ledger. Budget 1000 and weight
   not in the workspace. Video time runs up to about 35 s ahead of chain UTC across the bids and
   re-aligns at deadline and settlement (cause not proven); video seconds and chain UTC are
   reported separately.
-  Read-only post-settlement audit (`scripts/verify-settled-rfq.mjs 13 --expect-file
+  Read-only post-settlement relayer check (`scripts/verify-settled-rfq.mjs 13 --expect-file
 evidence/live/gatec-2026-12-27-rfq13/rfq13-expected.json --save --save-dir
 evidence/live/gatec-2026-12-27-rfq13`): first run at 08:45:56Z (block 150888848), re-run at
   18:07:29Z (block 150963572) after the expectation file was updated; both gave public winner
@@ -335,7 +335,7 @@ evidence/live/gatec-2026-12-27-rfq13`): first run at 08:45:56Z (block 150888848)
   layout on a phone (stacked ledger and ACL cards, one-line nav, solid header, stacked bid
   rows) and the connected buyer wallet `0x2983...465f` changing the budget, weights and
   winning amount from DECRYPT to a spinner to `DECRYPTED BY YOU` (1,000 cUSDC, 60 / 40,
-  900 cUSDC), with handles matching the audit log. It was supplied by the owner, draws no
+  900 cUSDC), with handles matching the read-only check log. It was supplied by the owner, draws no
   touch indicator, has the buyer wallet already connected when the browser appears, and is a
   read-only post-settlement session about 9 hours after settlement. Mobile creation and the
   identity behind the buyer wallet are attested by the owner and reported fact-checked by
@@ -347,7 +347,7 @@ evidence/live/gatec-2026-12-27-rfq13`): first run at 08:45:56Z (block 150888848)
   twice more (1.5 s and 4 s) only on transient errors. Production chunk
   `/_next/static/immutable/chunks/32_loizcjyfln.js` served the new message
   (`evidence/live/gatec-2026-12-26/prod-relayer-msg-2026-12-26.log`).
-- Pre-submission audit and web hardening (2026-12-27, deployed): Vercel production deployment
+- Pre-submission internal review and web hardening (2026-12-27, deployed): Vercel production deployment
   `dpl_5nZwxdmCwxytu2gyY28Pfhkz5Dsm` (READY, alias https://sotto-eight-iota.vercel.app) serves the
   RPC proxy and header fixes described above. Local checks: 21 of 21 pass
   (`evidence/audit-2026-12-27/local-hardening-check.txt`). Live checks: 18 of 18 summary checks
@@ -360,7 +360,7 @@ evidence/live/gatec-2026-12-27-rfq13`): first run at 08:45:56Z (block 150888848)
   `eth_getLogs` 400, 40 KiB body 413, Sepolia `eth_chainId` `0xaa36a7`). The same run recorded
   that an earlier rapid probe of the pre-hardening deployment triggered Vercel's Attack Challenge
   Mode; the challenge had cleared before this run and no challenge responses appear in it. The
-  audit verdict and accepted risks are in [AUDIT.md](AUDIT.md) and
+  review verdict and accepted risks are in [AUDIT.md](AUDIT.md) and
   `evidence/audit-2026-12-27/README.md`.
 - Not verified by an agent: wallet-connected click paths and the stranger walkthrough (GATE C:
   under 90 seconds of active work, excluding the programmed deadline wait; minimum bidding window
@@ -398,7 +398,7 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
   active-work timing.
   RFQ #10 (2026-12-25) covers create, attest, two bids, close, reveal and settlement through
   MetaMask. RFQ #11 (2026-12-26) covers create, attest, three bids inside the 5-minute window,
-  close, KMS reveal and settlement through MetaMask, plus a read-only post-settlement audit (ACL
+  close, KMS reveal and settlement through MetaMask, plus a read-only post-settlement relayer check (ACL
   table, public winner index, 49 of 49 relayer checks). Follow-up owner clips show buyer DECRYPT
   clicks returning 1,000 cUSDC, 60 / 40 and 900 cUSDC (clip 1) and losing seller #0 decrypting
   their own bid (950 cUSDC / 20 days) then getting `NOT_ENTITLED` on the winning amount
@@ -406,10 +406,10 @@ All raw output is in `evidence/nym/` and the analysis is in [ROUTING.md](ROUTING
   wallets are stale plaintext/banner from earlier wallets (not fresh decrypts; no wrong-wallet
   decrypt succeeded). RFQ #12 (2026-12-26, post-fix build) shows on-camera own-bid DECRYPT clicks
   for sellers A, B and C/winner and the winner payout, and clean private-view resets on the
-  observed wallet switches, plus read-only audit 46 of 46 checks. RFQ #13 (2026-12-27) adds an
+  observed wallet switches, plus read-only relayer check 46 of 46 checks. RFQ #13 (2026-12-27) adds an
   external buyer wallet `0x2983...465f` that only signed the create and fund transactions, a
   post-fix on-camera `NOT_ENTITLED` refusal click on the winning amount from the owner /
-  losing-bidder #3 wallet, and a read-only audit of 55 of 55 checks; the mobile layout fix was
+  losing-bidder #3 wallet, and a read-only relayer check of 55 of 55 checks; the mobile layout fix was
   verified in device emulation at 390 and 360 px against local and production builds. The
   owner-supplied phone recording of the fixed production build (592x1280, `mobile-recording/`)
   shows the mobile layout on a portrait phone and the connected buyer wallet `0x2983...465f`

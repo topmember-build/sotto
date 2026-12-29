@@ -1,6 +1,6 @@
-# Sotto audit log
+# Sotto internal review log
 
-Status: **internal swarm review, not an external audit.** Four parallel reviewer passes (contracts,
+Status: **internal review (not third-party).** Four parallel reviewer passes (contracts,
 web app, Nym scripts, docs) ran on 2026-12-22. Every finding below was fixed, covered by a test or
 live check where possible, and the hardened contracts were redeployed on BSC testnet on 2026-12-22.
 
@@ -49,7 +49,7 @@ live check where possible, and the hardened contracts were redeployed on BSC tes
 | D-01 | Low      | Several docs carried pre-hardening numbers, old addresses, 6-bid wording and caveats. | Fixed  | README, PROOF, ROUTING, ARCHITECTURE, PRIVACY, THREAT_MODEL, SECURITY, LIMITATIONS and STATUS corrected; all live evidence is from the 2026-12-22 deployment. |
 | D-02 | Low      | `.env.example`, default RPC and package metadata were inconsistent.                   | Fixed  | `.env.example` has no em dash and adds `SEPOLIA_RPC_URL`; Hardhat default RPC aligned to publicnode; package metadata and `artifact-size` script added.       |
 
-## Pre-submission swarm audit (2026-12-27)
+## Pre-submission swarm review (2026-12-27)
 
 A second strict review ran before submission: contracts, web source and local build, live
 production build, tooling, dependencies, and repo/git history secrets and docs.

@@ -5,16 +5,16 @@ ready, what a mainnet auction would cost in gas at measured usage, and what is s
 
 ## What is ready
 
-| Item             | State                                                                                                                                                                                        | Evidence                                                                        |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Contracts        | `SottoRFQ` 17,714 B and `SottoEscrow` 7,062 B runtime, both under EIP-170 (24,576 B). No proxy, no upgrade path, no owner withdrawal or pause.                                               | `npm run artifact-size`; `contracts/SottoRFQ.sol`, `contracts/SottoEscrow.sol`. |
-| Tests            | 27 passing: encrypted scoring, budget gate, overflow bounds, zero-handle rejection, forged proof and replay rejection, atomic settlement, NO_WINNER refund, zero-bid reclaim, ACL blindness. | `npm test`; `PROOF.md` section 1.                                               |
-| Live behaviour   | Three funded RFQs settled on BSC testnet, including the 6-bid maximum and a complete RFQ over the Nym mixnet.                                                                                | `PROOF.md` section 2; `evidence/live/`, `evidence/nym/`.                        |
-| Live judge check | 50 of 50 checks pass with no wallet.                                                                                                                                                         | `npm run judge`.                                                                |
-| Leak Lens        | Same auction leaks 9 of 9 secret values on the public baseline and 0 of 9 on Sotto.                                                                                                          | `npm run leak-lens`; `evidence/leak-lens/report.md`.                            |
-| Internal audit   | High, medium and low findings fixed, tested and redeployed on 2026-12-22.                                                                                                                    | [AUDIT.md](AUDIT.md).                                                           |
-| CI               | Windows, Unix and web jobs pass on every push.                                                                                                                                               | `.github/workflows/main.yml`.                                                   |
-| Docs             | README, PROOF, ROUTING, PRIVACY, THREAT_MODEL, SECURITY, LIMITATIONS, AUDIT, MAINNET.                                                                                                        | Repository root.                                                                |
+| Item                              | State                                                                                                                                                                                        | Evidence                                                                        |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Contracts                         | `SottoRFQ` 17,714 B and `SottoEscrow` 7,062 B runtime, both under EIP-170 (24,576 B). No proxy, no upgrade path, no owner withdrawal or pause.                                               | `npm run artifact-size`; `contracts/SottoRFQ.sol`, `contracts/SottoEscrow.sol`. |
+| Tests                             | 27 passing: encrypted scoring, budget gate, overflow bounds, zero-handle rejection, forged proof and replay rejection, atomic settlement, NO_WINNER refund, zero-bid reclaim, ACL blindness. | `npm test`; `PROOF.md` section 1.                                               |
+| Live behaviour                    | Three funded RFQs settled on BSC testnet, including the 6-bid maximum and a complete RFQ over the Nym mixnet.                                                                                | `PROOF.md` section 2; `evidence/live/`, `evidence/nym/`.                        |
+| Live judge check                  | 50 of 50 checks pass with no wallet.                                                                                                                                                         | `npm run judge`.                                                                |
+| Leak Lens                         | Same auction leaks 9 of 9 secret values on the public baseline and 0 of 9 on Sotto.                                                                                                          | `npm run leak-lens`; `evidence/leak-lens/report.md`.                            |
+| Internal review (not third-party) | High, medium and low findings fixed, tested and redeployed on 2026-12-22.                                                                                                                    | [AUDIT.md](AUDIT.md).                                                           |
+| CI                                | Windows, Unix and web jobs pass on every push.                                                                                                                                               | `.github/workflows/main.yml`.                                                   |
+| Docs                              | README, PROOF, ROUTING, PRIVACY, THREAT_MODEL, SECURITY, LIMITATIONS, AUDIT, MAINNET.                                                                                                        | Repository root.                                                                |
 
 ## Gas per auction, measured on the hardened deployment
 
@@ -60,7 +60,7 @@ FHEVM HCU ceiling, not by gas.
    token that has liquidity and a relayer SLA. `cUSDCMock` is a test asset and there is no cUSDT
    on BSC testnet.
 3. **External audit.** Commission an independent review of `SottoRFQ.sol`, `SottoEscrow.sol` and
-   the FHEVM integration. [AUDIT.md](AUDIT.md) is an internal review, not an audit.
+   the FHEVM integration. [AUDIT.md](AUDIT.md) is an internal review, not a third-party audit.
 4. **Deploy and verify.** Deploy `SottoRFQ(confidentialToken)`; the constructor creates and wires
    `SottoEscrow`. Verify source on the explorer. Record the pair and the token address.
 5. **Update the judge check.** Point `scripts/judge.mjs` at the new deployment and rerun it until
@@ -89,13 +89,13 @@ FHEVM HCU ceiling, not by gas.
 
 ## Mainnet readiness against the Zama rubric
 
-| Criterion              | Where it stands                                                                                      | Evidence                                       |
-| ---------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Use case               | Sealed-bid procurement where public budgets and losing bids destroy the price; new category for FHE. | README "Why Sotto exists"; Leak Lens.          |
-| Confidentiality design | Disclosure matrix, ACL truth table, live `NOT_ENTITLED` denials, proof-of-funds bit, Leak Lens.      | README, PRIVACY.md, THREAT_MODEL.md, PROOF.md. |
-| Functionality          | Live on BSC testnet; 3 funded RFQs; 6-bid maximum; mixnet RFQ; 50/50 judge checks.                   | PROOF.md, `npm run judge`.                     |
-| UX                     | Buyer, seller and observer consoles; no-wallet ledger; role-aware actions; sealed chips; ACL table.  | Live app, README "Try it now".                 |
-| Mainnet readiness      | Contracts, tests, audit log, CI, gas and cost model, deployment checklist and explicit gaps above.   | This file, AUDIT.md, PROOF.md.                 |
+| Criterion              | Where it stands                                                                                              | Evidence                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| Use case               | Sealed-bid procurement where public budgets and losing bids destroy the price; new category for FHE.         | README "Why Sotto exists"; Leak Lens.          |
+| Confidentiality design | Disclosure matrix, ACL truth table, live `NOT_ENTITLED` denials, proof-of-funds bit, Leak Lens.              | README, PRIVACY.md, THREAT_MODEL.md, PROOF.md. |
+| Functionality          | Live on BSC testnet; 3 funded RFQs; 6-bid maximum; mixnet RFQ; 50/50 judge checks.                           | PROOF.md, `npm run judge`.                     |
+| UX                     | Buyer, seller and observer consoles; no-wallet ledger; role-aware actions; sealed chips; ACL table.          | Live app, README "Try it now".                 |
+| Mainnet readiness      | Contracts, tests, internal review log, CI, gas and cost model, deployment checklist and explicit gaps above. | This file, AUDIT.md, PROOF.md.                 |
 
 ## Honest summary
 

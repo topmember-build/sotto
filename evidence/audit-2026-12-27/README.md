@@ -1,8 +1,8 @@
-# Pre-submission audit evidence (2026-12-27)
+# Pre-submission internal review evidence (2026-12-27)
 
-Strict audit run before posting the submission thread. Findings, accepted risks and fixes are in
-[AUDIT.md](../../../AUDIT.md) section "Pre-submission swarm audit (2026-12-27)". This folder holds the
-raw command outputs for the web hardening checks.
+Strict internal review run before posting the submission thread. Findings, accepted risks and fixes
+are in [AUDIT.md](../../../AUDIT.md) section "Pre-submission swarm review (2026-12-27)". This folder
+holds the raw command outputs for the web hardening checks.
 
 ## Deployment
 
@@ -40,9 +40,9 @@ raw command outputs for the web hardening checks.
   403 challenge responses after 20 rapid requests to non-cookie immutable asset paths. The challenge
   cleared before the post-deploy run above; no challenge responses appear in
   `prod-verify-after.txt`.
-- The audit found no private key, OIDC token, provider key or server-only RPC configuration in
+- The review found no private key, OIDC token, provider key or server-only RPC configuration in
   `web/src`, `web/.next`, tracked files, `web/.vercel` or any of the 792 objects reachable in git
   history (0 dangling objects). Env files remain untracked and ignored.
-- Contract source was not edited during this audit, so the compiled artifacts still match the
+- Contract source was not edited during this review, so the compiled artifacts still match the
   deployed runtime bytecode after masking immutable slots (17,714 B and 7,062 B; 0 differences
   outside immutables).
